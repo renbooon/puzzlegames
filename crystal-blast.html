@@ -195,7 +195,8 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
   .nav-item{min-height:48px;border-radius:10px}
   .nav-item span{font-size:1.1rem}
   .nav-item b{font-size:.72rem}
-  #map,#gc,#dx{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:4px}
+  #map{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:4px}
+  #gc,#dx{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:4px}
   #map[hidden],#gc[hidden],#dx[hidden]{display:none}
   .top{margin:0 0 2px;font-size:.88rem}
   .sub{display:none}
@@ -203,7 +204,7 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
   #areaNav strong{font-size:.95rem}
   #areaNav span{font-size:.7rem}
   #areaNav button{min-height:34px;padding:3px 6px;font-size:.72rem}
-  #world{flex:1;min-height:230px;height:auto!important;max-height:none!important;overflow:hidden;border-width:5px;border-radius:12px}
+  #world{flex:0 0 auto;min-height:230px;max-height:none!important;overflow:hidden;border-width:5px;border-radius:12px}
   #unl{display:none}
   .node{width:clamp(36px,10vw,44px);font-size:.95rem;border-width:2px}
   .node.boss{width:48px;font-size:1.25rem}
@@ -670,7 +671,7 @@ function goalsText(c){const t=['木箱を'+c.c+'個壊す'+((c.h2||c.h3)?'（'+(
 function info(i,ig){pick=i;$('go').hidden=!!ig;const c=CS[i];$('in').textContent=(i+1)+'. '+c.n;$('ia').textContent=AN[c.a]+'・'+(LV[c.a]||'激むず')+'　手数 '+c.mv;$('ig').innerHTML=goalsText(c).map(t=>'<li>'+t+'</li>').join('');$('info').hidden=false;}
 function go(i){cur=i;$('map').hidden=true;$('gc').hidden=true;$('dx').hidden=true;$('shop').hidden=true;$('game').hidden=false;$('bottomNav').hidden=true;init();window.scrollTo(0,0);}
 function showMap(){unlockDlcByProgress();$('gc').hidden=true;$('dx').hidden=true;$('shop').hidden=true;$('coin').textContent=G.coin;over=true;$('game').hidden=true;$('map').hidden=false;$('bottomNav').hidden=false;setNav('navMap');$('ov').classList.remove('on');
-  const W=$('world'),nd=$('nodes'),a=Math.max(0,Math.min(areaView,G.dlc?10:latestArea())),base=a*10,mobile=window.matchMedia('(max-width:600px)').matches,SP=mobile?1:72,H=mobile?Math.max(260,Math.min(420,window.innerHeight-360)):10*SP+160,Y=j=>mobile?H-34-Math.floor(j/2)*((H-68)/4):H-80-j*SP;
+  const W=$('world'),nd=$('nodes'),a=Math.max(0,Math.min(areaView,G.dlc?10:latestArea())),base=a*10,mobile=window.matchMedia('(max-width:600px)').matches,SP=72,H=10*SP+160,Y=j=>H-80-j*SP;
   areaView=a;$('areaName').textContent=AR[a][0];$('areaState').textContent='エリア '+(a+1)+' / '+AR.length+'　｜　'+(prog[base+9]?'★ エリアクリア':'攻略中');
   $('areaPrev').disabled=a===0;$('areaNext').disabled=G.dlc?a===10:!areaOpen(a+1);
   $('areaNext').textContent=G.dlc?'激むずDLCへ':'次のエリア';
@@ -678,7 +679,7 @@ function showMap(){unlockDlcByProgress();$('gc').hidden=true;$('dx').hidden=true
   $('areaNext').onclick=()=>{if(G.dlc){areaView=10;showMap();}else if(areaOpen(areaView+1)){areaView++;showMap();}};
   W.style.aspectRatio='auto';W.style.height=H+'px';W.style.maxHeight='72vh';$('tr').setAttribute('viewBox','0 0 100 '+H);
   W.style.background='linear-gradient('+AR[a][1]+','+AR[a][1]+')';
-  const pts=Array.from({length:10},(_,j)=>[mobile?(j%2===0?27:73):Math.round((50+34*Math.sin((base+j)*.85))*10)/10,Y(j)]);
+  const pts=Array.from({length:10},(_,j)=>[50,Y(j)]);
   $('trail').setAttribute('points',pts.map(p=>p.join(',')).join(' '));nd.innerHTML='';let nowEl=null;
   for(let j=0;j<10;j++){const i=base+j,c=CS[i],op=isOpen(i),bs=j===9,b=document.createElement('button');
     b.className='node'+(bs?' boss':'')+(prog[i]?' clr':'')+(op?'':' lock')+(op&&!prog[i]&&nowEl===null?' now':'');
