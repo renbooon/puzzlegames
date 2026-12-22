@@ -823,7 +823,7 @@ function overlay(t,m,b,fn){$('ot').textContent=t;$('om').textContent=m;$('ob').t
 $('obReplay').onclick=()=>{ $('ov').classList.remove('on');init(); };
 async function runBonusTime(){if(bonusPlayed||moves<=0)return;bonusPlayed=true;const left=Math.max(0,moves);if(!left)return;const banner=$('bonusTimeBanner');banner.hidden=false;banner.textContent='ボーナスタイム';beep(880);await sleep(850);for(let i=0;i<left;i++)spawn(Math.random()<.55?'r':'b',1);const keys=grid.flat().map((t,i)=>t&&t.k==='g'&&t.sp?i:-1).filter(i=>i>=0);if(keys.length){banner.textContent='ボーナスタイム';await sleep(550);await clearCells(keys,{blast:true});await fall();await settle(null);}await sleep(650);banner.hidden=true;}
 async function finish(){
-  if(done()){await runBonusTime();beep(784);const cs=CS[cur],s=1+(moves>=cs.mv*.15)+(moves>=cs.mv*.3),eventStage=cur===110,nx=!eventStage&&cur+1<110,boss=!eventStage&&cur%10===9;save(cur,s);recordStageClear(cur,s,score);recordMetaClear(s);if(G.newYearEventEnabled&&newYearEventActive()){if(eventStage){if(!G.eventStageRewardClaimed){G.eventPoints=(G.eventPoints||0)+300;G.ticket1=(G.ticket1||0)+1;G.eventStageRewardClaimed=true;toast('🎍 限定ステージ初回クリア！300 ptと1連チケットを獲得！');}}else{G.eventPoints=(G.eventPoints||0)+20+s*10;G.eventMissions.clears=(G.eventMissions.clears||0)+1;G.eventMissions.stars=(G.eventMissions.stars||0)+s;const ms=[['clear3',G.eventMissions.clears,3,100],['clear10',G.eventMissions.clears,10,250],['stars30',G.eventMissions.stars,30,300]];ms.forEach(([id,v,t,reward])=>{if(v>=t&&!G.eventMissions.claimed[id]){G.eventMissions.claimed[id]=true;G.eventPoints+=reward;toast('🎍 イベントミッション達成！ '+reward+' pt獲得！');}});toast('🎍 イベントポイント '+(20+s*10)+' pt獲得！');}saveG();if(!$('gachaEventPage').hidden)renderNewYearEvent();}const newDlc=unlockDlcByProgress(),bossNext=boss&&nx&&cur<100;overlay(bossNext?'エリアクリア！':'クリア！','★'.repeat(s)+'☆'.repeat(3-s)+'　スコア '+score+'（コイン +'+earn()+'）'+(bossNext?'　次のエリアが解放された！':newDlc?'　通常コース全制覇！激むずDLCが無料解放された！':''),bossNext?'次のエリアへ':nx?'次のコースへ':'マップへ',()=>{if(bossNext){areaView=Math.floor((cur+1)/10);showMap();}else if(nx){pickCompanion(k=>{comp=k;go(cur+1);});}else showMap();});$('obReplay').hidden=false;busy=false;return;}
+  if(done()){await runBonusTime();beep(784);const cs=CS[cur],s=1+(moves>=cs.mv*.15)+(moves>=cs.mv*.3),eventStage=cur===110,nx=!eventStage&&cur+1<110,boss=!eventStage&&cur%10===9;save(cur,s);recordStageClear(cur,s,score);recordMetaClear(s);if(G.newYearEventEnabled&&newYearEventActive()){if(eventStage){if(!G.eventStageRewardClaimed){G.eventPoints=(G.eventPoints||0)+300;G.ticket1=(G.ticket1||0)+1;G.eventStageRewardClaimed=true;toast('🎍 限定ステージ初回クリア！300 ptと1連チケットを獲得！');}}else{G.eventPoints=(G.eventPoints||0)+20+s*10;G.eventMissions.clears=(G.eventMissions.clears||0)+1;G.eventMissions.stars=(G.eventMissions.stars||0)+s;const ms=[['clear3',G.eventMissions.clears,3,100],['clear10',G.eventMissions.clears,10,250],['stars30',G.eventMissions.stars,30,300]];ms.forEach(([id,v,t,reward])=>{if(v>=t&&!G.eventMissions.claimed[id]){G.eventMissions.claimed[id]=true;G.eventPoints+=reward;toast('🎍 イベントミッション達成！ '+reward+' pt獲得！');}});toast('🎍 イベントポイント '+(20+s*10)+' pt獲得！');}saveG();if(!$('gachaEventPage').hidden)renderNewYearEvent();}const newDlc=unlockDlcByProgress(),areaFinal=boss,nextArea=areaFinal&&cur<90,areaIndex=Math.floor(cur/10),areaClearText=areaFinal?(AREA_CLEAR_STORIES[areaIndex]||'新たな手掛かりを見つけた。冒険はまだ続いていく。'):'';const chapterEnd=areaFinal&&cur===99;overlay(nextArea?'エリアクリア！':chapterEnd?'第一章クリア！':'クリア！','★'.repeat(s)+'☆'.repeat(3-s)+'　スコア '+score+'（コイン +'+earn()+'）'+(nextArea?'　次のエリアが解放された！':chapterEnd?'　10のエリアを巡る冒険の第一歩を終えた！':newDlc?'　通常コース全制覇！激むずDLCが無料解放された！':'')+(areaClearText?'\n'+areaClearText:''),nextArea?'次のエリアへ':!areaFinal&&nx?'次のコースへ':'マップへ',()=>{if(nextArea){areaView=areaIndex+1;showMap();}else if(!areaFinal&&nx){pickCompanion(k=>{comp=k;go(cur+1);});}else showMap();});$('obReplay').hidden=false;busy=false;return;}
   if(moves<=0){overlay('残念…','手数がなくなりました。（コイン +'+earn()+'）','もう一度あそぶ',init);busy=false;return;}
   if(!hasMove()){toast('手詰まりなので並べ替えます');reshuffle();}
   busy=false;}
@@ -1191,6 +1191,18 @@ const AREA_STAGE_NAMES=[
 ['神殿の入口','星明かりの回廊','浮かぶ石段','星の試練場','古代の守護門','結晶の大広間','星の記憶の間','封印の祭壇','中枢への道','星晶の祭壇']
 ];
 AREA_STAGE_NAMES.forEach((names,a)=>names.forEach((name,j)=>{CS[a*10+j].n=name;}));
+const AREA_CLEAR_STORIES=[
+'草原の祭壇に光がともった。星晶の光は、森の奥へと続いている。',
+'古代樹の根元で、星晶が森の命とつながっていることを示す光を見つけた。',
+'巨大結晶の反響が、遠い昔に星晶を掘り出していた人々の記憶を映し出した。',
+'記録保管庫で、古代文明が各地の星晶を調べていたことが分かった。',
+'観測塔から見えた光は、山の向こうにも星晶の異変が広がっていることを告げていた。',
+'海底神殿の壁に、陸と海を結ぶ星晶の道筋が刻まれていた。',
+'結晶炉の奥で、星晶の力が自然の均衡を揺るがしている証拠を見つけた。',
+'天空の大図書館に残された記録が、星晶をめぐる古代の研究を明らかにした。',
+'王宮の記録保管庫で、古代文明が星晶の力を制御できなくなった経緯を知った。',
+'星晶の祭壇ですべての手掛かりがつながった。異変の謎はまだ続いている。'
+];
 const AREA_STORIES=[
 '不思議な光を放つ星晶を発見。光は森の奥へと続いている。',
 '森の植物に起きた異変を調査。星晶が自然のエネルギーに影響していると分かる。',
