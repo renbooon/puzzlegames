@@ -45,6 +45,8 @@ background:conic-gradient(rgba(255,255,255,.06) 25%,transparent 0 50%,rgba(255,2
 .pop .g{transform:scale(0);opacity:0}
 .sel .g{transform:scale(1.14);filter:brightness(1.25)}
 .born .g{animation:born .4s}
+.special-arrive .g{animation:specialArrive .58s cubic-bezier(.16,.85,.25,1) both;transform-origin:center}
+@keyframes specialArrive{0%{transform:scale(.12) rotate(-150deg);opacity:0;filter:brightness(2.2)}58%{transform:scale(1.28) rotate(18deg);opacity:1;filter:brightness(1.6)}82%{transform:scale(.88) rotate(-7deg)}100%{transform:scale(1) rotate(0);opacity:1;filter:brightness(1)}}
 @keyframes born{0%{transform:scale(.3)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
 .beam{position:absolute;z-index:5;pointer-events:none;background:linear-gradient(180deg,transparent,#fff 50%,transparent);animation:bm .45s forwards}
 .beam.v{background:linear-gradient(90deg,transparent,#fff 50%,transparent)}
@@ -545,7 +547,7 @@ function swg(r,c,y,x){const t=grid[r][c];grid[r][c]=grid[y][x];grid[y][x]=t;}
 function swapT(r,c,y,x){swg(r,c,y,x);place(grid[r][c],r,c);place(grid[y][x],y,x);}
 async function special(A,B,a,b){
   const r=b/C|0,c=b%C,S=new Set([a,b]),hv=x=>x=='h'||x=='v';
-  if(!(A.sp&&B.sp)){await clearCells([A.sp?b:a]);return;}
+  if(!(A.sp&&B.sp)){const specialAt=A.sp?a:b;await clearCells([specialAt]);return;}
   if(A.sp=='m'&&B.sp=='m'){grid.flat().forEach((t,i)=>{if(t&&t.k=='g')S.add(i);});ring(r,c,3);}
   else if(A.sp=='m'||B.sp=='m'){const m=A.sp=='m'?A:B,o=A.sp=='m'?B:A;grid.flat().forEach((t,i)=>{if(t&&t.k=='g'&&!t.sp&&t.col==m.col){S.add(i);fx(i,{sp:o.sp=='b'?'b':(Math.random()<.5?'h':'v')}).forEach(e=>S.add(e));}});}
   else if(hv(A.sp)&&hv(B.sp)){for(let x=0;x<C;x++)S.add(K(r,x));for(let y=0;y<R;y++)S.add(K(y,c));beam(1,r);beam(0,c);}
@@ -660,7 +662,7 @@ let devMode=false;try{devMode=localStorage.getItem('cb_dev_mode')==='1';}catch(e
 let G={coin:0,inv:{},seen:{},cl:{},daily:''};try{G=Object.assign(G,JSON.parse(localStorage.getItem('cb_g')||'{}'));}catch(e){}
 const saveG=()=>{try{localStorage.setItem('cb_g',JSON.stringify(G));}catch(e){}};
 function earn(){const c=Math.floor(score/50);G.coin+=c;saveG();return c;}
-function spawn(sp,n){grid.flat().filter(t=>t&&t.k=='g'&&!t.sp).sort(()=>Math.random()-.5).slice(0,n).forEach(t=>{t.sp=sp=='r'?(Math.random()<.5?'h':'v'):sp;paint(t);t.el.classList.add('born');});}
+function spawn(sp,n){const candidates=grid.flat().filter(t=>t&&t.k=='g'&&!t.sp);for(let i=candidates.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[candidates[i],candidates[j]]=[candidates[j],candidates[i]];}candidates.slice(0,n).forEach((t,i)=>{t.sp=sp=='r'?(Math.random()<.5?'h':'v'):sp;paint(t);t.el.classList.remove('special-arrive');void t.el.offsetWidth;t.el.classList.add('special-arrive');setTimeout(()=>t.el.classList.remove('special-arrive'),620);});}
 function recolor(){const cs=[...new Set(grid.flat().filter(t=>t&&t.k=='g').map(t=>t.col))],a=cs[Math.random()*cs.length|0];let b;do{b=rnd();}while(b==a);grid.flat().forEach(t=>{if(t&&t.k=='g'&&t.col==a){t.col=b;paint(t);}});}
 async function useChar(k,arg){if(busy||over||!(G.inv[k]>0))return;busy=true;G.inv[k]--;usedSk=true;saveG();CH[k].f(arg);hud();await sleep(350);await settle(null);await finish();}
 function pickCompanion(cb){const ids=Object.keys(CH).filter(k=>G.inv[k]>0),L=$('csl');
