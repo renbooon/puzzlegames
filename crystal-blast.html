@@ -542,7 +542,7 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 <section id="gc" hidden><div class="top"><span>ガチャ</span><span class="coin-display">🪙 <b id="coin2">0</b><small>コイン</small></span></div>
 <div id="pickupBanner" class="pickup-banner"></div>
 <div class="gacha-tabs" role="tablist" aria-label="ガチャの種類"><button id="gachaTabPermanent" class="gacha-tab active" type="button" role="tab" aria-selected="true">恒常ガチャ</button><button id="gachaTabEvent" class="gacha-tab" type="button" role="tab" aria-selected="false">イベントガチャ</button></div><div id="gachaPermanentPage" class="gacha-page">
-<div class="hud gacha-actions"><button id="g1" type="button">1連（10コイン）</button><button id="g0" class="primary" type="button">1日1回無料10連</button></div>
+<div class="hud gacha-actions"><button id="g1" type="button">1連（10コイン）</button><button id="g0" class="primary" type="button">1日1回無料10連</button><button id="gTen" type="button" hidden>10連（100コイン・SR以上1体確定）</button></div>
 <p class="sub">提供割合：R 85％・SR 10％・SSR 5％。ピックアップSSRは全体の2.5％（SSR当選時の50％）。コインはスコア50点で1コイン貯まります。</p>
 </div><div id="gachaEventPage" class="gacha-page" hidden><div class="event-not-ready"><b>🎉 イベントガチャ</b><p>イベントガチャは準備中です。開催が決まり次第、こちらでお知らせします。</p></div></div>
 </section>
@@ -893,7 +893,7 @@ async function gacha(kind){
 }
 function gcDraw(){
   $('coin').textContent=$('coin2').textContent=devMode?'∞':G.coin;
-  const used=!devMode&&G.daily===new Date().toDateString(),hasTen=(G.ticket10||0)>0,hasOne=(G.ticket1||0)>0;$('g0').textContent=!used?'🎁 10連（無料）':hasTen?'🎟️ 10連チケット ×'+G.ticket10:'10連（100コイン・SR以上1体確定）';$('g0').onclick=()=>gacha(!used?'freeTen':'ten');$('g1').textContent=hasOne?'🎫 1連チケット ×'+G.ticket1:'1連（10コイン）';$('g1').onclick=()=>gacha('one');$('g0').disabled=used&&!hasTen&&!devMode&&G.coin<100;$('g1').disabled=!hasOne&&!devMode&&G.coin<10;
+  const used=!devMode&&G.daily===new Date().toDateString(),hasTen=(G.ticket10||0)>0,hasOne=(G.ticket1||0)>0;$('g0').hidden=used;$('gTen').hidden=!used;$('g0').textContent='🎁 10連（無料）';$('g0').onclick=()=>gacha('freeTen');$('gTen').textContent=hasTen?'🎟️ 10連チケット ×'+G.ticket10:'10連（100コイン・SR以上1体確定）';$('gTen').onclick=()=>gacha('ten');$('gTen').disabled=!hasTen&&!devMode&&G.coin<100;$('g1').textContent=hasOne?'🎫 1連チケット ×'+G.ticket1:'1連（10コイン）';$('g1').onclick=()=>gacha('one');$('g1').disabled=!hasOne&&!devMode&&G.coin<10;
   const k=pickupKey(),b=$('pickupBanner');
   if(b)b.innerHTML='<div class="pickup-art">'+art(k)+'</div><div class="pickup-copy"><strong>★ DAILY PICK UP ★</strong><b>'+CH[k].n+' がピックアップ中！</b><small>SSR当選時、50％でこのキャラが登場<br>開催期間：本日限定（毎日更新）</small></div>';
 }
