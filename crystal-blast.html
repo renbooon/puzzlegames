@@ -544,7 +544,7 @@ function pickupKey(){
 }
 function roll(pick){
   const x=Math.random()*100,r=x<5?'SSR':x<15?'SR':'R',l=Object.keys(CH).filter(k=>CH[k].r==r);
-  if(r=='SSR'&&Math.random()<.5)return pick;
+  if(r=='SSR'){if(Math.random()<.5)return pick;const others=l.filter(k=>k!==pick);return others[Math.random()*others.length|0];}
   return l[Math.random()*l.length|0];
 }
 let gbusy=false,skip=false;
