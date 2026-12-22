@@ -74,6 +74,7 @@ html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-web
 #ov button{margin:4px}
 .g.crate.h3{background:repeating-linear-gradient(90deg,#6b7480 0 9px,#59626d 9px 10px);box-shadow:inset 0 0 0 3px #d5dce5}
 .sub{color:#dbe7e2;margin:0 0 8px}
+.dlc-nav-button{display:block;width:100%;margin:8px 0 12px;padding:10px 14px;border:1px solid #a78ad8;border-radius:10px;background:linear-gradient(110deg,#302044,#49366b);color:#f5eaff;font-weight:800;letter-spacing:.04em}.dlc-nav-button:disabled{opacity:.58;filter:saturate(.55);cursor:not-allowed}.dlc-nav-button:not(:disabled){box-shadow:0 0 16px rgba(175,130,255,.25)}
 #world{position:relative;aspect-ratio:10/17;border-radius:16px;overflow:hidden;border:8px solid #0f1815;box-shadow:0 14px 30px rgba(0,0,0,.45);background:linear-gradient(#41365b 0,#41365b 26%,#4a4f5c 31%,#4a4f5c 49%,#2f6a49 54%,#2f6a49 72%,#78a85a 77%)}
 #tr{position:absolute;inset:0;width:100%;height:100%}
 #trail{fill:none;stroke:rgba(255,235,180,.8);stroke-width:3;stroke-dasharray:8 8;stroke-linecap:round;vector-effect:non-scaling-stroke}
@@ -437,6 +438,7 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 <p class="sub">エリアを攻略して、新しい世界を切り開こう。ボスを倒すと次のエリアが解放される。</p>
 <div id="areaNav"><button id="areaPrev">← 前のエリア</button><strong id="areaName">草原</strong><button id="areaNext">次のエリア →</button><span id="areaState">エリア 1 / 10</span></div>
 <button id="atlasOpen" type="button">🗺️ 世界地図からエリアを選ぶ</button>
+<button id="dlcOpen" class="dlc-nav-button" type="button" disabled>🔒 激むずDLC（ショップで解放）</button>
 <div id="worldAtlas" hidden><div class="atlas-panel"><div class="atlas-head"><h2>冒険者の世界地図</h2><button id="atlasClose" type="button">閉じる ✕</button></div><p style="margin:0 0 9px;color:#e2dfc9;font-size:.78rem">解放した地域を選ぶと、そのエリアのコースへ移動できる。</p><div class="atlas-map"><div class="atlas-continent one"></div><div class="atlas-continent two"></div><span class="atlas-mountain" style="left:28%;top:25%">▲ ▲ ▲ ▲</span><span class="atlas-mountain" style="right:10%;top:53%">▲ ▲ ▲</span><span class="atlas-sea-label" style="left:5%;bottom:8%">WESTERN SEA</span><span class="atlas-sea-label" style="right:4%;top:9%">MIST OCEAN</span><svg class="atlas-route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M18 15 Q42 8 53 22 T82 30 Q92 48 70 52 T50 70 Q25 84 18 90"/></svg><div id="atlasPins"></div></div><div class="atlas-legend"><span><i></i> 解放済み</span><span class="done"><i></i> クリア済み</span><span class="locked"><i></i> 未解放</span></div></div></div>
 <div id="world"><div id="mapScenery" aria-hidden="true"></div><svg id="tr" viewBox="0 0 100 880" preserveAspectRatio="none" aria-hidden="true"><polyline id="trail"/></svg><div id="nodes"></div></div>
 <div id="devPanel" title="ONにするとガチャ回数とコイン消費が無制限になる"><div class="dev-head"><b>🛠 開発者</b><button id="devToggle" type="button" aria-pressed="false">OFF</button></div><span id="devState">OFF</span></div><p style="text-align:right"><button id="unl">全コースを解放する（お試し用）</button></p>
@@ -918,10 +920,12 @@ $('atlasOpen').onclick=showAtlas;$('atlasClose').onclick=()=>$('worldAtlas').hid
 function showMap(){unlockDlcByProgress();$('worldAtlas').hidden=true;$('gc').hidden=true;$('dx').hidden=true;$('shop').hidden=true;$('coin').textContent=devMode?'∞':G.coin;over=true;$('game').hidden=true;$('map').hidden=false;$('bottomNav').hidden=false;setNav('navMap');$('ov').classList.remove('on');
   const W=$('world'),nd=$('nodes'),a=Math.max(0,Math.min(areaView,G.dlc?10:latestArea())),base=a*10,mobile=window.matchMedia('(max-width:600px)').matches,SP=72,H=10*SP+160,Y=j=>H-80-j*SP;
   areaView=a;$('areaName').textContent=AR[a][0];$('areaState').textContent='エリア '+(a+1)+' / '+AR.length+'　｜　'+(prog[base+9]?'★ エリアクリア':'攻略中');
-  $('areaPrev').disabled=a===0;$('areaNext').disabled=G.dlc?a===10:!areaOpen(a+1);
-  $('areaNext').textContent=G.dlc?'激むずDLCへ':'次のエリア';
+  $('areaPrev').disabled=a===0;$('areaNext').disabled=a>=9||!areaOpen(a+1);
+  $('areaNext').textContent='次のエリア';
+  $('dlcOpen').disabled=!G.dlc;$('dlcOpen').textContent=G.dlc?'🌌 激むずDLCへ':'🔒 激むずDLC（ショップで解放）';
   $('areaPrev').onclick=()=>{if(areaView>0){areaView--;showMap();}};
-  $('areaNext').onclick=()=>{if(G.dlc){areaView=10;showMap();}else if(areaOpen(areaView+1)){areaView++;showMap();}};
+  $('areaNext').onclick=()=>{if(areaView<9&&areaOpen(areaView+1)){areaView++;showMap();}};
+  $('dlcOpen').onclick=()=>{if(G.dlc){areaView=10;showMap();}};
   W.style.aspectRatio='auto';W.style.height=H+'px';W.style.maxHeight='72vh';$('tr').setAttribute('viewBox','0 0 100 '+H);
   W.style.setProperty('--area-color',AR[a][1]);W.dataset.area=String(a);W.style.background='';
   const pts=Array.from({length:10},(_,j)=>[50,Y(j)]);
