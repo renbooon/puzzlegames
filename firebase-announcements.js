@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import { getFirestore, collection, query, where, onSnapshot, getDocs, Timestamp, addDoc, updateDoc, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import { getFirestore, collection, query, where, onSnapshot, getDocs, Timestamp, addDoc, updateDoc, deleteDoc, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyB4sROaOcTtKiTdarfaIKe-9ndrhUway0c",
@@ -92,6 +92,7 @@ function ensureAdminUI() {
   root.id = "cbAnnouncementAdmin";
   root.innerHTML = `
     <h3>📢 お知らせ管理（Firebase共有）</h3>
+    <div class="cb-actions"><button type="button" id="cbMigrateNewYear">正月イベントのお知らせ3件を移行</button></div>
     <p class="cb-status" id="cbAnnouncementAuthState">管理者ログインが必要です。</p>
     <div class="cb-login-row" id="cbAnnouncementLogin">
       <label>管理者メールアドレス<input id="cbAnnouncementEmail" type="email" autocomplete="username" placeholder="登録したメールアドレス"></label>
@@ -150,6 +151,30 @@ function ensureAdminUI() {
       button.disabled = false;
       button.textContent = originalLabel;
     }
+  });
+  $("cbMigrateNewYear").addEventListener("click", async () => {
+    const templates = window.CB_NEWYEAR_ANNOUNCEMENTS || [];
+    if (templates.length !== 3) { showStatus("正月イベントのお知らせデータを読み込めません。",true); return; }
+    const button = $("cbMigrateNewYear");
+    button.disabled = true;
+    let created = 0, skipped = 0;
+    try {
+      for (const item of templates) {
+        const ref = doc(db,"announcements",item.id);
+        const existing = await getDoc(ref);
+        if (existing.exists()) { skipped++; continue; }
+        await setDoc(ref,{
+          title:item.title, body:item.body, category:item.category,
+          publishAt:Timestamp.fromDate(new Date(item.date+"T00:00:00")),
+          published:true, createdAt:new Date().toISOString(), updatedAt:new Date().toISOString()
+        });
+        created++;
+      }
+      showStatus(`正月イベントのお知らせを移行しました（新規 ${created}件／登録済み ${skipped}件）。`);
+    } catch (e) {
+      console.error("Crystal Blast New Year announcement migration:",e);
+      showStatus("移行できませんでした。Firestoreルールと通信を確認してください。",true);
+    } finally { button.disabled = false; }
   });
   $("cbAnnouncementLogout").addEventListener("click", async () => { await signOut(auth); showStatus("ログアウトしました。"); });
   $("cbAnnouncementReset").addEventListener("click", resetForm);
