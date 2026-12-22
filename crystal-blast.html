@@ -173,22 +173,16 @@ li .ic{vertical-align:middle;margin-right:3px}
 #world{height:880px!important;max-height:72vh;min-height:560px;overflow:auto;background-attachment:local}
 #tr{height:880px}
 
-/* ホーム画面・機能別ページ */
-#home{padding:8px 0 20px}
-.home-wallet{display:flex;align-items:center;justify-content:center;gap:8px;margin:18px 0;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;font-weight:700}
-.home-wallet strong{font-family:"Shippori Mincho",serif;font-size:1.5rem;color:var(--accent)}
-.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.home-card{min-height:142px;padding:16px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:2px solid var(--line);border-radius:16px;background:var(--panel);box-shadow:0 7px 18px rgba(0,0,0,.2);transition:transform .15s,border-color .15s}
-.home-card:active{transform:scale(.97)}
-.home-card.adventure{grid-column:1/-1;min-height:164px;background:linear-gradient(145deg,#e5f0d5,#8dbb78);color:#173323;border-color:#d9edc6}
-.home-card.gacha{background:linear-gradient(145deg,#fff0c9,#e7b95a);color:#3b2605;border-color:#f7d78a}
-.home-card.collection{background:linear-gradient(145deg,#e8ddff,#b8a1e8);color:#2d1c50;border-color:#d9c9ff}
-.home-icon{font-size:2.4rem;line-height:1.2}
-.home-card b{font-size:1.15rem}
-.home-card small{font-size:.78rem;opacity:.85}
-.home-note{text-align:center;color:#dbe7e2;font-size:.85rem;margin:18px 0}
-#map .top,#gc .top,#dx .top,#game .top{justify-content:space-between;flex-wrap:wrap}
-@media(max-width:360px){.home-grid{gap:8px}.home-card{padding:12px 6px;min-height:130px}.home-card small{font-size:.7rem}}
+/* 常設ボトムメニュー */
+body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
+#bottomNav{position:fixed;z-index:1000;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,560px);display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:9px 14px calc(9px + env(safe-area-inset-bottom,0px));background:rgba(15,27,24,.96);border-top:1px solid #49635a;box-shadow:0 -8px 24px rgba(0,0,0,.28);backdrop-filter:blur(12px)}
+.nav-item{min-height:54px;border:1px solid #42594f;border-radius:13px;background:#20352e;color:#dcebe3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px}
+.nav-item span{font-size:1.25rem;line-height:1.2}
+.nav-item b{font-size:.78rem}
+.nav-item.active{background:linear-gradient(145deg,#f1d58b,#dcae48);border-color:#ffe4a0;color:#30240d;box-shadow:0 2px 10px rgba(230,184,82,.22)}
+#bottomNav[hidden]{display:none}
+@media(max-width:360px){#bottomNav{gap:5px;padding-left:9px;padding-right:9px}.nav-item{min-height:50px}}
+
 
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c302b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="パズル"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
@@ -196,18 +190,13 @@ li .ic{vertical-align:middle;margin-right:3px}
 <body>
 <main>
 <h1>クリスタル・ブラスト</h1>
-<section id="home">
-  <p class="sub">宝石をつなげて、クリスタルの世界を冒険しよう！</p>
-  <div class="home-wallet">💰 所持コイン <strong id="homeCoin">0</strong></div>
-  <div class="home-grid">
-    <button id="homeMap" class="home-card adventure"><span class="home-icon">🗺️</span><b>冒険する</b><small>エリア・コースを選ぶ</small></button>
-    <button id="homeGacha" class="home-card gacha"><span class="home-icon">✨</span><b>ガチャ</b><small>新しいキャラを仲間にする</small></button>
-    <button id="homeDex" class="home-card collection"><span class="home-icon">📖</span><b>キャラ図鑑</b><small>集めたキャラをチェック</small></button>
-  </div>
-  <p class="home-note">冒険でコインを集めて、ガチャや図鑑を楽しもう。</p>
-</section>
+<nav id="bottomNav" aria-label="メインメニュー">
+  <button id="navMap" class="nav-item active" aria-current="page"><span>🗺️</span><b>冒険</b></button>
+  <button id="navGacha" class="nav-item"><span>✨</span><b>ガチャ</b></button>
+  <button id="navDex" class="nav-item"><span>📖</span><b>図鑑</b></button>
+</nav>
 <section id="map" hidden>
-<div class="top"><button id="mapHome">← ホームへ</button><span>エリア選択　コイン <b id="coin">0</b></span></div>
+<div class="top"><span>エリア選択　コイン <b id="coin">0</b></span></div>
 <p class="sub">エリアを攻略して、新しい世界を切り開こう。ボスを倒すと次のエリアが解放される。</p>
 <div id="areaNav"><button id="areaPrev">← 前のエリア</button><strong id="areaName">草原</strong><button id="areaNext">次のエリア →</button><span id="areaState">エリア 1 / 10</span></div>
 <div id="world"><svg id="tr" viewBox="0 0 100 880" preserveAspectRatio="none" aria-hidden="true"><polyline id="trail"/></svg><div id="nodes"></div></div>
@@ -215,11 +204,11 @@ li .ic{vertical-align:middle;margin-right:3px}
 <div id="info" hidden><div><h2 id="in"></h2><p id="ia" class="lab"></p><ul id="ig"></ul><button id="go" class="primary">出発！</button> <button id="icl">閉じる</button></div></div>
 </section>
 <div id="cs" hidden><div><h2 id="cst"></h2><p id="csa" class="lab"></p><div id="csl" class="cards dexg"></div><p style="margin:12px 0 0"><button id="csx">閉じる</button></p></div></div>
-<section id="gc" hidden><div class="top"><button id="gbk">← ホームへ</button><span>ガチャ　コイン <b id="coin2">0</b></span></div>
+<section id="gc" hidden><div class="top"><span>ガチャ　コイン <b id="coin2">0</b></span></div>
 <div class="hud"><button id="g0" class="primary">今日の無料10連</button><button id="g1">1連（10コイン）</button><button id="g11">11連（100コイン・SR以上1体確定）</button></div>
 <p class="sub">確率：R 85％・SR 10％・SSR 5％。R＝ロケット・爆弾をつくる／SR＝ミラーボールをつくる／SSR＝色を変える。キャラは1回使うと消えます。コインはスコア50点で1コイン貯まります。</p>
 <div id="gstage"></div><div id="gres" class="cards"></div></section>
-<section id="dx" hidden><div class="top"><button id="dbk">← ホームへ</button><span>キャラ図鑑</span></div>
+<section id="dx" hidden><div class="top"><span>キャラ図鑑</span></div>
 <p class="sub">入手したキャラが登録されます。初めて入手したキャラは、報酬のコインを1回だけ受け取れます。</p><div id="dex"></div></section>
 <div id="game" hidden>
 <div class="top"><button id="bk">← マップへ</button><span id="cname"></span></div>
@@ -469,23 +458,25 @@ function dxDraw(){const d=$('dex');d.innerHTML='';const g=document.createElement
     if(G.seen[k]){w.innerHTML=card(k,G.inv[k]||0);if(!G.cl[k]){const b=document.createElement('button');b.textContent='報酬 +'+RW[CH[k].r]+'コイン';b.onclick=()=>{G.cl[k]=1;G.coin+=RW[CH[k].r];saveG();dxDraw();};w.appendChild(b);}}
     else w.innerHTML='<div class="cd unk"><i class="rar">'+CH[k].r+'</i><b style="margin-top:30px">？？？</b><span>未入手</span></div>';
     g.appendChild(w);});d.appendChild(g);$('coin').textContent=G.coin;}
-function showHome(){
-  if(gbusy)return;
-  $('map').hidden=true;$('gc').hidden=true;$('dx').hidden=true;$('game').hidden=true;$('home').hidden=false;
-  $('homeCoin').textContent=G.coin;$('coin').textContent=G.coin;over=true;$('ov').classList.remove('on');window.scrollTo(0,0);
+function setNav(active){
+  ['navMap','navGacha','navDex'].forEach(id=>{
+    const b=$(id),on=id===active;b.classList.toggle('active',on);
+    if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+  });
 }
 function showGacha(){
-  $('home').hidden=true;$('map').hidden=true;$('dx').hidden=true;$('game').hidden=true;
-  $('gc').hidden=false;$('gres').innerHTML='';$('gstage').className='';gcDraw();window.scrollTo(0,0);
+  if(gbusy)return;
+  $('map').hidden=true;$('dx').hidden=true;$('game').hidden=true;
+  $('gc').hidden=false;$('bottomNav').hidden=false;setNav('navGacha');
+  $('gres').innerHTML='';$('gstage').className='';gcDraw();window.scrollTo(0,0);
 }
 function showDex(){
-  $('home').hidden=true;$('map').hidden=true;$('gc').hidden=true;$('game').hidden=true;
-  $('dx').hidden=false;dxDraw();window.scrollTo(0,0);
+  $('map').hidden=true;$('gc').hidden=true;$('game').hidden=true;
+  $('dx').hidden=false;$('bottomNav').hidden=false;setNav('navDex');dxDraw();window.scrollTo(0,0);
 }
-$('homeMap').onclick=()=>{showMap();window.scrollTo(0,0);};
-$('homeGacha').onclick=showGacha;$('homeDex').onclick=showDex;
-$('mapHome').onclick=showHome;
-$('gbk').onclick=()=>{if(!gbusy)showHome();};$('dbk').onclick=showHome;
+$('navMap').onclick=()=>showMap();
+$('navGacha').onclick=showGacha;
+$('navDex').onclick=showDex;
 $('g0').onclick=()=>gacha('d');$('g1').onclick=()=>gacha('1');$('g11').onclick=()=>gacha('11');
 function clearSel(){if(sel!==null){const t=at(sel);if(t)t.el.classList.remove('sel');sel=null;}}
 async function attempt(a,b){
@@ -561,8 +552,8 @@ function goalsText(c){const t=['木箱を'+c.c+'個壊す'+((c.h2||c.h3)?'（'+(
   if(c.nc>5)t.push('ブロックは'+c.nc+'色');
   if(c.sc)t.push('スコア'+c.sc+'以上');if(c.rk)t.push(SPI('h')+SPI('v')+' ロケットを'+c.rk+'回発動させる');if(c.b)t.push(SPI('b')+' 爆弾を'+c.b+'回発動させる');if(c.mb)t.push(SPI('m')+' ミラーボールを'+c.mb+'回発動させる');if(c.ch)t.push('1手で'+c.ch+'連鎖させる');return t;}
 function info(i,ig){pick=i;$('go').hidden=!!ig;const c=CS[i];$('in').textContent=(i+1)+'. '+c.n;$('ia').textContent=AN[c.a]+'・'+LV[c.a]+'　手数 '+c.mv;$('ig').innerHTML=goalsText(c).map(t=>'<li>'+t+'</li>').join('');$('info').hidden=false;}
-function go(i){cur=i;$('home').hidden=true;$('map').hidden=true;$('gc').hidden=true;$('dx').hidden=true;$('game').hidden=false;init();window.scrollTo(0,0);}
-function showMap(){$('home').hidden=true;$('gc').hidden=true;$('dx').hidden=true;$('coin').textContent=G.coin;over=true;$('game').hidden=true;$('map').hidden=false;$('ov').classList.remove('on');
+function go(i){cur=i;$('map').hidden=true;$('gc').hidden=true;$('dx').hidden=true;$('game').hidden=false;$('bottomNav').hidden=true;init();window.scrollTo(0,0);}
+function showMap(){$('gc').hidden=true;$('dx').hidden=true;$('coin').textContent=G.coin;over=true;$('game').hidden=true;$('map').hidden=false;$('bottomNav').hidden=false;setNav('navMap');$('ov').classList.remove('on');
   const W=$('world'),nd=$('nodes'),a=Math.max(0,Math.min(areaView,latestArea())),base=a*10,SP=72,H=10*SP+160,Y=j=>H-80-j*SP;
   areaView=a;$('areaName').textContent=AR[a][0];$('areaState').textContent='エリア '+(a+1)+' / '+AR.length+'　｜　'+(prog[base+9]?'★ エリアクリア':'攻略中');
   $('areaPrev').disabled=a===0;$('areaNext').disabled=!areaOpen(a+1);
@@ -582,7 +573,7 @@ function showMap(){$('home').hidden=true;$('gc').hidden=true;$('dx').hidden=true
 $('ob').onclick=()=>onOb();$('ob2').onclick=()=>showMap();$('rs').onclick=()=>init();$('bk').onclick=()=>showMap();
 $('go').onclick=()=>{$('info').hidden=true;pickCompanion(k=>{comp=k;go(pick);});};$('icl').onclick=()=>{$('info').hidden=true;};
 $('unl').onclick=()=>{all=!all;$('unl').textContent=all?'解放を元に戻す':'全コースを解放する（お試し用）';areaView=all?9:latestArea();showMap();};
-showHome();
+showMap();
 })();
 </script>
 <script>if(location.protocol==='file:')document.querySelectorAll('a[href="index.html"]').forEach(function(a){a.parentNode.hidden=true;});</script>
