@@ -291,6 +291,33 @@ li .ic{vertical-align:middle;margin-right:3px}
 #nodes .node{pointer-events:auto}
 #tr{height:880px}
 
+
+/* エリア別ステージ背景 */
+#bd{transition:background .45s ease,box-shadow .45s ease}
+#bd[data-area="0"]{background:radial-gradient(ellipse at 50% 15%,rgba(220,255,170,.22),transparent 55%),repeating-linear-gradient(35deg,rgba(125,180,90,.12) 0 2px,transparent 2px 16px),#294b35}
+#bd[data-area="1"]{background:radial-gradient(ellipse at 50% 15%,rgba(160,255,190,.2),transparent 55%),repeating-linear-gradient(65deg,rgba(55,125,75,.18) 0 3px,transparent 3px 18px),#173d2b}
+#bd[data-area="2"]{background:radial-gradient(ellipse at 50% 20%,rgba(170,205,255,.18),transparent 52%),repeating-linear-gradient(135deg,rgba(190,210,230,.08) 0 2px,transparent 2px 14px),#303a4b}
+#bd[data-area="3"]{background:radial-gradient(ellipse at 50% 12%,rgba(255,220,140,.25),transparent 52%),repeating-linear-gradient(25deg,rgba(190,145,75,.14) 0 2px,transparent 2px 17px),#62472b}
+#bd[data-area="4"]{background:radial-gradient(ellipse at 50% 12%,rgba(220,245,255,.35),transparent 50%),repeating-linear-gradient(45deg,rgba(210,240,255,.12) 0 2px,transparent 2px 18px),#36546b}
+#bd[data-area="5"]{background:radial-gradient(ellipse at 50% 15%,rgba(120,220,255,.24),transparent 55%),repeating-linear-gradient(0deg,rgba(100,205,230,.1) 0 2px,transparent 2px 15px),#174b62}
+#bd[data-area="6"]{background:radial-gradient(ellipse at 50% 12%,rgba(255,145,75,.24),transparent 52%),repeating-linear-gradient(125deg,rgba(255,100,60,.12) 0 2px,transparent 2px 16px),#49251f}
+#bd[data-area="7"]{background:radial-gradient(ellipse at 50% 10%,rgba(225,205,255,.3),transparent 55%),repeating-linear-gradient(45deg,rgba(205,190,255,.1) 0 2px,transparent 2px 18px),#38345f}
+#bd[data-area="8"]{background:radial-gradient(ellipse at 50% 12%,rgba(255,125,150,.2),transparent 52%),repeating-linear-gradient(135deg,rgba(180,110,130,.12) 0 2px,transparent 2px 16px),#35202e}
+#bd[data-area="9"],#bd[data-area="10"]{background:radial-gradient(ellipse at 50% 15%,rgba(190,130,255,.24),transparent 52%),repeating-linear-gradient(45deg,rgba(170,130,255,.12) 0 2px,transparent 2px 16px),#17152d}
+#world[data-area="0"]{background:linear-gradient(180deg,#6b8e56,#2f6a49 55%,#8ebd65)}
+#world[data-area="1"]{background:linear-gradient(180deg,#254a38,#1e5a3c 55%,#5b985c)}
+#world[data-area="2"]{background:linear-gradient(180deg,#303746,#515c68 55%,#77828b)}
+#world[data-area="3"]{background:linear-gradient(180deg,#c59b5d,#987143 55%,#d8b875)}
+#world[data-area="4"]{background:linear-gradient(180deg,#9dc5df,#547c9c 55%,#d9eef4)}
+#world[data-area="5"]{background:linear-gradient(180deg,#236b8d,#1b5674 55%,#5cb7c3)}
+#world[data-area="6"]{background:linear-gradient(180deg,#7c352c,#4a211f 55%,#b45a37)}
+#world[data-area="7"]{background:linear-gradient(180deg,#7a70b3,#514b88 55%,#b0a8db)}
+#world[data-area="8"]{background:linear-gradient(180deg,#453044,#291d31 55%,#754054)}
+#world[data-area="9"],#world[data-area="10"]{background:linear-gradient(180deg,#17152e,#29204b 55%,#4c3677)}
+#game.area-enter{animation:regionArrival .65s cubic-bezier(.2,.75,.25,1) both}
+@keyframes regionArrival{0%{opacity:0;transform:translateY(12px) scale(.985);filter:brightness(1.8)}55%{opacity:1;filter:brightness(1.2)}100%{transform:none;filter:none}}
+@media(prefers-reduced-motion:reduce){#bd,#game.area-enter{transition:none;animation:none}}
+
 /* 常設ボトムメニュー */
 body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 #bottomNav{position:fixed;z-index:1000;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,560px);display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:9px 14px calc(9px + env(safe-area-inset-bottom,0px));background:rgba(15,27,24,.96);border-top:1px solid #49635a;box-shadow:0 -8px 24px rgba(0,0,0,.28);backdrop-filter:blur(12px)}
@@ -755,7 +782,7 @@ function init(){
   NCOL=CS[cur].nc||5;grid=Array.from({length:R},()=>Array(C).fill(null));sel=null;ds=null;over=false;busy=false;score=0;clearHint();last=Date.now();
   for(let r=0;r<R;r++)for(let c=0;c<C;c++){let col;do{col=rnd();}while((c>1&&grid[r][c-1].col==col&&grid[r][c-2].col==col)||(r>1&&grid[r-1][c].col==col&&grid[r-2][c].col==col));
     const t=mk({k:'g',col});place(t,r,c);grid[r][c]=t;}
-  const cs=CS[cur],n=cs.c,ks=[];for(let r=2;r<R;r++)for(let c=0;c<C;c++)ks.push(K(r,c));
+  const cs=CS[cur],n=cs.c,ks=[];bd.dataset.area=String(cs.a);for(let r=2;r<R;r++)for(let c=0;c<C;c++)ks.push(K(r,c));
   ks.sort(()=>Math.random()-.5);
   const lk=cs.lk||0,sd=cs.sd||0,put=(k,o)=>{const r=k/C|0,c=k%C;grid[r][c].el.remove();const t=mk(o);place(t,r,c);grid[r][c]=t;};
   ks.slice(0,n).forEach((k,i)=>{const h3=cs.h3||0,h2=cs.h2||0;put(k,{k:'c',hp:i<h3?3:i<h3+h2?2:1});});
@@ -833,7 +860,7 @@ function goalsText(c){const t=['木箱を'+c.c+'個壊す'+((c.h2||c.h3)?'（'+(
   if(c.nc>5)t.push('ブロックは'+c.nc+'色');
   if(c.sc)t.push('スコア'+c.sc+'以上');if(c.rk)t.push(SPI('h')+SPI('v')+' ロケットを'+c.rk+'回発動させる');if(c.b)t.push(SPI('b')+' 爆弾を'+c.b+'回発動させる');if(c.mb)t.push(SPI('m')+' ミラーボールを'+c.mb+'回発動させる');if(c.ch)t.push('1手で'+c.ch+'連鎖させる');return t;}
 function info(i,ig){pick=i;$('go').hidden=!!ig;const c=CS[i];$('in').textContent=(i+1)+'. '+c.n;$('ia').textContent=AN[c.a]+'・'+(LV[c.a]||'激むず')+'　手数 '+c.mv;$('ig').innerHTML=goalsText(c).map(t=>'<li>'+t+'</li>').join('');$('info').hidden=false;}
-function go(i){cur=i;$('map').hidden=true;$('gc').hidden=true;$('dx').hidden=true;$('shop').hidden=true;$('game').hidden=false;$('bottomNav').hidden=true;init();window.scrollTo(0,0);}
+function go(i){cur=i;$('map').hidden=true;$('gc').hidden=true;$('dx').hidden=true;$('shop').hidden=true;$('game').hidden=false;$('bottomNav').hidden=true;const game=$('game');game.classList.remove('area-enter');void game.offsetWidth;game.classList.add('area-enter');init();window.scrollTo(0,0);}
 function showAtlas(){
   const pins=$('atlasPins'),icons=['🌾','🌲','💎','🏜️','🏔️','🌊','🌋','☁️','🏰','🌌'],positions=[[18,15],[43,11],[70,18],[83,36],[64,49],[34,43],[17,61],[42,75],[72,82],[88,65]];
   pins.innerHTML='';
@@ -857,7 +884,7 @@ function showMap(){unlockDlcByProgress();$('worldAtlas').hidden=true;$('gc').hid
   $('areaPrev').onclick=()=>{if(areaView>0){areaView--;showMap();}};
   $('areaNext').onclick=()=>{if(G.dlc){areaView=10;showMap();}else if(areaOpen(areaView+1)){areaView++;showMap();}};
   W.style.aspectRatio='auto';W.style.height=H+'px';W.style.maxHeight='72vh';$('tr').setAttribute('viewBox','0 0 100 '+H);
-  W.style.setProperty('--area-color',AR[a][1]);W.style.background='';
+  W.style.setProperty('--area-color',AR[a][1]);W.dataset.area=String(a);W.style.background='';
   const pts=Array.from({length:10},(_,j)=>[50,Y(j)]);
   const pointString=pts.map(p=>p.join(',')).join(' ');$('trail').setAttribute('points',pointString);
   const scenerySets=[['🌳','🌲','🪨','🌿','🌳','🪵'],['🌲','🍄','🌳','🦋','🌲','🌿'],['🪨','💎','🕯️','🪨','💠','🪨'],['🌵','🏜️','🦂','🌴','🌵','🪨'],['❄️','🏔️','🌲','🧊','❄️','🏔️'],['🐚','🌊','⛵','🪸','🐬','🌴'],['🌋','🔥','🪨','♨️','🌋','💥'],['☁️','🏰','🕊️','⭐','☁️','🏰'],['🏰','🗝️','🦇','🕯️','🏰','💀'],['🌌','🔮','🪐','✨','🌑','💫'],['💜','🔮','🕳️','🪄','💜','✨']];
