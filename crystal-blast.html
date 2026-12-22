@@ -1075,7 +1075,7 @@ function dxDraw(){
  $('coin').textContent=devMode?'∞':G.coin;$('dexCoin').textContent=devMode?'∞':G.coin;
 }function updateDevPanel(){const b=$('devToggle');if(!b)return;b.textContent=devMode?'ON':'OFF';b.setAttribute('aria-pressed',String(devMode));$('devState').textContent=devMode?'無制限中':'通常';const u=$('allStageToggle');u.disabled=!devMode;u.textContent='全ステージ開放：'+(all?'ON':'OFF');u.setAttribute('aria-pressed',String(all));$('coin').textContent=devMode?'∞':G.coin;}
 $('devToggle').onclick=()=>{devMode=!devMode;if(!devMode)all=false;try{localStorage.setItem('cb_dev_mode',devMode?'1':'0');}catch(e){}updateDevPanel();gcDraw();if(!$('shop').hidden)shopDraw();if(!$('map').hidden)showMap();};
-function setGachaPage(page){const event=page==='event';$('gachaPermanentPage').hidden=event;$('gachaEventPage').hidden=!event;$('gachaTabPermanent').classList.toggle('active',!event);$('gachaTabEvent').classList.toggle('active',event);$('gachaTabPermanent').setAttribute('aria-selected',String(!event));$('gachaTabEvent').setAttribute('aria-selected',String(event));if(event){$('eventGachaPlaceholder').hidden=!!G.newYearEventEnabled;if(G.newYearEventEnabled)renderNewYearEvent();}}
+function setGachaPage(page){const event=page==='event';$('gachaPermanentPage').hidden=event;$('gachaEventPage').hidden=!event;$('gachaTabPermanent').classList.toggle('active',!event);$('gachaTabEvent').classList.toggle('active',event);$('gachaTabPermanent').setAttribute('aria-selected',String(!event));$('gachaTabEvent').setAttribute('aria-selected',String(event));if(event){const enabled=window.CB_EVENT_CONFIG?.newYearEvent?.enabled??G.newYearEventEnabled;$('eventGachaPlaceholder').hidden=!!enabled;if(enabled)renderNewYearEvent();}}
 $('gachaTabPermanent').onclick=()=>setGachaPage('permanent');$('gachaTabEvent').onclick=()=>setGachaPage('event');
 function setNav(active){
   ['navMenu','navChar','navMap','navShop','navGacha'].forEach(id=>{
@@ -1318,7 +1318,8 @@ function showAtlas(){
   $('worldAtlas').hidden=false;
 }
 $('atlasOpen').onclick=showAtlas;$('atlasClose').onclick=()=>$('worldAtlas').hidden=true;$('loginBonusClose').onclick=()=>$('loginBonusModal').hidden=true;$('loginBonusClaim').onclick=claimLoginBonus;
-const ANNOUNCEMENT_DEFAULT_DATES=['2026-12-24','2026-12-27','2026-12-30'];
+function buildAnnouncements(){return [];}
+let ANNOUNCEMENTS=[];
 function readAnnouncementIds(){try{return JSON.parse(localStorage.getItem('cb_read_announcements')||'[]');}catch(e){return [];}}
 function updateAnnouncementDot(){ANNOUNCEMENTS=[...(window.CB_REMOTE_ANNOUNCEMENTS||[]),...buildAnnouncements()];const read=readAnnouncementIds(),unread=ANNOUNCEMENTS.filter(n=>!read.includes(n.id)).length,dot=$('announcementDot');dot.hidden=unread===0;dot.textContent=unread>9?'9+':'●';}
 function renderAnnouncements(){ANNOUNCEMENTS=[...(window.CB_REMOTE_ANNOUNCEMENTS||[]),...buildAnnouncements()];const list=$('announcementList');if(!ANNOUNCEMENTS.length){list.innerHTML='<p>現在、お知らせはありません。</p>';return;}list.innerHTML=ANNOUNCEMENTS.map(n=>'<article class="announcement-entry"><small>'+n.date+'</small><b>'+n.title+'</b>'+n.body+'</article>').join('');}
