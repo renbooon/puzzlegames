@@ -159,6 +159,34 @@ html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-web
 #gc.fl{animation:fl .7s}
 @keyframes fl{0%{box-shadow:inset 0 0 0 100vmax rgba(255,230,150,.75)}100%{box-shadow:inset 0 0 0 100vmax rgba(255,230,150,0)}}
 @media (prefers-reduced-motion:reduce){.cap,.cd{animation:none}}
+#gstage.summon{isolation:isolate;background:radial-gradient(circle at 50% 46%,rgba(255,255,255,.18),rgba(20,24,48,.97) 70%);border:1px solid rgba(255,255,255,.16)}
+#gstage.summon.R{--summon:#c7d5e8}
+#gstage.summon.SR{--summon:#bd8cff;background:radial-gradient(circle at 50% 46%,rgba(189,140,255,.42),rgba(27,20,52,.98) 72%)}
+#gstage.summon.SSR{--summon:#ffe27a;background:radial-gradient(circle at 50% 46%,rgba(255,205,91,.48),rgba(82,35,91,.98) 55%,rgba(18,22,48,.99) 82%)}
+.summon-core{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;height:100%;color:#fff;text-align:center;animation:summonFloat 1.2s ease-in-out infinite}
+.summon-rings{position:absolute;width:170px;height:170px;display:grid;place-items:center}
+.summon-rings i{position:absolute;width:100%;height:100%;border:2px solid var(--summon);border-radius:50%;box-shadow:0 0 18px var(--summon);animation:summonRing 1.8s ease-out infinite}
+.summon-rings i:nth-child(2){animation-delay:.45s}.summon-rings i:nth-child(3){animation-delay:.9s}
+.summon-star{display:grid;place-items:center;width:90px;height:90px;border-radius:50%;font-size:3.8rem;color:var(--summon);background:radial-gradient(circle,rgba(255,255,255,.95),rgba(255,255,255,.08) 68%,transparent 72%);filter:drop-shadow(0 0 18px var(--summon));animation:summonPulse .9s ease-in-out infinite alternate}
+.summon-title{font-family:"Shippori Mincho",serif;font-size:1.3rem;letter-spacing:.18em;text-shadow:0 2px 8px #000}
+.summon-core small{color:#fff;opacity:.86;text-shadow:0 1px 5px #000}
+.summon-particles{position:absolute;inset:12% 0 auto;text-align:center;color:var(--summon);font-size:1.4rem;letter-spacing:.4em;animation:particleDrift 2s ease-in-out infinite alternate}
+.summon-core.release .summon-star{animation:summonRelease .5s ease-in forwards}
+#gstage.summon.charging{animation:summonFlash .52s ease-out}
+.reveal-progress{width:min(190px,75%);height:4px;margin-top:5px;border-radius:9px;background:rgba(255,255,255,.22);overflow:hidden}
+.reveal-progress i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#fff0a8,#ffd75e);box-shadow:0 0 10px #ffd75e}
+#gstage.R .reveal-art{animation:revealIn .45s both}
+#gstage.SR .reveal-art{animation:rareGlow 1s ease-in-out infinite alternate}
+#gstage.SSR .reveal-art{animation:ssrReveal .8s cubic-bezier(.2,.8,.2,1) both,rareGlow 1s ease-in-out infinite alternate}
+@keyframes summonRing{0%{transform:scale(.35) rotate(0);opacity:0}35%{opacity:.9}100%{transform:scale(1.35) rotate(120deg);opacity:0}}
+@keyframes summonPulse{to{transform:scale(1.18) rotate(12deg);filter:drop-shadow(0 0 30px var(--summon))}}
+@keyframes summonFloat{50%{transform:translateY(-5px)}}
+@keyframes summonRelease{to{transform:scale(2.4) rotate(80deg);opacity:0}}
+@keyframes summonFlash{0%{filter:brightness(1)}35%{filter:brightness(2.3)}100%{filter:brightness(1)}}
+@keyframes particleDrift{to{transform:translateY(16px);opacity:.35}}
+@keyframes ssrReveal{0%{transform:scale(.35) rotate(-12deg);opacity:0}65%{transform:scale(1.12) rotate(4deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+@media(prefers-reduced-motion:reduce){.summon-core,.summon-rings i,.summon-star,.summon-particles,#gstage.summon.charging,#gstage.SSR .reveal-art{animation:none}}
+
 .lg{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
 .pt{display:inline-grid;gap:2px;padding:4px;background:rgba(0,0,0,.14);border-radius:6px}
 .pt i{width:11px;height:11px;border-radius:3px;background:rgba(0,0,0,.2)}
@@ -580,16 +608,18 @@ async function gacha(kind){if(gbusy)return;const today=new Date().toDateString()
   const res=Array.from({length:n},()=>roll(pickup));
   if(kind=='11'&&!res.some(k=>CH[k].r!='R')){const l=Object.keys(CH).filter(k=>CH[k].r=='SR');res[10]=l[Math.random()*l.length|0];}
   const nw=res.map(k=>!G.seen[k]);res.forEach(k=>{G.inv[k]=(G.inv[k]||0)+1;G.seen[k]=1;});saveG();
-  gbusy=true;skip=false;const st=$('gstage');
-  $('gres').innerHTML='';st.className='on';st.onclick=()=>{skip=true;};gcDraw();
-  beep(260);if(!skip)await sleep(650);
+  gbusy=true;skip=false;const st=$('gstage'),best=res.some(k=>CH[k].r=='SSR')?'SSR':res.some(k=>CH[k].r=='SR')?'SR':'R';
+  $('gres').innerHTML='';st.className='on summon '+best;st.onclick=()=>{skip=true;};gcDraw();
+  st.innerHTML='<div class="summon-core"><div class="summon-rings"><i></i><i></i><i></i></div><div class="summon-star">✦</div><b class="summon-title">召喚準備中</b><small>クリスタルに光が集まっている…</small></div><div class="summon-particles">✧　·　✦　　·　✧　✦　·</div>';
+  beep(260);if(!skip)await sleep(850);
+  if(!skip){st.classList.add('charging');st.querySelector('.summon-title').textContent='クリスタル解放！';st.querySelector('.summon-core').classList.add('release');beep(best=='SSR'?1046:best=='SR'?784:520);await sleep(520);}
   for(let i=0;i<res.length;i++){
     if(skip)break;
     const k=res[i],rar=CH[k].r;
     st.className='on '+rar;
-    st.innerHTML='<div class="reveal-wrap"><div class="reveal-rarity">'+rar+(k==pickup?' ・ PICK UP':'')+'</div><div class="reveal-art">'+art(k)+'</div><div class="reveal-name">'+CH[k].n+(nw[i]?'　NEW':'')+'</div><div class="reveal-desc">'+CH[k].d+'</div><div class="reveal-hint">'+(i+1)+' / '+res.length+'　タップでスキップ</div></div>';
+    st.innerHTML='<div class="reveal-wrap"><div class="reveal-rarity">'+rar+(k==pickup?' ・ PICK UP':'')+'</div><div class="reveal-art">'+art(k)+'</div><div class="reveal-name">'+CH[k].n+(nw[i]?'　NEW':'')+'</div><div class="reveal-desc">'+CH[k].d+'</div><div class="reveal-progress"><i style="width:'+((i+1)/res.length*100)+'%"></i></div><div class="reveal-hint">'+(i+1)+' / '+res.length+'　タップでスキップ</div></div>';
     beep(rar=='SSR'?1046:rar=='SR'?784:520);
-    await sleep(1050);
+    await sleep(rar=='SSR'?1350:rar=='SR'?1150:900);
   }
   st.className='';st.innerHTML='';st.onclick=null;
   if(res.some(k=>CH[k].r=='SSR')){$('gc').classList.add('fl');setTimeout(()=>$('gc').classList.remove('fl'),800);}
@@ -709,19 +739,36 @@ const CS=Array.from({length:100},(_,i)=>{const a=i/10|0,j=i%10,d=i/99,boss=j==9;
   if(j==7){if(a%2==0&&i>=20)o.mb=1+(a>>2);else o.ch=Math.min(5,3+(a>>2));}
   if(j==8){o.col=[c1(),[(i+2)%o.nc,6+Math.round(d*10)]];if(i>=6)o.lk=1+(a>>1);}
   if(boss){o.col=[[i%o.nc,12+Math.round(d*14)]];o.lk=2+(a>>1);o.sc=1500+Math.round(d*3000);if(i>=12){o.sd=1;o.wb=3;o.wd=2;}if(i>=9)o.y=1+(a>>2);}
+  // 後半（61～100）は難しさを残しつつ、手数と同時目標を現実的な範囲に調整
+  if(i>=60){
+    o.mv=Math.max(o.mv,23+Math.floor((i-60)/20)+(boss?2:0));
+    o.c=Math.min(o.c,12+(i>=90?1:0));
+    o.nc=Math.min(o.nc,6);
+    if(o.h2)o.h2=Math.min(o.h2,Math.ceil(o.c*.22));
+    if(o.h3)o.h3=Math.min(o.h3,Math.ceil(o.c*.12));
+    if(o.col)o.col=o.col.map(([color,count])=>[color,Math.max(7,Math.round(count*.72))]);
+    if(o.lk)o.lk=Math.min(o.lk,3);
+    if(o.sd)o.wb=Math.min(o.wb,2);
+    if(o.sc)o.sc=Math.round(o.sc*.82);
+    if(o.rk)o.rk=Math.min(o.rk,2);
+    if(o.b)o.b=Math.min(o.b,2);
+    if(o.mb)o.mb=Math.min(o.mb,1);
+    if(o.ch)o.ch=Math.min(o.ch,3);
+    if(o.y)o.y=Math.min(o.y,2);
+  }
   return o;});
 AR.push(['激むず','#251c3d']);
 CS.push(
-  {n:'深淵・試練 I',a:10,mv:17,c:15,nc:8,h2:5,h3:2,col:[[0,18],[3,16]],lk:2,sc:2600,rk:2},
-  {n:'深淵・試練 II',a:10,mv:16,c:16,nc:8,h2:6,h3:3,col:[[1,20]],y:2,wd:3,sc:3000,b:2},
-  {n:'深淵・試練 III',a:10,mv:16,c:17,nc:8,h2:6,h3:3,col:[[2,19],[6,14]],lk:3,sc:3400,ch:4},
-  {n:'深淵・試練 IV',a:10,mv:15,c:18,nc:8,h2:7,h3:4,col:[[3,22]],sd:1,wb:3,wd:3,sc:3800,rk:3},
-  {n:'深淵・試練 V',a:10,mv:15,c:18,nc:8,h2:7,h3:4,col:[[4,22],[7,16]],lk:4,sc:4200,mb:1},
-  {n:'深淵・試練 VI',a:10,mv:15,c:19,nc:8,h2:8,h3:4,col:[[5,24]],y:3,wd:4,sc:4600,b:3},
-  {n:'深淵・試練 VII',a:10,mv:15,c:20,nc:8,h2:8,h3:5,col:[[6,24],[0,18]],lk:4,sd:1,wb:3,sc:5000,ch:5},
-  {n:'深淵・試練 VIII',a:10,mv:14,c:20,nc:8,h2:9,h3:5,col:[[7,26]],sd:2,wb:4,wd:4,sc:5400,rk:4,b:2},
-  {n:'深淵・試練 IX',a:10,mv:14,c:21,nc:8,h2:9,h3:5,col:[[0,25],[4,20]],lk:5,sd:1,wb:4,sc:5800,mb:2},
-  {n:'深淵の覇者',a:10,mv:14,c:22,nc:8,h2:10,h3:6,col:[[1,28],[5,22]],lk:5,sd:2,wb:4,wd:4,y:3,sc:6500,rk:4,b:3,mb:2,ch:5}
+  {n:'深淵・試練 I',a:10,mv:26,c:12,nc:6,h2:3,h3:1,col:[[0,12]],lk:1,sc:2000,rk:1},
+  {n:'深淵・試練 II',a:10,mv:26,c:12,nc:6,h2:3,h3:1,col:[[1,12]],y:1,wd:2,sc:2300,b:1},
+  {n:'深淵・試練 III',a:10,mv:27,c:13,nc:6,h2:4,h3:1,col:[[2,13],[4,9]],lk:1,sc:2600,ch:2},
+  {n:'深淵・試練 IV',a:10,mv:27,c:13,nc:6,h2:4,h3:2,col:[[3,13]],sd:1,wb:2,wd:2,sc:2900,rk:1},
+  {n:'深淵・試練 V',a:10,mv:28,c:14,nc:6,h2:4,h3:2,col:[[4,12],[5,10]],lk:2,sc:3200,mb:1},
+  {n:'深淵・試練 VI',a:10,mv:28,c:14,nc:6,h2:5,h3:2,col:[[5,14]],y:2,wd:2,sc:3500,b:1},
+  {n:'深淵・試練 VII',a:10,mv:29,c:15,nc:6,h2:5,h3:2,col:[[0,13],[2,10]],lk:2,sd:1,wb:2,sc:3800,ch:3},
+  {n:'深淵・試練 VIII',a:10,mv:29,c:15,nc:6,h2:5,h3:2,col:[[1,14]],sd:1,wb:2,wd:2,sc:4000,rk:2,b:1},
+  {n:'深淵・試練 IX',a:10,mv:30,c:16,nc:6,h2:5,h3:3,col:[[2,14],[5,11]],lk:2,sd:1,wb:2,sc:4300,mb:1},
+  {n:'深淵の覇者',a:10,mv:32,c:16,nc:6,h2:5,h3:3,col:[[3,14],[5,12]],lk:2,sd:1,wb:2,wd:2,y:2,sc:4600,rk:2,b:1,mb:1,ch:3}
 );
 const CN=['赤','青','緑','黄','紫','ピンク','水色','橙'],AN=AR.map(x=>x[0]),LV=['入門','初級','初級','中級','中級','上級','上級','超上級','超上級','極'];
 let onOb=init,prog={},all=false,pick=0,areaView=0;
