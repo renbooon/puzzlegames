@@ -74,6 +74,7 @@ html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-web
 .permanent-gacha-head{display:flex;flex-direction:column;gap:2px;margin:12px 0 8px;padding:12px 14px;border:1px solid #d5b35b;border-radius:12px;background:linear-gradient(110deg,#263b39,#4a3c2b);color:#fff}.permanent-gacha-head b{font-family:'Shippori Mincho',serif;font-size:1.1rem;color:#ffe28a}.permanent-gacha-head span{font-size:.78rem;color:#e4e8e2}.gacha-actions{align-items:stretch}.gacha-actions button{flex:1 1 160px;min-height:48px}.event-gacha-slot{display:flex;flex-direction:column;gap:4px;margin-top:14px;padding:12px;border:1px dashed #9b82bd;border-radius:12px;background:rgba(55,38,76,.48);color:#f2eaff}.event-gacha-slot b{color:#d9b8ff}.event-gacha-slot span{font-size:.8rem;line-height:1.5}
 .shop-confirm{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:16px;background:rgba(5,12,10,.76);backdrop-filter:blur(4px)}.shop-confirm[hidden]{display:none}.shop-confirm-panel{width:min(100%,380px);padding:20px;border:2px solid var(--accent);border-radius:16px;background:var(--panel);box-shadow:0 18px 48px rgba(0,0,0,.45)}.shop-confirm-panel h2{margin:0 0 8px;font-family:'Shippori Mincho',serif}.shop-confirm-panel p{margin:0 0 18px;line-height:1.6}.shop-confirm-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}.shop-confirm-actions button{min-width:112px}
 .sound-control{display:flex;justify-content:flex-end;margin:-4px 0 8px}.sound-control button{min-height:30px;padding:3px 10px;font-size:.76rem;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.35);color:#eef4f1}
+.login-bonus-button{display:block;width:100%;margin:8px 0 12px;padding:9px 14px;border:1px solid #e4bd62;border-radius:10px;background:linear-gradient(110deg,#4b3c27,#6a4d25);color:#fff2c4;font-weight:800}.login-bonus-modal{position:fixed;inset:0;z-index:130;display:grid;place-items:center;padding:14px;background:rgba(5,12,10,.8);backdrop-filter:blur(4px)}.login-bonus-modal[hidden]{display:none}.login-bonus-panel{width:min(100%,460px);padding:18px;border:2px solid #e4bd62;border-radius:16px;background:var(--panel);box-shadow:0 18px 48px rgba(0,0,0,.48)}.login-bonus-panel h2{margin:0 0 4px;font-family:'Shippori Mincho',serif}.login-bonus-panel p{margin:0 0 12px;color:var(--sub);font-size:.88rem}.login-reward-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.login-reward{display:flex;min-height:78px;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 3px;border:1px solid var(--line);border-radius:9px;background:rgba(0,0,0,.06);text-align:center;font-size:.72rem}.login-reward b{font-size:.78rem}.login-reward.current{border:2px solid #e4bd62;background:rgba(233,168,32,.16)}.login-reward.done{opacity:.58}.login-bonus-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}.login-bonus-actions button{min-width:110px}
 .crystal-scene{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:100%;height:100%;color:#fff;text-align:center}.crystal-tap{position:relative;z-index:3;width:150px;height:150px;min-height:150px;padding:0;border:2px solid rgba(255,255,255,.8);border-radius:34px;background:radial-gradient(circle at 35% 25%,#fff,rgba(255,255,255,.2) 32%,rgba(100,130,255,.35) 70%,rgba(25,25,60,.8));box-shadow:0 0 35px var(--summon),inset 0 0 25px rgba(255,255,255,.35);animation:crystalPulse 1.3s ease-in-out infinite}.crystal-gem{display:block;font-size:5rem;line-height:1.2;filter:drop-shadow(0 5px 12px rgba(255,255,255,.65));transition:transform .18s,filter .18s}.crystal-tap.hit1 .crystal-gem{transform:rotate(-12deg) scale(.94)}.crystal-tap.hit2 .crystal-gem{transform:rotate(12deg) scale(1.08);filter:drop-shadow(0 0 22px #fff)}.crystal-tap.shatter{animation:crystalBreak .34s forwards}.crystal-tap.shatter .crystal-gem{transform:scale(1.6) rotate(35deg);opacity:0}.crystal-hint{font-weight:800;letter-spacing:.08em;text-shadow:0 2px 5px #000}.crystal-count{display:flex;gap:12px;font-size:1.3rem;color:#fff;opacity:.9}.crystal-count i{font-style:normal;opacity:.4}.crystal-count i.done{opacity:1;color:#ffe27a;text-shadow:0 0 12px #fff}.promotion-label{min-height:24px;color:#ffe27a;font-weight:900;text-shadow:0 0 12px #ffb8f0}.summon.promotion{box-shadow:inset 0 0 80px rgba(255,225,120,.28)}.summon.promotion::after{content:'レアリティ昇格！';position:absolute;z-index:5;top:10%;left:0;right:0;text-align:center;font-size:1.1rem;font-weight:900;color:#ffe27a;text-shadow:0 2px 8px #000;animation:promotionFlash .7s ease-out both}@keyframes crystalPulse{50%{transform:translateY(-5px) scale(1.035)}}@keyframes crystalBreak{to{transform:scale(1.4) rotate(15deg);opacity:0}}@keyframes promotionFlash{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
 .top{display:flex;align-items:center;gap:10px;margin-bottom:8px;color:#eef4f1;font-family:"Shippori Mincho",serif;font-weight:700}
 #ov button{margin:4px}
@@ -445,6 +446,8 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 <div id="areaNav"><button id="areaPrev">← 前のエリア</button><strong id="areaName">草原</strong><button id="areaNext">次のエリア →</button><span id="areaState">エリア 1 / 10</span></div>
 <button id="atlasOpen" type="button">🗺️ 世界地図からエリアを選ぶ</button>
 <button id="dlcOpen" class="dlc-nav-button" type="button" disabled>🔒 激むずDLC（ショップで解放）</button>
+<button id="loginBonusBtn" class="login-bonus-button" type="button">🎁 ログインボーナス</button>
+<div id="loginBonusModal" class="login-bonus-modal" hidden><div class="login-bonus-panel" role="dialog" aria-modal="true" aria-labelledby="loginBonusTitle"><h2 id="loginBonusTitle">7日間ログインボーナス</h2><p id="loginBonusStatus"></p><div id="loginRewardGrid" class="login-reward-grid"></div><div class="login-bonus-actions"><button id="loginBonusClose" type="button">閉じる</button><button id="loginBonusClaim" type="button" class="primary">受け取る</button></div></div></div>
 <div id="worldAtlas" hidden><div class="atlas-panel"><div class="atlas-head"><h2>冒険者の世界地図</h2><button id="atlasClose" type="button">閉じる ✕</button></div><p style="margin:0 0 9px;color:#e2dfc9;font-size:.78rem">解放した地域を選ぶと、そのエリアのコースへ移動できる。</p><div class="atlas-map"><div class="atlas-continent one"></div><div class="atlas-continent two"></div><span class="atlas-mountain" style="left:28%;top:25%">▲ ▲ ▲ ▲</span><span class="atlas-mountain" style="right:10%;top:53%">▲ ▲ ▲</span><span class="atlas-sea-label" style="left:5%;bottom:8%">WESTERN SEA</span><span class="atlas-sea-label" style="right:4%;top:9%">MIST OCEAN</span><svg class="atlas-route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M18 15 Q42 8 53 22 T82 30 Q92 48 70 52 T50 70 Q25 84 18 90"/></svg><div id="atlasPins"></div></div><div class="atlas-legend"><span><i></i> 解放済み</span><span class="done"><i></i> クリア済み</span><span class="locked"><i></i> 未解放</span></div></div></div>
 <div id="world"><div id="mapScenery" aria-hidden="true"></div><svg id="tr" viewBox="0 0 100 880" preserveAspectRatio="none" aria-hidden="true"><polyline id="trail"/></svg><div id="nodes"></div></div>
 <div id="devPanel" title="ONにするとガチャ回数とコイン消費が無制限になる"><div class="dev-head"><b>🛠 開発者</b><button id="devToggle" type="button" aria-pressed="false">OFF</button></div><span id="devState">OFF</span></div><p style="text-align:right"><button id="unl">全コースを解放する（お試し用）</button></p>
@@ -454,7 +457,7 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 <section id="gc" hidden><div class="top"><span>ガチャ　コイン <b id="coin2">0</b></span></div>
 <div id="pickupBanner" class="pickup-banner"></div>
 <div class="permanent-gacha-head"><b>恒常ガチャ</b><span>通常キャラが登場する常設召喚</span></div>
-<div class="hud gacha-actions"><button id="g0" class="primary">1日1回無料10連</button><button id="g1">1連（10コイン）</button></div>
+<div class="hud gacha-actions"><button id="g0" class="primary">1日1回無料10連</button><button id="g1">1連（10コイン）</button><button id="gTicket" type="button" disabled>🎟️ 11連チケット ×0</button></div>
 <p class="sub">提供割合：R 85％・SR 10％・SSR 5％。ピックアップSSRは全体の2.5％（SSR当選時の50％）。コインはスコア50点で1コイン貯まります。</p>
 <div id="eventGachaSlot" class="event-gacha-slot"><b>🎉 イベントガチャ</b><span>開催準備中。イベント限定キャラはイベントガチャ専用で、ショップ交換の対象外になる予定。</span></div>
 </section>
@@ -685,8 +688,15 @@ function art(k){
 const card=(k,cnt,nw,dl)=>'<div class="cd '+CH[k].r+'"'+(dl!=null?' style="animation-delay:'+dl+'s"':'')+'><i class="rar">'+CH[k].r+'</i>'+(nw?'<u class="nw">NEW</u>':'')+art(k)+'<b>'+CH[k].n+'</b><span>'+CH[k].d+'</span>'+(cnt!=null?'<em>×'+cnt+'</em>':'')+'</div>';
 const RW={R:20,SR:50,SSR:100};
 let devMode=false;try{devMode=localStorage.getItem('cb_dev_mode')==='1';}catch(e){}
-let G={coin:0,inv:{},seen:{},cl:{},daily:''};try{G=Object.assign(G,JSON.parse(localStorage.getItem('cb_g')||'{}'));}catch(e){}
+let G={coin:0,inv:{},seen:{},cl:{},daily:'',ticket11:0,login:{day:0,lastDate:'',claimedDate:''}};try{G=Object.assign(G,JSON.parse(localStorage.getItem('cb_g')||'{}'));}catch(e){}
+G.ticket11=Number(G.ticket11)||0;G.login=Object.assign({day:0,lastDate:'',claimedDate:''},G.login||{});
 const saveG=()=>{try{localStorage.setItem('cb_g',JSON.stringify(G));}catch(e){}};
+function localDateKey(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function processLoginBonus(){const today=localDateKey(),yesterdayDate=new Date();yesterdayDate.setDate(yesterdayDate.getDate()-1);const yesterday=localDateKey(yesterdayDate);if(G.login.lastDate!==today){G.login.day=G.login.lastDate===yesterday?(G.login.day%7)+1:1;G.login.lastDate=today;G.login.claimedDate='';saveG();}}
+const LOGIN_REWARDS=[50,75,100,125,150,200,'11連チケット'];
+function updateLoginBonusButton(){const b=$('loginBonusBtn');if(!b)return;const claimed=G.login.claimedDate===localDateKey();b.textContent=claimed?'🎁 ログインボーナス（受取済み）':'🎁 ログインボーナス（'+G.login.day+'/7日目）';}
+function showLoginBonus(){const day=Math.max(1,Math.min(7,G.login.day||1)),claimed=G.login.claimedDate===localDateKey();$('loginBonusStatus').textContent=claimed?'今日の報酬は受け取り済みやで。明日もログインしてな！':'今日の報酬：'+(day===7?'11連チケット':LOGIN_REWARDS[day-1]+'コイン');$('loginRewardGrid').innerHTML=LOGIN_REWARDS.map((r,i)=>'<div class="login-reward '+(i+1===day?'current':'')+(i+1<day||(i+1===day&&claimed)?' done':'')+'"><b>DAY '+(i+1)+'</b><span>'+(i===6?'🎟️ '+r:'🪙 '+r)+'</span>'+(i+1===day?'<small>'+(claimed?'受取済み':'今日')+'</small>':'')+'</div>').join('');$('loginBonusClaim').disabled=claimed;$('loginBonusClaim').textContent=claimed?'受取済み':'受け取る';$('loginBonusModal').hidden=false;}
+function claimLoginBonus(){const today=localDateKey();if(G.login.claimedDate===today)return;const day=Math.max(1,Math.min(7,G.login.day||1));if(day===7)G.ticket11=(G.ticket11||0)+1;else G.coin+=LOGIN_REWARDS[day-1];G.login.claimedDate=today;saveG();$('coin').textContent=devMode?'∞':G.coin;gcDraw();updateLoginBonusButton();showLoginBonus();toast(day===7?'11連チケットを獲得！':LOGIN_REWARDS[day-1]+'コインを獲得！');}
 function earn(){const c=Math.floor(score/50);G.coin+=c;saveG();return c;}
 function spawn(sp,n){const candidates=grid.flat().filter(t=>t&&t.k=='g'&&!t.sp);for(let i=candidates.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[candidates[i],candidates[j]]=[candidates[j],candidates[i]];}candidates.slice(0,n).forEach((t,i)=>{t.sp=sp=='r'?(Math.random()<.5?'h':'v'):sp;paint(t);t.el.classList.remove('special-arrive');void t.el.offsetWidth;t.el.classList.add('special-arrive');setTimeout(()=>t.el.classList.remove('special-arrive'),620);});}
 function recolor(){const cs=[...new Set(grid.flat().filter(t=>t&&t.k=='g').map(t=>t.col))],a=cs[Math.random()*cs.length|0];let b;do{b=rnd();}while(b==a);grid.flat().forEach(t=>{if(t&&t.k=='g'&&t.col==a){t.col=b;paint(t);}});}
@@ -722,11 +732,12 @@ function roll(pick){
 let gbusy=false,skip=false;
 let crystalTapResolver=null;
 async function waitReveal(ms){const end=Date.now()+ms;while(!skip&&Date.now()<end)await sleep(35);}
-async function gacha(kind){if(gbusy)return;const today=new Date().toDateString(),dailyUsed=!devMode&&G.daily===today,actualKind=kind==='d'&&dailyUsed?'11':kind,n=actualKind==='1'?1:actualKind==='11'?11:10,cost=actualKind==='1'?10:actualKind==='11'?100:0,pickup=pickupKey();
+async function gacha(kind){if(gbusy)return;const today=new Date().toDateString(),dailyUsed=!devMode&&G.daily===today,actualKind=kind==='d'&&dailyUsed?'11':kind,n=actualKind==='1'?1:(actualKind==='11'||actualKind==='t11')?11:10,cost=actualKind==='1'?10:actualKind==='11'?100:0,pickup=pickupKey();
   if(actualKind==='d'){if(!devMode)G.daily=today;}
+  else if(actualKind==='t11'){if((G.ticket11||0)<=0){toast('11連チケットを持っていません');return;}G.ticket11--;}
   else{if(!devMode&&G.coin<cost){toast('コインが足りません（必要 '+cost+'）');return;}if(!devMode)G.coin-=cost;}
   const res=Array.from({length:n},()=>roll(pickup));
-  if(actualKind==='11'&&!res.some(k=>CH[k].r!=='R')){const l=Object.keys(CH).filter(k=>CH[k].r==='SR'&&!CH[k].eventLimited);res[10]=l[Math.random()*l.length|0];}
+  if((actualKind==='11'||actualKind==='t11')&&!res.some(k=>CH[k].r!=='R')){const l=Object.keys(CH).filter(k=>CH[k].r==='SR'&&!CH[k].eventLimited);res[10]=l[Math.random()*l.length|0];}
   const nw=res.map(k=>!G.seen[k]);res.forEach(k=>{G.inv[k]=(G.inv[k]||0)+1;G.seen[k]=1;});saveG();
   gbusy=true;skip=false;$('gc').hidden=true;$('gachaReveal').hidden=false;$('bottomNav').hidden=true;startMusic('map');window.scrollTo(0,0);
   const st=$('gstage'),best=res.some(k=>CH[k].r==='SSR')?'SSR':res.some(k=>CH[k].r==='SR')?'SR':'R';$('gres').innerHTML='';$('gachaBack').hidden=true;gcDraw();st.className='on summon '+best;
@@ -742,7 +753,7 @@ async function gacha(kind){if(gbusy)return;const today=new Date().toDateString()
   st.className='';st.innerHTML='';$('gres').innerHTML=res.map((k,i)=>card(k,null,nw[i],skip?0:i*.18)).join('');$('gachaBack').hidden=false;gbusy=false;}
 function gcDraw(){
   $('coin').textContent=$('coin2').textContent=devMode?'∞':G.coin;
-  const used=!devMode&&G.daily===new Date().toDateString();$('g0').textContent=used?'11連（100コイン・SR以上1体確定）':'1日1回無料10連';$('g0').onclick=()=>gacha(used?'11':'d');
+  const used=!devMode&&G.daily===new Date().toDateString();$('g0').textContent=used?'11連（100コイン・SR以上1体確定）':'1日1回無料10連';$('g0').onclick=()=>gacha(used?'11':'d');$('gTicket').textContent='🎟️ 11連チケット ×'+(G.ticket11||0);$('gTicket').disabled=(G.ticket11||0)<=0;
   const k=pickupKey(),b=$('pickupBanner');
   if(b)b.innerHTML='<div class="pickup-art">'+art(k)+'</div><div class="pickup-copy"><strong>★ DAILY PICK UP ★</strong><b>'+CH[k].n+' がピックアップ中！</b><small>SSR当選時、50％でこのキャラが登場<br>開催期間：本日限定（毎日更新）</small></div>';
 }
@@ -803,7 +814,7 @@ $('navMap').onclick=()=>showMap();
 $('navGacha').onclick=showGacha;
 $('navShop').onclick=showShop;
 $('navDex').onclick=showDex;
-$('g1').onclick=()=>gacha('1');$('gachaSkip').onclick=()=>{skip=true;if(crystalTapResolver){const done=crystalTapResolver;crystalTapResolver=null;done();}};$('gachaBack').onclick=showGacha;
+$('g1').onclick=()=>gacha('1');$('gTicket').onclick=()=>gacha('t11');$('gachaSkip').onclick=()=>{skip=true;if(crystalTapResolver){const done=crystalTapResolver;crystalTapResolver=null;done();}};$('gachaBack').onclick=showGacha;
 function clearSel(){if(sel!==null){const t=at(sel);if(t)t.el.classList.remove('sel');sel=null;}}
 async function attempt(a,b){
   if(busy||over)return;clearSel();
@@ -947,8 +958,8 @@ function showAtlas(){
   }
   $('worldAtlas').hidden=false;
 }
-$('atlasOpen').onclick=showAtlas;$('atlasClose').onclick=()=>$('worldAtlas').hidden=true;
-function showMap(){startMusic('map');unlockDlcByProgress();$('worldAtlas').hidden=true;$('gc').hidden=true;$('gachaReveal').hidden=true;$('dx').hidden=true;$('shop').hidden=true;$('coin').textContent=devMode?'∞':G.coin;over=true;$('game').hidden=true;$('map').hidden=false;$('bottomNav').hidden=false;setNav('navMap');$('ov').classList.remove('on');
+$('atlasOpen').onclick=showAtlas;$('atlasClose').onclick=()=>$('worldAtlas').hidden=true;$('loginBonusBtn').onclick=showLoginBonus;$('loginBonusClose').onclick=()=>$('loginBonusModal').hidden=true;$('loginBonusClaim').onclick=claimLoginBonus;
+function showMap(){startMusic('map');updateLoginBonusButton();unlockDlcByProgress();$('worldAtlas').hidden=true;$('gc').hidden=true;$('gachaReveal').hidden=true;$('dx').hidden=true;$('shop').hidden=true;$('coin').textContent=devMode?'∞':G.coin;over=true;$('game').hidden=true;$('map').hidden=false;$('bottomNav').hidden=false;setNav('navMap');$('ov').classList.remove('on');
   const W=$('world'),nd=$('nodes'),a=Math.max(0,Math.min(areaView,G.dlc?10:latestArea())),base=a*10,mobile=window.matchMedia('(max-width:600px)').matches,SP=72,H=10*SP+160,Y=j=>H-80-j*SP;
   areaView=a;$('areaName').textContent=AR[a][0];$('areaState').textContent='エリア '+(a+1)+' / '+AR.length+'　｜　'+(prog[base+9]?'★ エリアクリア':'攻略中');
   $('areaPrev').disabled=a===0;$('areaNext').disabled=a>=9||!areaOpen(a+1);
@@ -973,7 +984,7 @@ function showMap(){startMusic('map');unlockDlcByProgress();$('worldAtlas').hidde
 $('ob').onclick=()=>onOb();$('ob2').onclick=()=>showMap();$('rs').onclick=()=>init();$('bk').onclick=()=>showMap();
 $('go').onclick=()=>{$('info').hidden=true;pickCompanion(k=>{comp=k;go(pick);});};$('icl').onclick=()=>{$('info').hidden=true;};
 $('unl').onclick=()=>{all=!all;$('unl').textContent=all?'解放を元に戻す':'全コースを解放する（お試し用）';areaView=all?9:latestArea();showMap();};
-updateDevPanel();updateSoundButton();showMap();
+processLoginBonus();updateDevPanel();updateSoundButton();showMap();if(G.login.claimedDate!==localDateKey())setTimeout(showLoginBonus,450);
 })();
 </script>
 <script>if(location.protocol==='file:')document.querySelectorAll('a[href="index.html"]').forEach(function(a){a.parentNode.hidden=true;});</script>
