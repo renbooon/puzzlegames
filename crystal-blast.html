@@ -364,7 +364,29 @@ const ART={
  gem:'<polygon points="50,8 84,30 84,70 50,93 16,70 16,30" fill="#e4535f" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><polygon points="50,8 84,30 50,50 16,30" fill="#ff9aa2"/><polygon points="50,50 84,30 84,70 50,93" fill="#b8323f"/>',
  orb:'<defs><radialGradient id="ob" cx=".35" cy=".3"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#ff9ad5"/><stop offset="1" stop-color="#6aa8ff"/></radialGradient></defs><circle cx="50" cy="55" r="34" fill="url(#ob)" stroke="#fff" stroke-width="3"/><path d="M30 20l6 8 8-5-2 10M70 20l-6 8-8-5 2 10" stroke="#ffd75e" stroke-width="4" fill="none" stroke-linecap="round"/>'};
 const gem=col=>'<polygon points="50,8 84,30 84,70 50,93 16,70 16,30" fill="'+col+'" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><polygon points="50,8 84,30 50,50 16,30" fill="rgba(255,255,255,.45)"/><polygon points="50,50 84,30 84,70 50,93" fill="rgba(0,0,0,.25)"/>';
-function art(k){const c=CH[k];return '<svg viewBox="0 0 100 100" width="76" height="76" aria-hidden="true">'+(c.s=='gem'?gem(COLS[c.to]):ART[c.s])+'<circle cx="40" cy="60" r="4" fill="#1d1606"/><circle cx="60" cy="60" r="4" fill="#1d1606"/><path d="M42 70q8 7 16 0" stroke="#1d1606" stroke-width="3" fill="none" stroke-linecap="round"/>'+(c.x?'<text x="96" y="96" font-size="24" font-weight="800" text-anchor="end" fill="#e4535f" stroke="#fff" stroke-width="4" paint-order="stroke">'+c.x+'</text>':'')+'</svg>';}
+const SKIN={
+ pom:'<path d="M22 44Q14 22 35 18L42 29M78 44Q86 22 65 18L58 29" fill="#f5c56b" stroke="#704b2c" stroke-width="4"/><path d="M29 78q21 10 42 0" stroke="#f5c56b" stroke-width="5" fill="none"/>',
+ rkt:'<path d="M35 20L50 5L65 20M24 57L12 72L32 68M76 57L88 72L68 68" fill="#e4535f" stroke="#fff" stroke-width="3"/><path d="M44 78L50 96L56 78" fill="#ffb02e"/>',
+ bbm:'<path d="M25 37L15 25L30 28M75 37L85 25L70 28" fill="#e4535f" stroke="#fff" stroke-width="3"/><circle cx="50" cy="18" r="5" fill="#ffb02e"/><path d="M25 83q25 12 50 0" stroke="#e4535f" stroke-width="4" fill="none"/>',
+ rk2:'<path d="M18 42L5 32L22 30M82 42L95 32L78 30" fill="#4a8cf0" stroke="#fff" stroke-width="3"/><path d="M42 79L50 96L58 79" fill="#ffb02e"/><path d="M34 17h32" stroke="#e4535f" stroke-width="5"/>',
+ lun:'<path d="M72 15A35 35 0 1 0 85 72A28 28 0 0 1 72 15Z" fill="#f7dc75" stroke="#fff" stroke-width="2"/><g fill="#fff5bd"><path d="M20 30l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/><path d="M78 76l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></g>',
+ vel:'<path d="M18 30L50 12L82 30V70L50 88L18 70Z" fill="none" stroke="#d9e6f4" stroke-width="5"/><path d="M18 50H82M50 12V88M27 24L73 76M73 24L27 76" stroke="#fff" stroke-width="2" opacity=".8"/><circle cx="50" cy="50" r="8" fill="#b98cf5"/>',
+ ast:'<path d="M50 1L57 28L84 12L70 40L99 50L70 60L84 88L57 72L50 99L43 72L16 88L30 60L1 50L30 40L16 12L43 28Z" fill="none" stroke="#fff2a8" stroke-width="3" opacity=".9"/><circle cx="22" cy="23" r="3" fill="#fff"/><circle cx="79" cy="77" r="4" fill="#fff"/>',
+ cel:'<circle cx="50" cy="50" r="42" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="5 5"/><ellipse cx="50" cy="50" rx="19" ry="42" fill="none" stroke="#fff" stroke-width="2" transform="rotate(45 50 50)"/><ellipse cx="50" cy="50" rx="19" ry="42" fill="none" stroke="#fff" stroke-width="2" transform="rotate(-45 50 50)"/>',
+ rub:'<path d="M50 8L84 30L84 70L50 93L16 70L16 30Z" fill="none" stroke="#ffd0d5" stroke-width="5"/><path d="M50 8V93M16 30L84 70M84 30L16 70" stroke="#fff" stroke-width="2" opacity=".8"/>',
+ saf:'<path d="M50 8L84 30L84 70L50 93L16 70L16 30Z" fill="none" stroke="#d9f7ff" stroke-width="5"/><path d="M50 8L42 50L50 93L58 50Z" fill="#fff" opacity=".28"/><path d="M16 30L50 50L84 30M16 70L50 50L84 70" stroke="#fff" stroke-width="2"/>',
+ eme:'<path d="M50 14Q18 18 22 54Q42 54 50 14ZM50 14Q82 18 78 54Q58 54 50 14ZM50 50Q20 56 34 88Q50 82 50 50ZM50 50Q80 56 66 88Q50 82 50 50Z" fill="#a8efb7" stroke="#fff" stroke-width="2"/><path d="M50 18V85" stroke="#fff" stroke-width="2"/>',
+ top:'<path d="M50 8L60 36L90 36L66 54L76 84L50 66L24 84L34 54L10 36L40 36Z" fill="none" stroke="#fff0a8" stroke-width="4"/><circle cx="50" cy="50" r="6" fill="#fff"/>',
+ ame:'<path d="M50 8Q88 26 78 60Q70 91 50 93Q30 91 22 60Q12 26 50 8Z" fill="none" stroke="#f3d5ff" stroke-width="4"/><path d="M50 12V88M24 35L76 68M76 35L24 68" stroke="#fff" stroke-width="2"/><circle cx="50" cy="50" r="10" fill="#fff" opacity=".35"/>',
+ roz:'<path d="M50 7Q60 27 83 25Q70 43 91 58Q66 60 68 88Q50 72 32 88Q34 60 9 58Q30 43 17 25Q40 27 50 7Z" fill="none" stroke="#ffe0f0" stroke-width="4"/><circle cx="50" cy="50" r="8" fill="#fff" opacity=".6"/>'
+};
+function art(k){
+ const c=CH[k],base=c.s=='gem'?gem(COLS[c.to]):ART[c.s];
+ const skin=SKIN[k]||'';
+ const eye=k=='lun'||k=='ame'?'<path d="M32 58q8-7 16 0M52 58q8-7 16 0" stroke="#1d1606" stroke-width="4" fill="none" stroke-linecap="round"/>':'<circle cx="40" cy="58" r="4" fill="#1d1606"/><circle cx="60" cy="58" r="4" fill="#1d1606"/>';
+ const cheek='<circle cx="29" cy="68" r="5" fill="#ff9aa2" opacity=".7"/><circle cx="71" cy="68" r="5" fill="#ff9aa2" opacity=".7"/>';
+ return '<svg viewBox="0 0 100 100" width="76" height="76" aria-hidden="true">'+base+skin+eye+cheek+'<path d="M42 72q8 6 16 0" stroke="#1d1606" stroke-width="3" fill="none" stroke-linecap="round"/>'+(c.x?'<text x="96" y="96" font-size="24" font-weight="800" text-anchor="end" fill="#e4535f" stroke="#fff" stroke-width="4" paint-order="stroke">'+c.x+'</text>':'')+'</svg>';
+}
 const card=(k,cnt,nw,dl)=>'<div class="cd '+CH[k].r+'"'+(dl!=null?' style="animation-delay:'+dl+'s"':'')+'><i class="rar">'+CH[k].r+'</i>'+(nw?'<u class="nw">NEW</u>':'')+art(k)+'<b>'+CH[k].n+'</b><span>'+CH[k].d+'</span>'+(cnt!=null?'<em>×'+cnt+'</em>':'')+'</div>';
 const RW={R:20,SR:50,SSR:100};
 let G={coin:0,inv:{},seen:{},cl:{},daily:''};try{G=Object.assign(G,JSON.parse(localStorage.getItem('cb_g')||'{}'));}catch(e){}
