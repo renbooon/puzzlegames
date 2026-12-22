@@ -431,7 +431,18 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 /* 新ギミック：凍結クリスタル */
 .t.frozen .g::after{content:'❄';position:absolute;inset:0;display:grid;place-items:center;color:#eaffff;font-size:clamp(15px,5vw,25px);font-weight:900;text-shadow:0 1px 5px #17618b,0 0 8px #fff;pointer-events:none;background:linear-gradient(135deg,rgba(190,238,255,.32),rgba(75,160,220,.12));border:2px solid rgba(225,250,255,.9);border-radius:22%;}
 .t.frozen .g{filter:saturate(.78) brightness(1.08);}
-.dex-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(125px,.45fr);gap:8px;margin:12px 0}.dex-tools input,.dex-tools select{width:100%;min-width:0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}.dex-summary{margin:4px 0 12px;color:var(--sub);font-size:.82rem}.dex-actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}.dex-actions button{font-size:.68rem;min-height:28px;padding:3px 7px}.dex-detail{position:fixed;inset:0;z-index:1200;background:#080d16d9;display:grid;place-items:center;padding:16px}.dex-detail[hidden]{display:none}.dex-detail-panel{width:min(100%,360px);max-height:85vh;overflow:auto;border:2px solid #b98cf5;border-radius:18px;padding:18px;background:var(--panel);color:var(--ink);text-align:center;box-shadow:0 18px 60px #0009}.dex-detail-art{display:grid;place-items:center;margin:8px auto}.dex-detail-art svg{width:124px;height:124px}.dex-detail-panel h3{margin:5px}.dex-detail-skill{padding:12px;border-radius:10px;background:rgba(130,130,160,.12);font-size:.9rem}.dex-detail-panel button{margin-top:12px}@media(max-width:420px){.dex-tools{grid-template-columns:1fr}.dexg{gap:7px}.dexg .cd{width:98px}}</style>
+.dex-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(125px,.45fr);gap:8px;margin:12px 0}.dex-tools input,.dex-tools select{width:100%;min-width:0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}.dex-summary{margin:4px 0 12px;color:var(--sub);font-size:.82rem}.dex-actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}.dex-actions button{font-size:.68rem;min-height:28px;padding:3px 7px}.dex-detail{position:fixed;inset:0;z-index:1200;background:#080d16d9;display:grid;place-items:center;padding:16px}.dex-detail[hidden]{display:none}.dex-detail-panel{width:min(100%,360px);max-height:85vh;overflow:auto;border:2px solid #b98cf5;border-radius:18px;padding:18px;background:var(--panel);color:var(--ink);text-align:center;box-shadow:0 18px 60px #0009}.dex-detail-art{display:grid;place-items:center;margin:8px auto}.dex-detail-art svg{width:124px;height:124px}.dex-detail-panel h3{margin:5px}.dex-detail-skill{padding:12px;border-radius:10px;background:rgba(130,130,160,.12);font-size:.9rem}.dex-detail-panel button{margin-top:12px}@media(max-width:420px){.dex-tools{grid-template-columns:1fr}.dexg{gap:7px}.dexg .cd{width:98px}}
+/* Daily missions and achievement titles */
+.mission-open{margin:8px 0 14px;padding:10px 16px;border:1px solid #5ed8c5;border-radius:12px;background:linear-gradient(135deg,#173f48,#26345e);color:#f4fffd;font-weight:800;cursor:pointer}
+.mission-modal{position:fixed;inset:0;z-index:1200;background:#07101ddd;display:grid;place-items:center;padding:16px}
+.mission-modal[hidden]{display:none}
+.mission-panel{width:min(620px,100%);max-height:88vh;overflow:auto;background:linear-gradient(160deg,#172b3c,#252746);border:1px solid #6a8bba;border-radius:18px;padding:20px;color:#f4f6ff;box-shadow:0 20px 70px #0009}
+.mission-panel h2{margin:0 0 8px}.mission-panel p{color:#cbd5e8}
+.mission-section{margin:18px 0}.mission-row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:11px 12px;margin:8px 0;border:1px solid #ffffff22;border-radius:11px;background:#ffffff0b}
+.mission-row.done{border-color:#59d6a1;background:#1e604333}.mission-row small{display:block;color:#b9c7dc;margin-top:3px}
+.mission-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap}
+.title-chip{display:inline-block;padding:3px 9px;border-radius:99px;background:#5d4ca0;color:#fff;font-size:.82rem}
+</style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c302b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="パズル"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
 </head>
 <body>
@@ -451,6 +462,8 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 <button id="atlasOpen" type="button">🗺️ 世界地図からエリアを選ぶ</button>
 <button id="dlcOpen" class="dlc-nav-button" type="button" disabled>🔒 激むずDLC（ショップで解放）</button>
 <button id="loginBonusBtn" class="login-bonus-button" type="button">🎁 ログインボーナス</button>
+<button id="missionOpen" class="mission-open" type="button">📜 デイリーミッション・称号</button>
+<div id="missionModal" class="mission-modal" hidden><div class="mission-panel" role="dialog" aria-modal="true" aria-labelledby="missionTitle"><h2 id="missionTitle">📜 ミッション・称号</h2><p id="missionDailyStatus"></p><div class="mission-section"><h3>今日のミッション</h3><div id="dailyMissionList"></div><p id="dailyTicketStatus"></p></div><div class="mission-section"><h3>実績・称号</h3><p id="equippedTitleLine"></p><div id="achievementList"></div></div><div class="mission-actions"><button id="missionClose" type="button">閉じる</button></div></div></div>
 <div id="loginBonusModal" class="login-bonus-modal" hidden><div class="login-bonus-panel" role="dialog" aria-modal="true" aria-labelledby="loginBonusTitle"><h2 id="loginBonusTitle">7日間ログインボーナス</h2><p id="loginBonusStatus"></p><div id="loginRewardGrid" class="login-reward-grid"></div><div class="login-bonus-actions"><button id="loginBonusClose" type="button">閉じる</button><button id="loginBonusClaim" type="button" class="primary">受け取る</button></div></div></div>
 <div id="worldAtlas" hidden><div class="atlas-panel"><div class="atlas-head"><h2>冒険者の世界地図</h2><button id="atlasClose" type="button">閉じる ✕</button></div><p style="margin:0 0 9px;color:#e2dfc9;font-size:.78rem">解放した地域を選ぶと、そのエリアのコースへ移動できる。</p><div class="atlas-map"><div class="atlas-continent one"></div><div class="atlas-continent two"></div><span class="atlas-mountain" style="left:28%;top:25%">▲ ▲ ▲ ▲</span><span class="atlas-mountain" style="right:10%;top:53%">▲ ▲ ▲</span><span class="atlas-sea-label" style="left:5%;bottom:8%">WESTERN SEA</span><span class="atlas-sea-label" style="right:4%;top:9%">MIST OCEAN</span><svg class="atlas-route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M18 15 Q42 8 53 22 T82 30 Q92 48 70 52 T50 70 Q25 84 18 90"/></svg><div id="atlasPins"></div></div><div class="atlas-legend"><span><i></i> 解放済み</span><span class="done"><i></i> クリア済み</span><span class="locked"><i></i> 未解放</span></div></div></div>
 <div id="world"><div id="mapScenery" aria-hidden="true"></div><svg id="tr" viewBox="0 0 100 880" preserveAspectRatio="none" aria-hidden="true"><polyline id="trail"/></svg><div id="nodes"></div></div>
@@ -611,7 +624,7 @@ function overlay(t,m,b,fn){$('ot').textContent=t;$('om').textContent=m;$('ob').t
 $('obReplay').onclick=()=>{ $('ov').classList.remove('on');init(); };
 async function runBonusTime(){if(bonusPlayed||moves<=0)return;bonusPlayed=true;const left=Math.max(0,moves);if(!left)return;const banner=$('bonusTimeBanner');banner.hidden=false;banner.textContent='✨ ボーナスタイム！ 残り'+left+'手分の特殊ブロックが出現！';beep(880);await sleep(850);for(let i=0;i<left;i++)spawn(Math.random()<.55?'r':'b',1);const keys=grid.flat().map((t,i)=>t&&t.k==='g'&&t.sp?i:-1).filter(i=>i>=0);if(keys.length){banner.textContent='🚀 ボーナスタイム！ 盤面の特殊ブロックを一斉発動！';await sleep(550);await clearCells(keys,{blast:true});await fall();await settle(null);}await sleep(650);banner.hidden=true;}
 async function finish(){
-  if(done()){await runBonusTime();beep(784);const cs=CS[cur],s=1+(moves>=cs.mv*.15)+(moves>=cs.mv*.3),nx=cur+1<CS.length,boss=cur%10===9;save(cur,s);recordStageClear(cur,s,score);const newDlc=unlockDlcByProgress(),bossNext=boss&&nx&&cur<100;overlay(bossNext?'エリアクリア！':'クリア！','★'.repeat(s)+'☆'.repeat(3-s)+'　スコア '+score+'（コイン +'+earn()+'）'+(bossNext?'　次のエリアが解放された！':newDlc?'　通常コース全制覇！激むずDLCが無料解放された！':''),bossNext?'次のエリアへ':nx?'次のコースへ':'マップへ',()=>{if(bossNext){areaView=Math.floor((cur+1)/10);showMap();}else if(nx){pickCompanion(k=>{comp=k;go(cur+1);});}else showMap();});$('obReplay').hidden=false;busy=false;return;}
+  if(done()){await runBonusTime();beep(784);const cs=CS[cur],s=1+(moves>=cs.mv*.15)+(moves>=cs.mv*.3),nx=cur+1<CS.length,boss=cur%10===9;save(cur,s);recordStageClear(cur,s,score);recordMetaClear(s);const newDlc=unlockDlcByProgress(),bossNext=boss&&nx&&cur<100;overlay(bossNext?'エリアクリア！':'クリア！','★'.repeat(s)+'☆'.repeat(3-s)+'　スコア '+score+'（コイン +'+earn()+'）'+(bossNext?'　次のエリアが解放された！':newDlc?'　通常コース全制覇！激むずDLCが無料解放された！':''),bossNext?'次のエリアへ':nx?'次のコースへ':'マップへ',()=>{if(bossNext){areaView=Math.floor((cur+1)/10);showMap();}else if(nx){pickCompanion(k=>{comp=k;go(cur+1);});}else showMap();});$('obReplay').hidden=false;busy=false;return;}
   if(moves<=0){overlay('残念…','手数がなくなりました。（コイン +'+earn()+'）','もう一度あそぶ',init);busy=false;return;}
   if(!hasMove()){toast('手詰まりなので並べ替えます');reshuffle();}
   busy=false;}
@@ -701,12 +714,39 @@ const RW={R:20,SR:50,SSR:100};
 let devMode=false;try{devMode=localStorage.getItem('cb_dev_mode')==='1';}catch(e){}
 let G={coin:0,inv:{},seen:{},cl:{},daily:'',ticket11:0,login:{day:0,lastDate:'',claimedDate:''}};try{G=Object.assign(G,JSON.parse(localStorage.getItem('cb_g')||'{}'));}catch(e){}
 G.ticket11=Number(G.ticket11)||0;G.login=Object.assign({day:0,lastDate:'',claimedDate:''},G.login||{});G.fav=Object.assign({},G.fav||{});
+G.dailyMissions=Object.assign({date:'',clears:0,stars:0,ticketClaimed:false},G.dailyMissions||{});G.achievement=Object.assign({totalClears:0,unlocked:{}},G.achievement||{});G.achievement.unlocked=Object.assign({},G.achievement.unlocked||{});G.equippedTitle=G.equippedTitle||'';
 const saveG=()=>{try{localStorage.setItem('cb_g',JSON.stringify(G));}catch(e){}};
 function localDateKey(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function processLoginBonus(){const today=localDateKey(),yesterdayDate=new Date();yesterdayDate.setDate(yesterdayDate.getDate()-1);const yesterday=localDateKey(yesterdayDate);if(G.login.lastDate!==today){G.login.day=G.login.lastDate===yesterday?(G.login.day%7)+1:1;G.login.lastDate=today;G.login.claimedDate='';saveG();}}
 const LOGIN_REWARDS=[50,75,100,125,150,200,'11連チケット'];
 function updateLoginBonusButton(){const b=$('loginBonusBtn');if(!b)return;const claimed=G.login.claimedDate===localDateKey();b.textContent=claimed?'🎁 ログインボーナス（受取済み）':'🎁 ログインボーナス（'+G.login.day+'/7日目）';}
 function showLoginBonus(){const day=Math.max(1,Math.min(7,G.login.day||1)),claimed=G.login.claimedDate===localDateKey();$('loginBonusStatus').textContent=claimed?'今日の報酬は受け取り済みやで。明日もログインしてな！':'今日の報酬：'+(day===7?'11連チケット':LOGIN_REWARDS[day-1]+'コイン');$('loginRewardGrid').innerHTML=LOGIN_REWARDS.map((r,i)=>'<div class="login-reward '+(i+1===day?'current':'')+(i+1<day||(i+1===day&&claimed)?' done':'')+'"><b>DAY '+(i+1)+'</b><span>'+(i===6?'🎟️ '+r:'🪙 '+r)+'</span>'+(i+1===day?'<small>'+(claimed?'受取済み':'今日')+'</small>':'')+'</div>').join('');$('loginBonusClaim').disabled=claimed;$('loginBonusClaim').textContent=claimed?'受取済み':'受け取る';$('loginBonusModal').hidden=false;}
+
+const DAILY_MISSIONS=[{id:'clear1',name:'コースを1回クリア',desc:'今日の冒険を始めよう！',target:1,key:'clears'},{id:'clear3',name:'コースを3回クリア',desc:'いろんなコースに挑戦しよう！',target:3,key:'clears'},{id:'stars5',name:'★を合計5個獲得',desc:'高評価を目指してクリアしよう！',target:5,key:'stars'}];
+const ACHIEVEMENTS=[{id:'first',name:'はじめの一歩',desc:'コースを1回クリア',target:1,reward:50,title:'新米冒険者'},{id:'ten',name:'冒険の常連',desc:'コースを10回クリア',target:10,reward:100,title:'エリア探索者'},{id:'thirty',name:'クリスタルハンター',desc:'コースを30回クリア',target:30,reward:250,title:'クリスタルハンター'},{id:'hundred',name:'深淵の覇者',desc:'コースを100回クリア',target:100,reward:500,title:'深淵の覇者'}];
+function ensureDailyMissions(){const today=localDateKey();if(G.dailyMissions.date!==today){G.dailyMissions={date:today,clears:0,stars:0,ticketClaimed:false};saveG();}}
+function renderMissions(){
+ ensureDailyMissions();const d=G.dailyMissions;
+ $('missionDailyStatus').textContent='日付：'+d.date+'（毎日0:00に更新）';
+ $('dailyMissionList').innerHTML=DAILY_MISSIONS.map(m=>{const v=Math.min(m.target,Number(d[m.key])||0),done=v>=m.target;return '<div class="mission-row '+(done?'done':'')+'"><div><b>'+(done?'✓ ':'')+m.name+'</b><small>'+m.desc+'</small></div><strong>'+v+'/'+m.target+'</strong></div>';}).join('');
+ $('dailyTicketStatus').textContent=d.ticketClaimed?'🎟️ 全ミッション達成！ガチャチケット（1連）を獲得済み！':'🎁 全ミッション達成報酬：ガチャチケット（1連）';
+ const unlocked=G.achievement.unlocked||{};
+ $('equippedTitleLine').innerHTML='装備中の称号：<span class="title-chip">'+(G.equippedTitle||'称号なし')+'</span>';
+ $('achievementList').innerHTML=ACHIEVEMENTS.map(a=>{const got=!!unlocked[a.id];return '<div class="mission-row '+(got?'done':'')+'"><div><b>'+(got?'🏅 ':'🔒 ')+a.name+'</b><small>'+a.desc+' ／ 報酬 '+a.reward+'コイン・称号「'+a.title+'」</small></div>'+(got?'<button type="button" data-title="'+a.title+'">'+(G.equippedTitle===a.title?'装備中':'この称号を装備')+'</button>':'<strong>'+Math.min(a.target,Number(G.achievement.totalClears)||0)+'/'+a.target+'</strong>')+'</div>';}).join('');
+ $('achievementList').querySelectorAll('[data-title]').forEach(b=>b.onclick=()=>{G.equippedTitle=b.dataset.title;saveG();renderMissions();});
+}
+function showMissions(){ensureDailyMissions();renderMissions();$('missionModal').hidden=false;}
+function recordMetaClear(stars){
+ ensureDailyMissions();const d=G.dailyMissions;d.clears=(Number(d.clears)||0)+1;d.stars=(Number(d.stars)||0)+stars;
+ G.achievement.totalClears=(Number(G.achievement.totalClears)||0)+1;
+ const unlocked=G.achievement.unlocked;let newTitles=[];
+ ACHIEVEMENTS.forEach(a=>{if(G.achievement.totalClears>=a.target&&!unlocked[a.id]){unlocked[a.id]=true;G.coin+=a.reward;newTitles.push(a);}});
+ const allDone=DAILY_MISSIONS.every(m=>(Number(d[m.key])||0)>=m.target);
+ if(allDone&&!d.ticketClaimed){G.ticket11=(Number(G.ticket11)||0)+1;d.ticketClaimed=true;toast('🎟️ デイリーミッション全達成！ガチャチケット（1連）を獲得！');}
+ if(newTitles.length){toast('🏅 実績達成！「'+newTitles.map(a=>a.title).join('」「')+'」を獲得！');}
+ saveG();if(!$('missionModal').hidden)renderMissions();
+}
+$('missionOpen').onclick=showMissions;$('missionClose').onclick=()=>$('missionModal').hidden=true;
 function claimLoginBonus(){const today=localDateKey();if(G.login.claimedDate===today)return;const day=Math.max(1,Math.min(7,G.login.day||1));if(day===7)G.ticket11=(G.ticket11||0)+1;else G.coin+=LOGIN_REWARDS[day-1];G.login.claimedDate=today;saveG();$('coin').textContent=devMode?'∞':G.coin;gcDraw();updateLoginBonusButton();showLoginBonus();toast(day===7?'11連チケットを獲得！':LOGIN_REWARDS[day-1]+'コインを獲得！');}
 function earn(){const c=Math.floor(score/50);G.coin+=c;saveG();return c;}
 function spawn(sp,n){const candidates=grid.flat().filter(t=>t&&t.k=='g'&&!t.sp);for(let i=candidates.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[candidates[i],candidates[j]]=[candidates[j],candidates[i]];}const chosen=candidates.slice(0,Math.max(0,n));chosen.forEach(t=>{t.sp=sp=='r'?(Math.random()<.5?'h':'v'):sp;paint(t);t.el.classList.remove('special-arrive');void t.el.offsetWidth;t.el.classList.add('special-arrive');setTimeout(()=>t.el.classList.remove('special-arrive'),620);});return chosen.map(t=>grid.flat().indexOf(t));}
@@ -985,7 +1025,7 @@ function showAtlas(){
   $('worldAtlas').hidden=false;
 }
 $('atlasOpen').onclick=showAtlas;$('atlasClose').onclick=()=>$('worldAtlas').hidden=true;$('loginBonusBtn').onclick=showLoginBonus;$('loginBonusClose').onclick=()=>$('loginBonusModal').hidden=true;$('loginBonusClaim').onclick=claimLoginBonus;
-function showMap(){startMusic('map');updateLoginBonusButton();unlockDlcByProgress();$('worldAtlas').hidden=true;$('gc').hidden=true;$('gachaReveal').hidden=true;$('dx').hidden=true;$('shop').hidden=true;$('coin').textContent=devMode?'∞':G.coin;over=true;$('game').hidden=true;$('map').hidden=false;$('bottomNav').hidden=false;setNav('navMap');$('ov').classList.remove('on');
+function showMap(){startMusic('map');ensureDailyMissions();updateLoginBonusButton();unlockDlcByProgress();$('worldAtlas').hidden=true;$('gc').hidden=true;$('gachaReveal').hidden=true;$('dx').hidden=true;$('shop').hidden=true;$('coin').textContent=devMode?'∞':G.coin;over=true;$('game').hidden=true;$('map').hidden=false;$('bottomNav').hidden=false;setNav('navMap');$('ov').classList.remove('on');
   const W=$('world'),nd=$('nodes'),a=Math.max(0,Math.min(areaView,G.dlc?10:latestArea())),base=a*10,mobile=window.matchMedia('(max-width:600px)').matches,SP=72,H=10*SP+160,Y=j=>H-80-j*SP;
   areaView=a;$('areaName').textContent=AR[a][0];$('areaState').textContent='エリア '+(a+1)+' / '+AR.length+'　｜　'+(prog[base+9]?'★ エリアクリア':'攻略中');
   $('areaPrev').disabled=a===0;$('areaNext').disabled=a>=9||!areaOpen(a+1);
