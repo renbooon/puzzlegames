@@ -93,6 +93,7 @@ html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-web
 #info>div{background:var(--panel);border:2px solid var(--accent);border-radius:14px;padding:20px 26px;max-width:380px;width:100%}
 #info h2{font-family:"Shippori Mincho",serif;margin:0 0 4px}
 #info ul{margin:8px 0 14px;padding-left:1.2em}
+.bonus-info{display:flex;flex-direction:column;gap:3px;margin:12px 0;padding:10px 12px;border:1px solid #d7a63c;border-radius:10px;background:linear-gradient(120deg,rgba(233,168,32,.16),rgba(233,168,32,.05));font-size:.88rem}.bonus-info b{color:var(--accent)}
 .t.hint::before{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.28),transparent 68%);animation:hg 1.6s ease-in-out infinite}
 .t.hint::after{content:'▶';position:absolute;inset:0;display:grid;place-items:center;z-index:3;color:#fff;font-size:clamp(12px,3.6vw,20px);text-shadow:0 1px 3px rgba(0,0,0,.7);transform:translate(var(--dx,0),var(--dy,0)) rotate(var(--rot,0deg));animation:hb 1.2s ease-in-out infinite alternate}
 .t.hint.tap::after{display:none}
@@ -439,7 +440,7 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 <div id="worldAtlas" hidden><div class="atlas-panel"><div class="atlas-head"><h2>冒険者の世界地図</h2><button id="atlasClose" type="button">閉じる ✕</button></div><p style="margin:0 0 9px;color:#e2dfc9;font-size:.78rem">解放した地域を選ぶと、そのエリアのコースへ移動できる。</p><div class="atlas-map"><div class="atlas-continent one"></div><div class="atlas-continent two"></div><span class="atlas-mountain" style="left:28%;top:25%">▲ ▲ ▲ ▲</span><span class="atlas-mountain" style="right:10%;top:53%">▲ ▲ ▲</span><span class="atlas-sea-label" style="left:5%;bottom:8%">WESTERN SEA</span><span class="atlas-sea-label" style="right:4%;top:9%">MIST OCEAN</span><svg class="atlas-route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M18 15 Q42 8 53 22 T82 30 Q92 48 70 52 T50 70 Q25 84 18 90"/></svg><div id="atlasPins"></div></div><div class="atlas-legend"><span><i></i> 解放済み</span><span class="done"><i></i> クリア済み</span><span class="locked"><i></i> 未解放</span></div></div></div>
 <div id="world"><div id="mapScenery" aria-hidden="true"></div><svg id="tr" viewBox="0 0 100 880" preserveAspectRatio="none" aria-hidden="true"><polyline id="trail"/></svg><div id="nodes"></div></div>
 <div id="devPanel" title="ONにするとガチャ回数とコイン消費が無制限になる"><div class="dev-head"><b>🛠 開発者</b><button id="devToggle" type="button" aria-pressed="false">OFF</button></div><span id="devState">OFF</span></div><p style="text-align:right"><button id="unl">全コースを解放する（お試し用）</button></p>
-<div id="info" hidden><div><h2 id="in"></h2><p id="ia" class="lab"></p><ul id="ig"></ul><button id="go" class="primary">出発！</button> <button id="icl">閉じる</button></div></div>
+<div id="info" hidden><div><h2 id="in"></h2><p id="ia" class="lab"></p><ul id="ig"></ul><div id="bonusInfo" class="bonus-info"><b>✨ おまけ（全コース共通）</b><span id="bonusText"></span></div><button id="go" class="primary">出発！</button> <button id="icl">閉じる</button></div></div>
 </section>
 <div id="cs" hidden><div><h2 id="cst"></h2><p id="csa" class="lab"></p><div id="csl" class="cards dexg"></div><p style="margin:12px 0 0"><button id="csx">閉じる</button></p></div></div>
 <section id="gc" hidden><div class="top"><span>ガチャ　コイン <b id="coin2">0</b></span></div>
@@ -876,10 +877,9 @@ function goalsText(c){const t=['木箱を'+c.c+'個壊す'+((c.h2||c.h3)?'（'+(
   if(c.sd)t.push('クモ'+c.sd+'匹を倒す（倒すとクモの巣がすべて消える）');
   if(c.wb)t.push('クモの巣：入れ替えを邪魔する。ロケットや爆弾では壊せない');
   if(c.wd)t.push('木の板：入れ替えを邪魔する。ロケットや爆弾で壊れる');
-  t.push('おまけ（全コース共通）：ロケットか爆弾を'+EV[0]+'個つくるたびに手数+'+EV[1]);
   if(c.nc>5)t.push('ブロックは'+c.nc+'色');
   if(c.sc)t.push('スコア'+c.sc+'以上');if(c.rk)t.push(SPI('h')+SPI('v')+' ロケットを'+c.rk+'回発動させる');if(c.b)t.push(SPI('b')+' 爆弾を'+c.b+'回発動させる');if(c.mb)t.push(SPI('m')+' ミラーボールを'+c.mb+'回発動させる');if(c.ch)t.push('1手で'+c.ch+'連鎖させる');return t;}
-function info(i,ig){pick=i;$('go').hidden=!!ig;const c=CS[i];$('in').textContent=(i+1)+'. '+c.n;$('ia').textContent=AN[c.a]+'・'+(LV[c.a]||'激むず')+'　手数 '+c.mv;$('ig').innerHTML=goalsText(c).map(t=>'<li>'+t+'</li>').join('');$('info').hidden=false;}
+function info(i,ig){pick=i;$('go').hidden=!!ig;const c=CS[i];$('in').textContent=(i+1)+'. '+c.n;$('ia').textContent=AN[c.a]+'・'+(LV[c.a]||'激むず')+'　手数 '+c.mv;$('ig').innerHTML=goalsText(c).map(t=>'<li>'+t+'</li>').join('');$('bonusText').textContent='ロケットか爆弾を'+EV[0]+'個つくるたびに手数+'+EV[1]+'。';$('info').hidden=false;}
 const INTRO_LINES={
  pom:'よしっ！爆発の準備はばっちりだよ！',rkt:'一直線に進もう！ぼくに任せて！',bbm:'派手にいこう！どかーんとね！',rk2:'道を切り開くよ！ついてきて！',
  lun:'静かな光も、きっと力になるよ。',vel:'きらめきを重ねて、道を照らそう。',ast:'星のひらめきで、流れを変えてみせる！',cel:'盤面を整えて、勝利へつなげよう。',
