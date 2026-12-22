@@ -7,6 +7,11 @@ service cloud.firestore {
         && request.auth.uid == "nG6WHD5F3uNwVA0AQMSH3SpGjpI3";
     }
 
+    match /gameConfig/{configId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
     match /announcements/{announcementId} {
       allow read: if isAdmin()
         || (resource.data.published == true

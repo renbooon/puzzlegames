@@ -15,6 +15,7 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 const announcementsRef = collection(db, "announcements");
+const eventConfigRef = doc(db, "gameConfig", "events");
 const $ = id => document.getElementById(id);
 let publicUnsubscribe = null;
 let adminUnsubscribe = null;
@@ -90,8 +91,9 @@ function ensureAdminUI() {
   if ($("cbAnnouncementAdmin")) return;
   const root = document.createElement("section");
   root.id = "cbAnnouncementAdmin";
+  root.hidden = true;
   root.innerHTML = `
-    <h3>📢 お知らせ管理（Firebase共有）</h3>
+    <div><header style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h3>🛠 管理者画面</h3><button type="button" id="cbAdminClose">閉じる ✕</button></header>
     <p class="cb-status" id="cbAnnouncementAuthState">管理者ログインが必要です。</p>
     <div class="cb-login-row" id="cbAnnouncementLogin">
       <label>管理者メールアドレス<input id="cbAnnouncementEmail" type="email" autocomplete="username" placeholder="登録したメールアドレス"></label>
@@ -99,7 +101,23 @@ function ensureAdminUI() {
       <div class="cb-actions"><button type="button" class="primary" id="cbAnnouncementLoginButton">管理者ログイン</button></div>
     </div>
     <div id="cbAnnouncementEditor" hidden>
-      <div class="cb-actions"><button type="button" id="cbMigrateNewYear">正月イベントのお知らせ3件を移行</button></div>
+      <div class="cb-actions"><button type="button" id="cbAdminTabEvent" aria-pressed="true">🎉 イベント管理</button><button type="button" id="cbAdminTabNews" aria-pressed="false">📢 お知らせ管理</button></div>
+      <section id="cbAdminEventSection">
+        <h4>イベント管理</h4>
+        <p id="cbAdminEventStatus" class="cb-status">イベント設定を読み込んでいます。</p>
+        <div class="cb-admin-grid">
+          <label>開催開始日<input id="cbAdminEventStart" type="date"></label>
+          <label>開催終了日<input id="cbAdminEventEnd" type="date"></label>
+        </div>
+        <div class="cb-actions">
+          <button type="button" class="primary" id="cbAdminEventEnable">イベントを開催する</button>
+          <button type="button" id="cbAdminEventDisable">イベントを終了する</button>
+          <button type="button" id="cbAdminEventSave">開催日程を保存</button>
+        </div>
+        <p class="cb-status">イベント内容・キャラクター・報酬などはゲームプログラム側で管理する。</p>
+      </section>
+      <section id="cbAdminNewsSection" hidden>
+      <h4>お知らせ管理</h4>
       <div class="cb-admin-grid">
         <label class="cb-wide">タイトル<input id="cbAnnouncementTitle" maxlength="80" placeholder="例：新エリア追加のお知らせ"></label>
         <label>カテゴリ<select id="cbAnnouncementCategory"><option>コース追加</option><option>キャラ追加</option><option>イベント</option><option>アップデート</option><option>その他</option></select></label>
@@ -107,11 +125,17 @@ function ensureAdminUI() {
         <label class="cb-wide">本文<textarea id="cbAnnouncementBody" maxlength="3000" placeholder="お知らせの内容を入力"></textarea></label>
         <label class="cb-wide"><span><input id="cbAnnouncementPublished" type="checkbox" style="width:auto"> 公開設定にする（公開日時までは表示されません）</span></label>
       </div>
-      <div class="cb-actions"><button type="button" class="primary" id="cbAnnouncementSave">お知らせを追加</button><button type="button" id="cbAnnouncementReset">入力をクリア</button><button type="button" id="cbAnnouncementLogout">ログアウト</button></div>
+      <div class="cb-actions"><button type="button" class="primary" id="cbAnnouncementSave">お知らせを追加</button><button type="button" id="cbAnnouncementReset">入力をクリア</button></div>
       <div id="cbAnnouncementAdminList" class="cb-admin-list"></div>
+      </section>
+      <div class="cb-actions"><button type="button" id="cbAnnouncementLogout">ログアウト</button></div>
     </div>
-    <p class="cb-status" id="cbAnnouncementStatus" role="status"></p>`;
-  $("devAnnouncementControls").append(root);
+    <p class="cb-status" id="cbAnnouncementStatus" role="status"></p></div>`;
+  document.body.append(root);
+  const launcher=document.createElement("button"); launcher.id="cbAdminLauncher"; launcher.type="button"; launcher.textContent="🔐 管理者"; document.body.append(launcher);
+  launcher.addEventListener("click",()=>{root.hidden=false;});
+  $("cbAdminClose").addEventListener("click",()=>{root.hidden=true;});
+  root.addEventListener("click",event=>{if(event.target===root)root.hidden=true;});
   $("cbAnnouncementLoginButton").addEventListener("click", async () => {
     const button = $("cbAnnouncementLoginButton");
     const email = $("cbAnnouncementEmail").value.trim();
@@ -152,31 +176,11 @@ function ensureAdminUI() {
       button.textContent = originalLabel;
     }
   });
-  $("cbMigrateNewYear").addEventListener("click", async () => {
-    const templates = window.CB_NEWYEAR_ANNOUNCEMENTS || [];
-    if (templates.length !== 3) { showStatus("正月イベントのお知らせデータを読み込めません。",true); return; }
-    const button = $("cbMigrateNewYear");
-    button.disabled = true;
-    let created = 0, skipped = 0;
-    try {
-      for (const item of templates) {
-        const ref = doc(db,"announcements",item.id);
-        const existing = await getDoc(ref);
-        if (existing.exists()) { skipped++; continue; }
-        await setDoc(ref,{
-          title:item.title, body:item.body, category:item.category,
-          publishAt:Timestamp.fromDate(new Date(item.date+"T00:00:00")),
-          published:true, createdAt:new Date().toISOString(), updatedAt:new Date().toISOString()
-        });
-        created++;
-      }
-      await refreshPublicAnnouncements();
-      showStatus(`正月イベントのお知らせを移行しました（新規 ${created}件／登録済み ${skipped}件）。`);
-    } catch (e) {
-      console.error("Crystal Blast New Year announcement migration:",e);
-      showStatus("移行できませんでした。Firestoreルールと通信を確認してください。",true);
-    } finally { button.disabled = false; }
-  });
+  $("cbAdminTabEvent").addEventListener("click",()=>{ $("cbAdminEventSection").hidden=false; $("cbAdminNewsSection").hidden=true; $("cbAdminTabEvent").setAttribute("aria-pressed","true"); $("cbAdminTabNews").setAttribute("aria-pressed","false"); });
+  $("cbAdminTabNews").addEventListener("click",()=>{ $("cbAdminEventSection").hidden=true; $("cbAdminNewsSection").hidden=false; $("cbAdminTabEvent").setAttribute("aria-pressed","false"); $("cbAdminTabNews").setAttribute("aria-pressed","true"); });
+  $("cbAdminEventEnable").addEventListener("click",()=>saveEventConfig({enabled:true}));
+  $("cbAdminEventDisable").addEventListener("click",()=>saveEventConfig({enabled:false}));
+  $("cbAdminEventSave").addEventListener("click",()=>{ const start=$("cbAdminEventStart").value,end=$("cbAdminEventEnd").value; if(!start||!end||start>end){showStatus("開催日程を正しく入力してください。",true);return;} saveEventConfig({start,end}); });
   $("cbAnnouncementLogout").addEventListener("click", async () => { await signOut(auth); showStatus("ログアウトしました。"); });
   $("cbAnnouncementReset").addEventListener("click", resetForm);
   $("cbAnnouncementSave").addEventListener("click", async () => {
@@ -193,6 +197,50 @@ function ensureAdminUI() {
       showStatus("お知らせを保存しました。");
     } catch (e) { showStatus("保存できませんでした。管理者UIDとFirestoreルールを確認してください。",true); }
   });
+}
+
+function renderEventAdmin(data) {
+  const event = data || {};
+  const start = event.start || "2027-01-01";
+  const end = event.end || "2027-01-15";
+  const enabled = !!event.enabled;
+  $("cbAdminEventStart").value = start;
+  $("cbAdminEventEnd").value = end;
+  const today = new Date().toLocaleDateString("sv-SE");
+  const active = enabled && start <= end && today >= start && today <= end;
+  $("cbAdminEventStatus").textContent = "正月限定イベント：" + (active ? "開催中" : enabled ? "有効（開催期間外）" : "未開催") + " ／ " + start + " ～ " + end;
+}
+async function saveEventConfig(changes) {
+  try {
+    const snap = await getDoc(eventConfigRef);
+    const old = snap.exists() ? snap.data() : {enabled:false,start:"2027-01-01",end:"2027-01-15"};
+    const next = {...old,...changes,updatedAt:new Date().toISOString()};
+    if (next.start > next.end) { showStatus("開催開始日と終了日を正しく入力してください。",true); return; }
+    await setDoc(eventConfigRef,next,{merge:true});
+    window.CB_EVENT_CONFIG = {newYearEvent:next};
+    renderEventAdmin(next);
+    window.dispatchEvent(new Event("cb-event-config-updated"));
+    showStatus("イベント設定を保存しました。");
+  } catch (e) {
+    console.error("Crystal Blast event config:",e);
+    showStatus("イベント設定を保存できません。Firestoreルールを確認してください。",true);
+  }
+}
+async function initializeEventConfig() {
+  try {
+    let snap = await getDoc(eventConfigRef);
+    if (!snap.exists()) {
+      await setDoc(eventConfigRef,{enabled:false,start:"2027-01-01",end:"2027-01-15",updatedAt:new Date().toISOString()});
+      snap = await getDoc(eventConfigRef);
+    }
+    const data = snap.data();
+    window.CB_EVENT_CONFIG = {newYearEvent:data};
+    renderEventAdmin(data);
+    window.dispatchEvent(new Event("cb-event-config-updated"));
+  } catch (e) {
+    console.error("Crystal Blast event config load:",e);
+    showStatus("イベント設定を読み込めません。Firestoreルールを確認してください。",true);
+  }
 }
 async function refreshPublicAnnouncements() {
   try {
@@ -227,6 +275,7 @@ function stopAdminFeed() {
   renderAdminList();
 }
 ensureAdminUI();
+onSnapshot(eventConfigRef,snapshot=>{if(snapshot.exists()){const data=snapshot.data();window.CB_EVENT_CONFIG={newYearEvent:data};renderEventAdmin(data);window.dispatchEvent(new Event("cb-event-config-updated"));}},error=>console.error("Crystal Blast event config listener:",error));
 // 公開お知らせの取得は refreshPublicAnnouncements() で行う。
 // 未定義の startPublicFeed() を呼ぶと、ここで処理が停止して認証状態監視が登録されない。
 refreshPublicAnnouncements();
@@ -236,5 +285,5 @@ onAuthStateChanged(auth,user => {
   $("cbAnnouncementAuthState").textContent = isAdmin ? "管理者としてログイン中" : user ? "このアカウントには管理権限がありません。" : "管理者ログインが必要です。";
   $("cbAnnouncementLogin").hidden = isAdmin;
   $("cbAnnouncementEditor").hidden = !isAdmin;
-  if (isAdmin) { startAdminFeed(); if (!$("cbAnnouncementPublishAt").value) resetForm(); } else stopAdminFeed();
+  if (isAdmin) { startAdminFeed(); initializeEventConfig(); if (!$("cbAnnouncementPublishAt").value) resetForm(); } else stopAdminFeed();
 });
