@@ -7,7 +7,7 @@ service cloud.firestore {
         && request.auth.uid == "nG6WHD5F3uNwVA0AQMSH3SpGjpI3";
     }
 
-    match /announcements/{announcementId} {
+    match /gameConfig/{configId} {\n      allow read: if true;\n      allow create, update, delete: if isAdmin();\n    }\n\n    match /announcements/{announcementId} {
       allow read: if isAdmin()
         || (resource.data.published == true
           && resource.data.publishAt <= request.time);
