@@ -1375,7 +1375,7 @@ $('allStageToggle').onclick=()=>{if(!devMode)return;all=!all;updateDevPanel();sh
 $('newYearStageEntry').onclick=()=>info(110);
 
 window.addEventListener('cb-announcements-updated',()=>{updateAnnouncementDot();if(!$('announcementModal').hidden)renderAnnouncements();});
-window.addEventListener('cb-event-config-updated',()=>{if(!$('map').hidden)showMap();if(!$('gachaEventPage').hidden)renderNewYearEvent();});
+window.addEventListener('cb-event-config-updated',()=>{if(!$('map').hidden)showMap();if(!$('gachaEventPage').hidden){const enabled=window.CB_EVENT_CONFIG?.newYearEvent?.enabled??G.newYearEventEnabled;$('eventGachaPlaceholder').hidden=!!enabled;if(enabled)renderNewYearEvent();else $('eventGachaSlot').innerHTML='';}});
 processLoginBonus();updateDevPanel();updateSoundButton();showMap();checkForNewAnnouncements();
 })();
 </script>
