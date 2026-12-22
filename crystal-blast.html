@@ -110,6 +110,18 @@ html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-web
 .wall{position:absolute;z-index:4;pointer-events:none;border-radius:2px}
 .wall.w{background:repeating-linear-gradient(90deg,#b9854a 0 4px,#9a6c38 4px 5px);border:1px solid #4e3219}
 .wall.s{background:repeating-linear-gradient(45deg,rgba(255,255,255,.95) 0 2px,rgba(255,255,255,.3) 2px 5px);border:1px solid #fff}
+#characterIntro{display:flex;align-items:center;gap:12px;margin:9px 0 11px;padding:10px 12px;border:1px solid rgba(255,215,94,.65);border-radius:14px;background:linear-gradient(110deg,rgba(31,48,43,.97),rgba(54,47,76,.96));color:#fff;box-shadow:0 8px 20px rgba(0,0,0,.25);animation:introIn .42s cubic-bezier(.2,.8,.2,1) both}
+#characterIntro[hidden]{display:none}
+#characterIntro .intro-art{width:76px;height:76px;flex:0 0 76px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,#fff8dc,rgba(255,215,94,.18) 68%,transparent 72%);filter:drop-shadow(0 3px 8px rgba(0,0,0,.3))}
+#characterIntro .intro-art svg{width:72px;height:72px}
+#characterIntro .intro-copy{min-width:0;flex:1}
+#characterIntro .intro-area{display:block;color:#ffe28a;font-size:.72rem;font-weight:700;letter-spacing:.12em}
+#characterIntro .intro-name{display:block;font-family:"Shippori Mincho",serif;font-size:1.08rem;font-weight:800}
+#characterIntro .intro-line{display:block;font-size:.88rem;line-height:1.45}
+#characterIntro button{flex:0 0 auto;min-height:32px;padding:3px 9px;font-size:.75rem;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:#fff}
+@keyframes introIn{from{opacity:0;transform:translateY(-9px) scale(.98)}to{opacity:1;transform:none}}
+@media(max-width:420px){#characterIntro{gap:7px;padding:8px}#characterIntro .intro-art{width:60px;height:60px;flex-basis:60px}#characterIntro .intro-art svg{width:58px;height:58px}#characterIntro .intro-line{font-size:.8rem}}
+@media(prefers-reduced-motion:reduce){#characterIntro{animation:none}}
 #gc .hud button{flex:1 1 140px}
 #gres{margin:10px 0;min-height:44px}
 .cards{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
@@ -437,6 +449,11 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 <p class="sub">入手したキャラが登録されます。初めて入手したキャラは、報酬のコインを1回だけ受け取れます。</p><div id="dex"></div></section>
 <div id="game" hidden>
 <div class="top"><button id="bk">← マップへ</button><span id="cname"></span></div>
+<div id="characterIntro" hidden aria-live="polite">
+  <div class="intro-art" id="introArt"></div>
+  <div class="intro-copy"><span class="intro-area" id="introArea"></span><strong class="intro-name" id="introName"></strong><span class="intro-line" id="introLine"></span></div>
+  <button type="button" id="introClose" aria-label="キャラクター紹介を閉じる">閉じる</button>
+</div>
 <div class="hud">
   <div><span class="lab">コース</span><span class="num" id="lv">1</span></div>
   <div><span class="lab">残り手数</span><span class="num" id="mv">0</span></div>
@@ -860,7 +877,26 @@ function goalsText(c){const t=['木箱を'+c.c+'個壊す'+((c.h2||c.h3)?'（'+(
   if(c.nc>5)t.push('ブロックは'+c.nc+'色');
   if(c.sc)t.push('スコア'+c.sc+'以上');if(c.rk)t.push(SPI('h')+SPI('v')+' ロケットを'+c.rk+'回発動させる');if(c.b)t.push(SPI('b')+' 爆弾を'+c.b+'回発動させる');if(c.mb)t.push(SPI('m')+' ミラーボールを'+c.mb+'回発動させる');if(c.ch)t.push('1手で'+c.ch+'連鎖させる');return t;}
 function info(i,ig){pick=i;$('go').hidden=!!ig;const c=CS[i];$('in').textContent=(i+1)+'. '+c.n;$('ia').textContent=AN[c.a]+'・'+(LV[c.a]||'激むず')+'　手数 '+c.mv;$('ig').innerHTML=goalsText(c).map(t=>'<li>'+t+'</li>').join('');$('info').hidden=false;}
-function go(i){cur=i;$('map').hidden=true;$('gc').hidden=true;$('dx').hidden=true;$('shop').hidden=true;$('game').hidden=false;$('bottomNav').hidden=true;const game=$('game');game.classList.remove('area-enter');void game.offsetWidth;game.classList.add('area-enter');init();window.scrollTo(0,0);}
+const INTRO_LINES={
+ pom:'よしっ！爆発の準備はばっちりだよ！',rkt:'一直線に進もう！ぼくに任せて！',bbm:'派手にいこう！どかーんとね！',rk2:'道を切り開くよ！ついてきて！',
+ lun:'静かな光も、きっと力になるよ。',vel:'きらめきを重ねて、道を照らそう。',ast:'星のひらめきで、流れを変えてみせる！',cel:'盤面を整えて、勝利へつなげよう。',
+ rub:'赤い輝きに、想いを込めて！',saf:'青い光で、落ち着いて進もう。',eme:'緑の力で、元気にいこう！',top:'黄金のひらめき、見せてあげる！',ame:'紫の魔法で、道をひらくよ。',roz:'きらきらの奇跡を起こそう！'
+};
+let introTimer=null;
+function showCharacterIntro(){
+ const box=$('characterIntro');
+ if(introTimer){clearTimeout(introTimer);introTimer=null;}
+ if(!comp||!CH[comp]){box.hidden=true;return;}
+ const area=AR[CS[cur].a][0];
+ $('introArt').innerHTML=art(comp);
+ $('introArea').textContent=area+'エリア';
+ $('introName').textContent=CH[comp].n;
+ $('introLine').textContent=INTRO_LINES[comp]||'いっしょにクリアを目指そう！';
+ box.hidden=false;
+ introTimer=setTimeout(()=>{box.hidden=true;introTimer=null;},3200);
+}
+$('introClose').onclick=()=>{if(introTimer){clearTimeout(introTimer);introTimer=null;}$('characterIntro').hidden=true;};
+function go(i){cur=i;$('map').hidden=true;$('gc').hidden=true;$('dx').hidden=true;$('shop').hidden=true;$('game').hidden=false;$('bottomNav').hidden=true;const game=$('game');game.classList.remove('area-enter');void game.offsetWidth;game.classList.add('area-enter');init();showCharacterIntro();window.scrollTo(0,0);}
 function showAtlas(){
   const pins=$('atlasPins'),icons=['🌾','🌲','💎','🏜️','🏔️','🌊','🌋','☁️','🏰','🌌'],positions=[[18,15],[43,11],[70,18],[83,36],[64,49],[34,43],[17,61],[42,75],[72,82],[88,65]];
   pins.innerHTML='';
