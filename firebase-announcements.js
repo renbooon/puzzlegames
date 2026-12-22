@@ -171,7 +171,8 @@ function stopAdminFeed() {
   renderAdminList();
 }
 ensureAdminUI();
-startPublicFeed();
+// 公開お知らせの取得は refreshPublicAnnouncements() で行う。
+// 未定義の startPublicFeed() を呼ぶと、ここで処理が停止して認証状態監視が登録されない。
 refreshPublicAnnouncements();
 setInterval(refreshPublicAnnouncements,60000);
 onAuthStateChanged(auth,user => {
