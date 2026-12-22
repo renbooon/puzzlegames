@@ -91,8 +91,9 @@ function ensureAdminUI() {
   if ($("cbAnnouncementAdmin")) return;
   const root = document.createElement("section");
   root.id = "cbAnnouncementAdmin";
+  root.hidden = true;
   root.innerHTML = `
-    <h3>🛠 管理者画面</h3>
+    <div><header style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h3>🛠 管理者画面</h3><button type="button" id="cbAdminClose">閉じる ✕</button></header>
     <p class="cb-status" id="cbAnnouncementAuthState">管理者ログインが必要です。</p>
     <div class="cb-login-row" id="cbAnnouncementLogin">
       <label>管理者メールアドレス<input id="cbAnnouncementEmail" type="email" autocomplete="username" placeholder="登録したメールアドレス"></label>
@@ -129,8 +130,12 @@ function ensureAdminUI() {
       </section>
       <div class="cb-actions"><button type="button" id="cbAnnouncementLogout">ログアウト</button></div>
     </div>
-    <p class="cb-status" id="cbAnnouncementStatus" role="status"></p>`;
+    <p class="cb-status" id="cbAnnouncementStatus" role="status"></p></div>`;
   document.body.append(root);
+  const launcher=document.createElement("button"); launcher.id="cbAdminLauncher"; launcher.type="button"; launcher.textContent="🔐 管理者"; document.body.append(launcher);
+  launcher.addEventListener("click",()=>{root.hidden=false;});
+  $("cbAdminClose").addEventListener("click",()=>{root.hidden=true;});
+  root.addEventListener("click",event=>{if(event.target===root)root.hidden=true;});
   $("cbAnnouncementLoginButton").addEventListener("click", async () => {
     const button = $("cbAnnouncementLoginButton");
     const email = $("cbAnnouncementEmail").value.trim();
