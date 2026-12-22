@@ -282,7 +282,8 @@ refreshPublicAnnouncements();
 setInterval(refreshPublicAnnouncements,60000);
 onAuthStateChanged(auth,user => {
   const isAdmin = !!user && user.uid === ADMIN_UID;
-  $("cbAnnouncementAuthState").textContent = isAdmin ? "管理者としてログイン中" : user ? "このアカウントには管理権限がありません。" : "管理者ログインが必要です。";
+  window.dispatchEvent(new CustomEvent('cb-admin-auth-changed',{detail:{isAdmin}}));
+  $("cbAnnouncementAuthState").textContent = isAdmin ? "管理者・開発者としてログイン中" : user ? "このアカウントには管理権限がありません。" : "管理者ログインが必要です。";
   $("cbAnnouncementLogin").hidden = isAdmin;
   $("cbAnnouncementEditor").hidden = !isAdmin;
   if (isAdmin) { startAdminFeed(); initializeEventConfig(); if (!$("cbAnnouncementPublishAt").value) resetForm(); } else stopAdminFeed();
