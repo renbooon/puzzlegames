@@ -164,6 +164,15 @@ html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-web
 #gstage.SR{background:radial-gradient(circle,#a875ef 0,rgba(35,25,55,.97) 72%)}
 #gstage.SSR{background:radial-gradient(circle,#f7c84c 0,#d76eb8 38%,rgba(24,24,55,.98) 78%)}
 #gstage.SSR .reveal-art{animation:rareGlow 1s ease-in-out infinite alternate}
+#gstage.newyear-event{background:radial-gradient(ellipse at 50% 38%,#fff1b8 0,#c94b58 34%,#7a2346 66%,rgba(24,18,43,.98) 100%);border:2px solid #f6d477;box-shadow:inset 0 0 36px rgba(255,231,160,.35)}
+#gstage.newyear-event:before{content:' ';position:absolute;inset:-35%;pointer-events:none;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,230,160,.0) 0deg 9deg,rgba(255,230,160,.22) 10deg 11deg,rgba(255,230,160,0) 12deg 20deg);animation:newYearRays 18s linear infinite}
+#gstage.newyear-event .reveal-wrap{position:relative;z-index:1}
+#gstage.newyear-event .reveal-art{background:radial-gradient(circle,#fff 0,#ffe7a0 42%,rgba(255,210,100,.25) 68%,transparent 74%);filter:drop-shadow(0 0 24px #ffe27a);animation:newYearFloat 2s ease-in-out infinite alternate}
+#gstage.newyear-event .reveal-name{color:#fff1b5;text-shadow:0 0 12px #a52e42,0 2px 7px #3b1422}
+.newyear-seal{position:absolute;top:7px;right:12px;width:43px;height:43px;display:grid;place-items:center;border:2px solid #fff0bd;border-radius:50%;background:linear-gradient(145deg,#d64a50,#8f1e36);color:#fff3c5;font-family:serif;font-weight:900;box-shadow:0 0 14px rgba(255,224,130,.8);transform:rotate(10deg);animation:sealPop .5s cubic-bezier(.2,.8,.2,1) both}
+.newyear-sparkles{color:#fff0b4;font-size:1.05rem;letter-spacing:.2em;text-shadow:0 0 10px #ffe27a;animation:sparklePulse 1.4s ease-in-out infinite alternate}
+.newyear-caption{color:#ffe6a0;font-size:.66rem;font-weight:900;letter-spacing:.16em;text-shadow:0 1px 4px #6a1e37}
+@keyframes newYearRays{to{transform:rotate(360deg)}}@keyframes newYearFloat{to{transform:translateY(-7px) scale(1.04)}}@keyframes sealPop{from{opacity:0;transform:scale(.3) rotate(-25deg)}to{opacity:1;transform:rotate(10deg)}}@keyframes sparklePulse{to{opacity:.55;transform:scale(1.08)}}
 @keyframes revealIn{from{opacity:0;transform:translateY(18px) scale(.75)}to{opacity:1;transform:none}}
 @keyframes rareGlow{to{filter:drop-shadow(0 0 24px #ffe27a) brightness(1.12)}}
 .pickup-banner{display:flex;align-items:center;gap:12px;margin:8px 0;padding:9px 12px;border:2px solid #ffd75e;border-radius:13px;background:linear-gradient(110deg,rgba(100,60,150,.88),rgba(30,45,70,.95));color:#fff;box-shadow:0 5px 16px rgba(0,0,0,.22)}
@@ -808,8 +817,8 @@ async function gacha(kind){if(gbusy)return;const isEvent=kind==='e1'||kind==='e1
   let taps=0;await new Promise(resolve=>{crystalTapResolver=resolve;const tap=$('crystalTap');tap.onclick=()=>{if(skip||taps>=3)return;taps++;$('crystalCount').querySelectorAll('i')[taps-1].classList.add('done');tap.classList.add('hit'+taps);if(taps===1){$('crystalHint').textContent='ひびが入った…！もう一度！';gachaSfx('tap');}else if(taps===2){$('crystalHint').textContent='魔力があふれ出す…！';$('promotionLabel').textContent=best==='SSR'?'SRからSSRへ昇格！':best==='SR'?'RからSRへ昇格！':'あと1回で解放！';if(best!=='R')st.classList.add('promotion');gachaSfx('upgrade');}else{$('crystalHint').textContent='クリスタル解放！';tap.classList.add('shatter');gachaSfx('break');setTimeout(resolve,340);}};});
   crystalTapResolver=null;
   for(let i=0;i<res.length;i++){
-    if(skip)break;const k=res[i],rar=CH[k].r;st.className='on '+rar;
-    st.innerHTML='<div class="reveal-wrap"><div class="reveal-rarity">'+rar+((isEvent?['nyh','nym'].includes(k):k===pickup)?' ・ PICK UP':'')+'</div><div class="reveal-art">'+art(k)+'</div><div class="reveal-name">'+CH[k].n+(nw[i]?'　NEW':'')+'</div><div class="reveal-desc">'+CH[k].d+'</div><div class="reveal-progress"><i style="width:'+((i+1)/res.length*100)+'%"></i></div><div class="reveal-hint">'+(i+1)+' / '+res.length+'</div></div>';
+    if(skip)break;const k=res[i],rar=CH[k].r,isNewYearPickup=isEvent&&['nyh','nym'].includes(k);st.className='on '+rar+(isNewYearPickup?' newyear-event':'');
+    st.innerHTML='<div class="reveal-wrap"><div class="reveal-rarity">'+rar+((isEvent?['nyh','nym'].includes(k):k===pickup)?' ・ PICK UP':'')+'</div>'+(isNewYearPickup?'<div class="newyear-seal">迎春</div><div class="newyear-sparkles" aria-hidden="true">✦　❀　✦</div>':'')+'<div class="reveal-art">'+art(k)+'</div><div class="reveal-name">'+CH[k].n+(nw[i]?'　NEW':'')+'</div>'+(isNewYearPickup?'<div class="newyear-caption">HAPPY NEW YEAR · 限定キャラクター</div>':'')+'<div class="reveal-desc">'+CH[k].d+'</div><div class="reveal-progress"><i style="width:'+((i+1)/res.length*100)+'%"></i></div><div class="reveal-hint">'+(i+1)+' / '+res.length+'</div></div>';
     gachaSfx('reveal',rar);await waitReveal(rar==='SSR'?1250:rar==='SR'?1050:780);
   }
   st.className='';st.innerHTML='';$('gres').innerHTML=res.map((k,i)=>card(k,null,nw[i],skip?0:i*.18)).join('');$('gachaBack').hidden=false;gbusy=false;}
