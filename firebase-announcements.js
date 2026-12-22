@@ -112,14 +112,44 @@ function ensureAdminUI() {
     <p class="cb-status" id="cbAnnouncementStatus" role="status"></p>`;
   $("devAnnouncementControls").append(root);
   $("cbAnnouncementLoginButton").addEventListener("click", async () => {
+    const button = $("cbAnnouncementLoginButton");
     const email = $("cbAnnouncementEmail").value.trim();
     const password = $("cbAnnouncementPassword").value;
     if (!email || !password) { showStatus("メールアドレスとパスワードを入力してください。",true); return; }
+    if (button.disabled) return;
+
+    const originalLabel = button.textContent;
+    let timeoutId;
+    button.disabled = true;
+    button.textContent = "ログイン中…";
+    showStatus("Firebaseに接続しています。しばらく待ってください。");
     try {
-      await signInWithEmailAndPassword(auth,email,password);
+      await Promise.race([
+        signInWithEmailAndPassword(auth,email,password),
+        new Promise((_, reject) => {
+          timeoutId = setTimeout(() => {
+            const error = new Error("Firebase authentication timed out");
+            error.code = "auth/timeout";
+            reject(error);
+          }, 20000);
+        })
+      ]);
       $("cbAnnouncementPassword").value = "";
       showStatus("管理者としてログインしました。");
-    } catch (e) { showStatus("ログインできませんでした。入力内容を確認してください。",true); }
+    } catch (e) {
+      console.error("Crystal Blast admin login:", e);
+      const code = e?.code || "unknown";
+      showStatus(
+        code === "auth/timeout"
+          ? "ログイン応答がありません（auth/timeout）。通信またはFirebase接続を確認してください。"
+          : `ログインできませんでした（${code}）。`,
+        true
+      );
+    } finally {
+      clearTimeout(timeoutId);
+      button.disabled = false;
+      button.textContent = originalLabel;
+    }
   });
   $("cbAnnouncementLogout").addEventListener("click", async () => { await signOut(auth); showStatus("ログアウトしました。"); });
   $("cbAnnouncementReset").addEventListener("click", resetForm);
