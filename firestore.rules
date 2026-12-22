@@ -8,7 +8,9 @@ service cloud.firestore {
     }
 
     match /announcements/{announcementId} {
-      allow read: if isAdmin() || resource.data.published == true;
+      allow read: if isAdmin()
+        || (resource.data.published == true
+          && resource.data.publishAt <= request.time);
       allow create, update, delete: if isAdmin();
     }
   }
