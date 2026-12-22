@@ -481,7 +481,6 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 
 /* 初めて遊ぶ人にも分かりやすい共通UI */
 .sound-control{justify-content:flex-end}
-#menuToggle{position:relative;width:42px;height:38px;min-height:38px;padding:0;font-size:1.25rem;font-weight:900}
 .game-menu{width:min(224px,calc(100vw - 24px));padding:10px;right:max(12px,calc((100vw - 536px)/2));top:auto;bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .game-menu button{min-height:40px;padding:7px 10px;font-size:.88rem}
 .menu-notice-dot{float:right;color:#ff6262;font-size:.8rem;line-height:1.5;text-shadow:0 0 8px #ff6262}
@@ -1099,7 +1098,7 @@ function showAtlas(){
   $('worldAtlas').hidden=false;
 }
 $('atlasOpen').onclick=showAtlas;$('atlasClose').onclick=()=>$('worldAtlas').hidden=true;$('loginBonusClose').onclick=()=>$('loginBonusModal').hidden=true;$('loginBonusClaim').onclick=claimLoginBonus;
-$('navMenu').onclick=()=>{const open=$('gameMenu').hidden;$('gameMenu').hidden=!open;$('navMenu').setAttribute('aria-expanded',String(open));};$('menuClose').onclick=()=>{$('gameMenu').hidden=true;$('navMenu').setAttribute('aria-expanded','false');};$('menuAnnouncements').onclick=()=>{ $('gameMenu').hidden=true;$('menuToggle').setAttribute('aria-expanded','false');$('announcementModal').hidden=false;};$('announcementClose').onclick=()=>$('announcementModal').hidden=true;$('menuDaily').onclick=()=>{ $('gameMenu').hidden=true;$('menuToggle').setAttribute('aria-expanded','false');showMissions();};$('menuLogin').onclick=()=>{$('gameMenu').hidden=true;$('menuToggle').setAttribute('aria-expanded','false');showLoginBonus();};
+$('navMenu').onclick=()=>{const open=$('gameMenu').hidden;$('gameMenu').hidden=!open;$('navMenu').setAttribute('aria-expanded',String(open));};$('menuClose').onclick=()=>{$('gameMenu').hidden=true;$('navMenu').setAttribute('aria-expanded','false');};$('menuAnnouncements').onclick=()=>{ $('gameMenu').hidden=true;$('navMenu').setAttribute('aria-expanded','false');$('announcementModal').hidden=false;};$('announcementClose').onclick=()=>$('announcementModal').hidden=true;$('menuDaily').onclick=()=>{ $('gameMenu').hidden=true;$('navMenu').setAttribute('aria-expanded','false');showMissions();};$('menuLogin').onclick=()=>{$('gameMenu').hidden=true;$('navMenu').setAttribute('aria-expanded','false');showLoginBonus();};
 function showMap(){startMusic('map');ensureDailyMissions();unlockDlcByProgress();$('worldAtlas').hidden=true;$('gc').hidden=true;$('gachaReveal').hidden=true;$('dx').hidden=true;$('shop').hidden=true;$('coin').textContent=devMode?'∞':G.coin;over=true;$('game').hidden=true;$('map').hidden=false;$('bottomNav').hidden=false;setNav('navMap');$('ov').classList.remove('on');
   const W=$('world'),nd=$('nodes'),a=Math.max(0,Math.min(areaView,G.dlc?10:latestArea())),base=a*10,mobile=window.matchMedia('(max-width:600px)').matches,SP=72,H=10*SP+160,Y=j=>H-80-j*SP;
   areaView=a;$('areaName').textContent=AR[a][0];$('areaState').textContent='エリア '+(a+1)+' / '+AR.length+'　｜　'+(prog[base+9]?'★ エリアクリア':'攻略中');
