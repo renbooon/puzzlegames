@@ -71,6 +71,8 @@ html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-web
 .goals{flex-wrap:wrap;justify-content:flex-end}
 .goal-detail-btn{min-height:30px;padding:3px 10px;margin-left:auto;font-size:.78rem;border-color:var(--accent);background:rgba(233,168,32,.12);white-space:nowrap}
 .score-boost-status{display:block;margin-top:3px;padding:1px 6px;border-radius:8px;background:linear-gradient(90deg,#ffcf52,#ff8fcf);color:#2b1733;font-size:.68rem;font-weight:800;white-space:nowrap}
+.permanent-gacha-head{display:flex;flex-direction:column;gap:2px;margin:12px 0 8px;padding:12px 14px;border:1px solid #d5b35b;border-radius:12px;background:linear-gradient(110deg,#263b39,#4a3c2b);color:#fff}.permanent-gacha-head b{font-family:'Shippori Mincho',serif;font-size:1.1rem;color:#ffe28a}.permanent-gacha-head span{font-size:.78rem;color:#e4e8e2}.gacha-actions{align-items:stretch}.gacha-actions button{flex:1 1 160px;min-height:48px}.event-gacha-slot{display:flex;flex-direction:column;gap:4px;margin-top:14px;padding:12px;border:1px dashed #9b82bd;border-radius:12px;background:rgba(55,38,76,.48);color:#f2eaff}.event-gacha-slot b{color:#d9b8ff}.event-gacha-slot span{font-size:.8rem;line-height:1.5}
+.crystal-scene{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:100%;height:100%;color:#fff;text-align:center}.crystal-tap{position:relative;z-index:3;width:150px;height:150px;min-height:150px;padding:0;border:2px solid rgba(255,255,255,.8);border-radius:34px;background:radial-gradient(circle at 35% 25%,#fff,rgba(255,255,255,.2) 32%,rgba(100,130,255,.35) 70%,rgba(25,25,60,.8));box-shadow:0 0 35px var(--summon),inset 0 0 25px rgba(255,255,255,.35);animation:crystalPulse 1.3s ease-in-out infinite}.crystal-gem{display:block;font-size:5rem;line-height:1.2;filter:drop-shadow(0 5px 12px rgba(255,255,255,.65));transition:transform .18s,filter .18s}.crystal-tap.hit1 .crystal-gem{transform:rotate(-12deg) scale(.94)}.crystal-tap.hit2 .crystal-gem{transform:rotate(12deg) scale(1.08);filter:drop-shadow(0 0 22px #fff)}.crystal-tap.shatter{animation:crystalBreak .34s forwards}.crystal-tap.shatter .crystal-gem{transform:scale(1.6) rotate(35deg);opacity:0}.crystal-hint{font-weight:800;letter-spacing:.08em;text-shadow:0 2px 5px #000}.crystal-count{display:flex;gap:12px;font-size:1.3rem;color:#fff;opacity:.9}.crystal-count i{font-style:normal;opacity:.4}.crystal-count i.done{opacity:1;color:#ffe27a;text-shadow:0 0 12px #fff}.promotion-label{min-height:24px;color:#ffe27a;font-weight:900;text-shadow:0 0 12px #ffb8f0}.summon.promotion{box-shadow:inset 0 0 80px rgba(255,225,120,.28)}.summon.promotion::after{content:'レアリティ昇格！';position:absolute;z-index:5;top:10%;left:0;right:0;text-align:center;font-size:1.1rem;font-weight:900;color:#ffe27a;text-shadow:0 2px 8px #000;animation:promotionFlash .7s ease-out both}@keyframes crystalPulse{50%{transform:translateY(-5px) scale(1.035)}}@keyframes crystalBreak{to{transform:scale(1.4) rotate(15deg);opacity:0}}@keyframes promotionFlash{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
 .top{display:flex;align-items:center;gap:10px;margin-bottom:8px;color:#eef4f1;font-family:"Shippori Mincho",serif;font-weight:700}
 #ov button{margin:4px}
 .g.crate.h3{background:repeating-linear-gradient(90deg,#6b7480 0 9px,#59626d 9px 10px);box-shadow:inset 0 0 0 3px #d5dce5}
@@ -448,9 +450,12 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 <div id="cs" hidden><div><h2 id="cst"></h2><p id="csa" class="lab"></p><div id="csl" class="cards dexg"></div><p style="margin:12px 0 0"><button id="csx">閉じる</button></p></div></div>
 <section id="gc" hidden><div class="top"><span>ガチャ　コイン <b id="coin2">0</b></span></div>
 <div id="pickupBanner" class="pickup-banner"></div>
-<div class="hud"><button id="g0" class="primary">今日の無料10連</button><button id="g1">1連（10コイン）</button><button id="g11">11連（100コイン・SR以上1体確定）</button></div>
-<p class="sub">提供割合：R 85％・SR 10％・SSR 5％。ピックアップSSRは全体の2.5％（SSR当選時の50％）。キャラは1回使うと消えます。コインはスコア50点で1コイン貯まります。</p>
-<div id="gstage"></div><div id="gres" class="cards"></div></section>
+<div class="permanent-gacha-head"><b>恒常ガチャ</b><span>通常キャラが登場する常設召喚</span></div>
+<div class="hud gacha-actions"><button id="g0" class="primary">1日1回無料10連</button><button id="g1">1連（10コイン）</button></div>
+<p class="sub">提供割合：R 85％・SR 10％・SSR 5％。ピックアップSSRは全体の2.5％（SSR当選時の50％）。コインはスコア50点で1コイン貯まります。</p>
+<div id="eventGachaSlot" class="event-gacha-slot"><b>🎉 イベントガチャ</b><span>開催準備中。イベント限定キャラはイベントガチャ専用で、ショップ交換の対象外になる予定。</span></div>
+</section>
+<section id="gachaReveal" hidden><div class="top"><span>✨ 召喚演出</span><button id="gachaSkip" type="button" class="primary">演出をスキップ</button></div><div id="gstage"></div><div id="gres" class="cards"></div><button id="gachaBack" type="button" class="primary" hidden>ガチャ画面へ戻る</button></section>
 <section id="shop" hidden><div class="top"><span>ショップ　コイン <b id="shopCoin">0</b></span></div><p class="sub">キャラクターや追加コンテンツを入手できます。</p><div id="dlcCard" class="dlc-card"></div><div id="shopGrid" class="shop-grid"></div></section>
 <section id="dx" hidden><div class="top"><span>キャラ図鑑</span></div>
 <p class="sub">入手したキャラが登録されます。初めて入手したキャラは、報酬のコインを1回だけ受け取れます。</p><div id="dex"></div></section>
@@ -695,41 +700,38 @@ function colorMenu(k){const to=CH[k].to,cs=[...new Set(grid.flat().filter(t=>t&&
   const bk=document.createElement('button');bk.textContent='閉じる';bk.onclick=()=>{$('cs').hidden=true;};L.appendChild(bk);$('cs').hidden=false;}
 function merge3(){const cs=[...new Set(grid.flat().filter(t=>t&&t.k=='g').map(t=>t.col))].sort(()=>Math.random()-.5).slice(0,3);grid.flat().forEach(t=>{if(t&&t.k=='g'&&!cs.includes(t.col)){t.col=cs[Math.random()*cs.length|0];paint(t);}});}
 function pickupKey(){
-  const ids=Object.keys(CH).filter(k=>CH[k].r=='SSR'),d=new Date(),stamp=d.getFullYear()*372+(d.getMonth()+1)*31+d.getDate();
+  const ids=Object.keys(CH).filter(k=>CH[k].r=='SSR'&&!CH[k].eventLimited),d=new Date(),stamp=d.getFullYear()*372+(d.getMonth()+1)*31+d.getDate();
   return ids[stamp%ids.length];
 }
 function roll(pick){
-  const x=Math.random()*100,r=x<5?'SSR':x<15?'SR':'R',l=Object.keys(CH).filter(k=>CH[k].r==r);
+  const x=Math.random()*100,r=x<5?'SSR':x<15?'SR':'R',l=Object.keys(CH).filter(k=>CH[k].r==r&&!CH[k].eventLimited);
   if(r=='SSR'){if(Math.random()<.5)return pick;const others=l.filter(k=>k!==pick);return others[Math.random()*others.length|0];}
   return l[Math.random()*l.length|0];
 }
 let gbusy=false,skip=false;
-async function gacha(kind){if(gbusy)return;const today=new Date().toDateString(),n=kind=='1'?1:kind=='11'?11:10,cost=kind=='1'?10:kind=='11'?100:0,pickup=pickupKey();
-  if(kind=='d'){if(!devMode&&G.daily==today){$('gres').innerHTML='<p class="sub">今日の無料10連は引きました。また明日！</p>';return;}if(!devMode)G.daily=today;}
-  else{if(!devMode&&G.coin<cost){$('gres').innerHTML='<p class="sub">コインが足りません（必要 '+cost+'）</p>';return;}if(!devMode)G.coin-=cost;}
+let crystalTapResolver=null;
+async function waitReveal(ms){const end=Date.now()+ms;while(!skip&&Date.now()<end)await sleep(35);}
+async function gacha(kind){if(gbusy)return;const today=new Date().toDateString(),dailyUsed=!devMode&&G.daily===today,actualKind=kind==='d'&&dailyUsed?'11':kind,n=actualKind==='1'?1:actualKind==='11'?11:10,cost=actualKind==='1'?10:actualKind==='11'?100:0,pickup=pickupKey();
+  if(actualKind==='d'){if(!devMode)G.daily=today;}
+  else{if(!devMode&&G.coin<cost){toast('コインが足りません（必要 '+cost+'）');return;}if(!devMode)G.coin-=cost;}
   const res=Array.from({length:n},()=>roll(pickup));
-  if(kind=='11'&&!res.some(k=>CH[k].r!='R')){const l=Object.keys(CH).filter(k=>CH[k].r=='SR');res[10]=l[Math.random()*l.length|0];}
+  if(actualKind==='11'&&!res.some(k=>CH[k].r!=='R')){const l=Object.keys(CH).filter(k=>CH[k].r==='SR'&&!CH[k].eventLimited);res[10]=l[Math.random()*l.length|0];}
   const nw=res.map(k=>!G.seen[k]);res.forEach(k=>{G.inv[k]=(G.inv[k]||0)+1;G.seen[k]=1;});saveG();
-  gbusy=true;skip=false;const st=$('gstage'),best=res.some(k=>CH[k].r=='SSR')?'SSR':res.some(k=>CH[k].r=='SR')?'SR':'R';
-  $('gres').innerHTML='';st.className='on summon '+best;st.onclick=()=>{skip=true;};gcDraw();
-  st.innerHTML='<div class="summon-core"><div class="summon-rings"><i></i><i></i><i></i></div><div class="summon-star">✦</div><b class="summon-title">'+(best=='SSR'?'伝説級の光が集まる…！':best=='SR'?'特別な輝きが見える…！':'召喚準備中')+'</b><small>'+(best=='SSR'?'クリスタルが金色に脈打っている…':best=='SR'?'いつもと違う魔力を感じる…':'クリスタルに光が集まっている…')+'</small><div class="summon-particles">✧　·　✦　　·　✧　✦　·</div><div class="reveal-progress"><i style="width:100%;animation:chargeGlow 1.1s ease-in-out infinite"></i></div></div>';
-  beep(best=='SSR'?660:best=='SR'?420:260);if(!skip)await sleep(best=='SSR'?1250:best=='SR'?1050:850);
-  if(!skip){st.classList.add('charging');st.querySelector('.summon-title').textContent='クリスタル解放！';st.querySelector('.summon-core').classList.add('release');beep(best=='SSR'?1046:best=='SR'?784:520);await sleep(520);}
+  gbusy=true;skip=false;$('gc').hidden=true;$('gachaReveal').hidden=false;$('bottomNav').hidden=true;window.scrollTo(0,0);
+  const st=$('gstage'),best=res.some(k=>CH[k].r==='SSR')?'SSR':res.some(k=>CH[k].r==='SR')?'SR':'R';$('gres').innerHTML='';$('gachaBack').hidden=true;gcDraw();st.className='on summon '+best;
+  st.innerHTML='<div class="summon-rings"><i></i><i></i><i></i></div><div class="crystal-scene"><button id="crystalTap" class="crystal-tap" type="button" aria-label="クリスタルをタップして割る"><span class="crystal-gem">💎</span></button><b class="crystal-hint" id="crystalHint">クリスタルを3回タップして解放！</b><div class="promotion-label" id="promotionLabel"></div><div class="crystal-count" id="crystalCount"><i>◇</i><i>◇</i><i>◇</i></div></div>';
+  beep(best==='SSR'?660:best==='SR'?420:260);
+  let taps=0;await new Promise(resolve=>{crystalTapResolver=resolve;const tap=$('crystalTap');tap.onclick=()=>{if(skip||taps>=3)return;taps++;$('crystalCount').querySelectorAll('i')[taps-1].classList.add('done');tap.classList.add('hit'+taps);if(taps===1){$('crystalHint').textContent='ひびが入った…！もう一度！';beep(380);}else if(taps===2){$('crystalHint').textContent='魔力があふれ出す…！';$('promotionLabel').textContent=best==='SSR'?'SRからSSRへ昇格！':best==='SR'?'RからSRへ昇格！':'あと1回で解放！';if(best!=='R')st.classList.add('promotion');beep(best==='SSR'?1046:best==='SR'?784:520);}else{$('crystalHint').textContent='クリスタル解放！';tap.classList.add('shatter');beep(best==='SSR'?1320:best==='SR'?1046:660);setTimeout(resolve,340);}};});
+  crystalTapResolver=null;
   for(let i=0;i<res.length;i++){
-    if(skip)break;
-    const k=res[i],rar=CH[k].r;
-    st.className='on '+rar;
-    st.innerHTML='<div class="reveal-wrap"><div class="reveal-rarity">'+rar+(k==pickup?' ・ PICK UP':'')+'</div><div class="reveal-art">'+art(k)+'</div><div class="reveal-name">'+CH[k].n+(nw[i]?'　NEW':'')+'</div><div class="reveal-desc">'+CH[k].d+'</div><div class="reveal-progress"><i style="width:'+((i+1)/res.length*100)+'%"></i></div><div class="reveal-hint">'+(i+1)+' / '+res.length+'　タップでスキップ</div></div>';
-    beep(rar=='SSR'?1046:rar=='SR'?784:520);
-    await sleep(rar=='SSR'?1350:rar=='SR'?1150:900);
+    if(skip)break;const k=res[i],rar=CH[k].r;st.className='on '+rar;
+    st.innerHTML='<div class="reveal-wrap"><div class="reveal-rarity">'+rar+(k===pickup?' ・ PICK UP':'')+'</div><div class="reveal-art">'+art(k)+'</div><div class="reveal-name">'+CH[k].n+(nw[i]?'　NEW':'')+'</div><div class="reveal-desc">'+CH[k].d+'</div><div class="reveal-progress"><i style="width:'+((i+1)/res.length*100)+'%"></i></div><div class="reveal-hint">'+(i+1)+' / '+res.length+'</div></div>';
+    beep(rar==='SSR'?1046:rar==='SR'?784:520);await waitReveal(rar==='SSR'?1250:rar==='SR'?1050:780);
   }
-  st.className='';st.innerHTML='';st.onclick=null;
-  if(res.some(k=>CH[k].r=='SSR')){$('gc').classList.add('fl');setTimeout(()=>$('gc').classList.remove('fl'),800);}
-  $('gres').innerHTML=res.map((k,i)=>card(k,null,nw[i],skip?0:i*.18)).join('');
-  gbusy=false;}
+  st.className='';st.innerHTML='';$('gres').innerHTML=res.map((k,i)=>card(k,null,nw[i],skip?0:i*.18)).join('');$('gachaBack').hidden=false;gbusy=false;}
 function gcDraw(){
   $('coin').textContent=$('coin2').textContent=devMode?'∞':G.coin;
-  $('g0').disabled=!devMode&&G.daily==new Date().toDateString();
+  const used=!devMode&&G.daily===new Date().toDateString();$('g0').textContent=used?'11連（100コイン・SR以上1体確定）':'1日1回無料10連';$('g0').onclick=()=>gacha(used?'11':'d');
   const k=pickupKey(),b=$('pickupBanner');
   if(b)b.innerHTML='<div class="pickup-art">'+art(k)+'</div><div class="pickup-copy"><strong>★ DAILY PICK UP ★</strong><b>'+CH[k].n+' がピックアップ中！</b><small>SSR当選時、50％でこのキャラが登場<br>開催期間：本日限定（毎日更新）</small></div>';
 }
@@ -748,12 +750,12 @@ function setNav(active){
 }
 function showGacha(){
   if(gbusy)return;
-  $('map').hidden=true;$('dx').hidden=true;$('shop').hidden=true;$('game').hidden=true;
+  $('map').hidden=true;$('dx').hidden=true;$('shop').hidden=true;$('game').hidden=true;$('gachaReveal').hidden=true;
   $('gc').hidden=false;$('bottomNav').hidden=false;setNav('navGacha');
   $('gres').innerHTML='';$('gstage').className='';gcDraw();window.scrollTo(0,0);
 }
 function showDex(){
-  $('map').hidden=true;$('gc').hidden=true;$('shop').hidden=true;$('game').hidden=true;
+  $('map').hidden=true;$('gc').hidden=true;$('gachaReveal').hidden=true;$('shop').hidden=true;$('game').hidden=true;
   $('dx').hidden=false;$('bottomNav').hidden=false;setNav('navDex');dxDraw();window.scrollTo(0,0);
 }
 function dlcConditionMet(){return Array.from({length:100},(_,i)=>!!prog[i]).every(Boolean);}
@@ -767,7 +769,7 @@ function shopDraw(){
   dlcButton.disabled=!devMode&&!G.dlc&&G.coin<5000;
   dlcButton.onclick=()=>{if(G.dlc){areaView=10;showMap();return;}if(!devMode&&G.coin<5000)return;if(!devMode)G.coin-=5000;G.dlc=1;saveG();areaView=10;showMap();};
   const prices={R:80,SR:500,SSR:1800};
-  Object.keys(CH).forEach(k=>{
+  Object.keys(CH).filter(k=>!CH[k].eventLimited).forEach(k=>{
     const c=CH[k],price=prices[c.r],owned=G.inv[k]||0,el=document.createElement('div');
     el.className='shop-item '+c.r;
     el.innerHTML='<div class="shop-art">'+art(k)+'</div><b class="shop-name">'+c.n+'</b><span class="shop-rarity">'+c.r+' ・ 所持 '+owned+'</span><b class="shop-price">🪙 '+price+'</b><button type="button" '+(!devMode&&G.coin<price?'disabled':'')+'>購入</button>';
@@ -779,14 +781,14 @@ function shopDraw(){
   });
 }
 function showShop(){
-  $('map').hidden=true;$('gc').hidden=true;$('dx').hidden=true;$('game').hidden=true;
+  $('map').hidden=true;$('gc').hidden=true;$('gachaReveal').hidden=true;$('dx').hidden=true;$('game').hidden=true;
   $('shop').hidden=false;$('bottomNav').hidden=false;setNav('navShop');shopDraw();window.scrollTo(0,0);
 }
 $('navMap').onclick=()=>showMap();
 $('navGacha').onclick=showGacha;
 $('navShop').onclick=showShop;
 $('navDex').onclick=showDex;
-$('g0').onclick=()=>gacha('d');$('g1').onclick=()=>gacha('1');$('g11').onclick=()=>gacha('11');
+$('g1').onclick=()=>gacha('1');$('gachaSkip').onclick=()=>{skip=true;if(crystalTapResolver){const done=crystalTapResolver;crystalTapResolver=null;done();}};$('gachaBack').onclick=showGacha;
 function clearSel(){if(sel!==null){const t=at(sel);if(t)t.el.classList.remove('sel');sel=null;}}
 async function attempt(a,b){
   if(busy||over)return;clearSel();
@@ -931,7 +933,7 @@ function showAtlas(){
   $('worldAtlas').hidden=false;
 }
 $('atlasOpen').onclick=showAtlas;$('atlasClose').onclick=()=>$('worldAtlas').hidden=true;
-function showMap(){unlockDlcByProgress();$('worldAtlas').hidden=true;$('gc').hidden=true;$('dx').hidden=true;$('shop').hidden=true;$('coin').textContent=devMode?'∞':G.coin;over=true;$('game').hidden=true;$('map').hidden=false;$('bottomNav').hidden=false;setNav('navMap');$('ov').classList.remove('on');
+function showMap(){unlockDlcByProgress();$('worldAtlas').hidden=true;$('gc').hidden=true;$('gachaReveal').hidden=true;$('dx').hidden=true;$('shop').hidden=true;$('coin').textContent=devMode?'∞':G.coin;over=true;$('game').hidden=true;$('map').hidden=false;$('bottomNav').hidden=false;setNav('navMap');$('ov').classList.remove('on');
   const W=$('world'),nd=$('nodes'),a=Math.max(0,Math.min(areaView,G.dlc?10:latestArea())),base=a*10,mobile=window.matchMedia('(max-width:600px)').matches,SP=72,H=10*SP+160,Y=j=>H-80-j*SP;
   areaView=a;$('areaName').textContent=AR[a][0];$('areaState').textContent='エリア '+(a+1)+' / '+AR.length+'　｜　'+(prog[base+9]?'★ エリアクリア':'攻略中');
   $('areaPrev').disabled=a===0;$('areaNext').disabled=a>=9||!areaOpen(a+1);
