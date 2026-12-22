@@ -254,6 +254,25 @@ li .ic{vertical-align:middle;margin-right:3px}
 .atlas-head button{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.25)}
 .atlas-map{position:relative;min-height:510px;overflow:hidden;border:1px solid rgba(255,231,169,.35);border-radius:15px;background:radial-gradient(ellipse at 50% 45%,rgba(142,183,126,.2),transparent 60%),repeating-linear-gradient(28deg,transparent 0 34px,rgba(235,225,176,.045) 35px 36px),linear-gradient(145deg,#29483d,#1d3836 55%,#26352f)}
 .atlas-map::before{content:"";position:absolute;inset:5%;border:1px dashed rgba(245,224,164,.2);border-radius:48% 42% 50% 44%;transform:rotate(-12deg)}
+
+/* 世界地図の地形・霧・解放演出 */
+.atlas-map{isolation:isolate;background:radial-gradient(ellipse at 52% 42%,rgba(86,145,100,.2),transparent 58%),linear-gradient(155deg,#173b43,#1e514e 48%,#183b42)}
+.atlas-map::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 15% 18%,rgba(190,218,203,.2),transparent 18%),radial-gradient(ellipse at 83% 78%,rgba(190,218,203,.16),transparent 22%),linear-gradient(115deg,transparent 30%,rgba(221,235,205,.08) 48%,transparent 65%);mix-blend-mode:screen}
+.atlas-continent{position:absolute;z-index:0;pointer-events:none;filter:drop-shadow(0 8px 7px rgba(0,0,0,.35))}
+.atlas-continent.one{left:5%;top:5%;width:88%;height:84%;background:linear-gradient(145deg,#9aaf72,#648b5b 45%,#426d58 78%,#315b52);clip-path:polygon(8% 12%,25% 4%,40% 10%,51% 3%,66% 12%,87% 8%,95% 25%,87% 39%,94% 54%,78% 66%,81% 83%,62% 91%,48% 82%,34% 94%,18% 78%,9% 61%,15% 45%,3% 29%);border:1px solid rgba(255,238,175,.3)}
+.atlas-continent.two{right:1%;bottom:2%;width:28%;height:22%;background:linear-gradient(135deg,#8b9c68,#486e58);clip-path:polygon(8% 22%,35% 3%,75% 14%,96% 52%,68% 91%,28% 84%,2% 57%)}
+.atlas-mountain{position:absolute;z-index:1;pointer-events:none;color:rgba(241,239,208,.7);font-size:clamp(18px,4vw,30px);letter-spacing:-.45em;text-shadow:0 2px 3px rgba(22,42,34,.7)}
+.atlas-sea-label{position:absolute;z-index:1;color:rgba(220,239,224,.4);font:italic 700 .68rem Georgia,serif;letter-spacing:.18em;pointer-events:none}
+.atlas-route{z-index:1}
+.atlas-pin{z-index:3;transition:transform .22s,filter .22s,box-shadow .22s}
+.atlas-pin:not(:disabled){box-shadow:0 0 0 3px rgba(255,226,144,.18),0 0 18px rgba(255,215,110,.3),0 5px 12px rgba(0,0,0,.35),inset 0 1px 5px #fff8d9}
+.atlas-pin:not(:disabled):active{transform:translate(-50%,-50%) scale(.94)}
+.atlas-pin.selected{transform:translate(-50%,-50%) scale(1.12);box-shadow:0 0 0 5px rgba(255,230,145,.3),0 0 28px #ffe18a,0 7px 18px rgba(0,0,0,.5)}
+.atlas-pin.locked{position:absolute;filter:grayscale(.8);opacity:.58}
+.atlas-pin.locked::before{content:"";position:absolute;inset:-17px;border-radius:50%;background:radial-gradient(circle,rgba(213,226,220,.28),rgba(205,219,215,.08) 52%,transparent 72%);z-index:-1;animation:atlasMist 4s ease-in-out infinite alternate}
+@keyframes atlasMist{to{transform:scale(1.25);opacity:.55}}
+@media(prefers-reduced-motion:reduce){.atlas-pin,.atlas-pin.locked::before{animation:none;transition:none}}
+
 .atlas-route{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .atlas-route path{fill:none;stroke:rgba(244,211,130,.5);stroke-width:1.2;stroke-dasharray:2 2}
 .atlas-pin{position:absolute;transform:translate(-50%,-50%);width:88px;min-height:78px;padding:6px 3px;border:1px solid #f3dda2;border-radius:14px;background:linear-gradient(145deg,rgba(255,242,190,.98),rgba(189,149,82,.96));color:#302411;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-shadow:0 5px 12px rgba(0,0,0,.35),inset 0 1px 5px #fff8d9;z-index:2}
@@ -375,7 +394,7 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 <p class="sub">エリアを攻略して、新しい世界を切り開こう。ボスを倒すと次のエリアが解放される。</p>
 <div id="areaNav"><button id="areaPrev">← 前のエリア</button><strong id="areaName">草原</strong><button id="areaNext">次のエリア →</button><span id="areaState">エリア 1 / 10</span></div>
 <button id="atlasOpen" type="button">🗺️ 世界地図からエリアを選ぶ</button>
-<div id="worldAtlas" hidden><div class="atlas-panel"><div class="atlas-head"><h2>冒険者の世界地図</h2><button id="atlasClose" type="button">閉じる ✕</button></div><p style="margin:0 0 9px;color:#e2dfc9;font-size:.78rem">解放した地域を選ぶと、そのエリアのコースへ移動できる。</p><div class="atlas-map"><svg class="atlas-route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M18 15 Q42 8 53 22 T82 30 Q92 48 70 52 T50 70 Q25 84 18 90"/></svg><div id="atlasPins"></div></div><div class="atlas-legend"><span><i></i> 解放済み</span><span class="done"><i></i> クリア済み</span><span class="locked"><i></i> 未解放</span></div></div></div>
+<div id="worldAtlas" hidden><div class="atlas-panel"><div class="atlas-head"><h2>冒険者の世界地図</h2><button id="atlasClose" type="button">閉じる ✕</button></div><p style="margin:0 0 9px;color:#e2dfc9;font-size:.78rem">解放した地域を選ぶと、そのエリアのコースへ移動できる。</p><div class="atlas-map"><div class="atlas-continent one"></div><div class="atlas-continent two"></div><span class="atlas-mountain" style="left:28%;top:25%">▲ ▲ ▲ ▲</span><span class="atlas-mountain" style="right:10%;top:53%">▲ ▲ ▲</span><span class="atlas-sea-label" style="left:5%;bottom:8%">WESTERN SEA</span><span class="atlas-sea-label" style="right:4%;top:9%">MIST OCEAN</span><svg class="atlas-route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M18 15 Q42 8 53 22 T82 30 Q92 48 70 52 T50 70 Q25 84 18 90"/></svg><div id="atlasPins"></div></div><div class="atlas-legend"><span><i></i> 解放済み</span><span class="done"><i></i> クリア済み</span><span class="locked"><i></i> 未解放</span></div></div></div>
 <div id="world"><div id="mapScenery" aria-hidden="true"></div><svg id="tr" viewBox="0 0 100 880" preserveAspectRatio="none" aria-hidden="true"><polyline id="trail"/></svg><div id="nodes"></div></div>
 <div id="devPanel" title="ONにするとガチャ回数とコイン消費が無制限になる"><div class="dev-head"><b>🛠 開発者</b><button id="devToggle" type="button" aria-pressed="false">OFF</button></div><span id="devState">OFF</span></div><p style="text-align:right"><button id="unl">全コースを解放する（お試し用）</button></p>
 <div id="info" hidden><div><h2 id="in"></h2><p id="ia" class="lab"></p><ul id="ig"></ul><button id="go" class="primary">出発！</button> <button id="icl">閉じる</button></div></div>
@@ -820,7 +839,7 @@ function showAtlas(){
   pins.innerHTML='';
   for(let a=0;a<10;a++){
     const opened=areaOpen(a),cleared=!!prog[a*10+9],b=document.createElement('button'),p=positions[a];
-    b.type='button';b.className='atlas-pin'+(cleared?' done':opened?'':' locked');b.disabled=!opened;
+    b.type='button';b.className='atlas-pin'+(cleared?' done':opened?'':' locked')+(areaView===a?' selected':'');b.disabled=!opened;
     b.style.left=p[0]+'%';b.style.top=p[1]+'%';
     b.innerHTML='<span class="atlas-icon">'+icons[a]+'</span><b>'+AN[a]+'</b><small>'+(cleared?'★ エリアクリア':opened?'解放済み':'🔒 未解放')+'</small>';
     b.setAttribute('aria-label',AN[a]+(opened?'へ移動':'未解放'));
