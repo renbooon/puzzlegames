@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import { getFirestore, collection, query, where, onSnapshot, addDoc, updateDoc, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import { getFirestore, collection, query, where, onSnapshot, getDocs, Timestamp, addDoc, updateDoc, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyB4sROaOcTtKiTdarfaIKe-9ndrhUway0c",
@@ -62,7 +62,7 @@ function renderAdminList() {
     remove.addEventListener("click", async () => {
       if (!confirm("このお知らせを削除しますか？")) return;
       try { await deleteDoc(doc(db,"announcements",item.id)); showStatus("お知らせを削除しました。"); }
-      catch (e) { showStatus("削除できませんでした。権限と接続を確認してな。",true); }
+      catch (e) { showStatus("削除できませんでした。権限と接続を確認してください。",true); }
     });
     actions.append(edit,remove); row.append(label,actions); list.append(row);
   }
@@ -72,7 +72,7 @@ function fillForm(item) {
   $("cbAnnouncementTitle").value = item.title || "";
   $("cbAnnouncementCategory").value = item.category || "アップデート";
   $("cbAnnouncementBody").value = item.body || "";
-  $("cbAnnouncementPublishAt").value = localDateTimeValue(new Date(item.publishAt || Date.now()));
+  $("cbAnnouncementPublishAt").value = localDateTimeValue((item.publishAt?.toDate ? item.publishAt.toDate() : new Date(item.publishAt || Date.now())));
   $("cbAnnouncementPublished").checked = !!item.published;
   $("cbAnnouncementSave").textContent = "変更を保存";
   showStatus("編集中です。内容を変更して保存してください。");
@@ -119,7 +119,7 @@ function ensureAdminUI() {
       await signInWithEmailAndPassword(auth,email,password);
       $("cbAnnouncementPassword").value = "";
       showStatus("管理者としてログインしました。");
-    } catch (e) { showStatus("ログインできませんでした。入力内容を確認してな。",true); }
+    } catch (e) { showStatus("ログインできませんでした。入力内容を確認してください。",true); }
   });
   $("cbAnnouncementLogout").addEventListener("click", async () => { await signOut(auth); showStatus("ログアウトしました。"); });
   $("cbAnnouncementReset").addEventListener("click", resetForm);
@@ -128,35 +128,35 @@ function ensureAdminUI() {
     const body = $("cbAnnouncementBody").value.trim();
     const localDate = $("cbAnnouncementPublishAt").value;
     if (!title || !body || !localDate) { showStatus("タイトル・本文・公開日時を入力してください。",true); return; }
-    const publishAt = new Date(localDate).toISOString();
+    const publishAt = Timestamp.fromDate(new Date(localDate));
     const payload = { title, body, category:$("cbAnnouncementCategory").value, publishAt, published:$("cbAnnouncementPublished").checked, updatedAt:new Date().toISOString() };
     try {
       if (editingId) await updateDoc(doc(db,"announcements",editingId),payload);
       else await addDoc(announcementsRef,{...payload,createdAt:new Date().toISOString()});
       resetForm();
       showStatus("お知らせを保存しました。");
-    } catch (e) { showStatus("保存できませんでした。管理者UIDとFirestoreルールを確認してな。",true); }
+    } catch (e) { showStatus("保存できませんでした。管理者UIDとFirestoreルールを確認してください。",true); }
   });
 }
-function startPublicFeed() {
-  if (publicUnsubscribe) return;
-  const publicQuery = query(announcementsRef,where("published","==",true));
-  publicUnsubscribe = onSnapshot(publicQuery,snapshot => {
-    publicDocs = snapshot.docs.map(s => ({id:s.id,...s.data(),remote:true}));
-    refreshPublicAnnouncements();
-  }, error => {
+async function refreshPublicAnnouncements() {
+  try {
+    const publicQuery = query(announcementsRef,where("published","==",true),where("publishAt","<=",Timestamp.now()));
+    const snapshot = await getDocs(publicQuery);
+    window.CB_REMOTE_ANNOUNCEMENTS = snapshot.docs.map(s => {
+      const n = {id:s.id,...s.data(),remote:true};
+      const publishDate = n.publishAt?.toDate ? n.publishAt.toDate() : new Date(n.publishAt);
+      return {...n,title:escapeHtml(n.title),date:formatDate(publishDate),body:`<span class="announcement-category">${escapeHtml(n.category || "お知らせ")}</span><p>${escapeHtml(n.body).split(String.fromCharCode(10)).join("<br>")}</p>`};
+    }).sort((a,b) => {
+      const da = a.publishAt?.toMillis ? a.publishAt.toMillis() : 0;
+      const db = b.publishAt?.toMillis ? b.publishAt.toMillis() : 0;
+      return db-da;
+    });
+    window.dispatchEvent(new Event("cb-announcements-updated"));
+  } catch (error) {
     console.error("Firebase announcements feed:",error);
     window.CB_REMOTE_ANNOUNCEMENTS = window.CB_REMOTE_ANNOUNCEMENTS || [];
     window.dispatchEvent(new Event("cb-announcements-updated"));
-  });
-}
-function refreshPublicAnnouncements() {
-  const now = Date.now();
-  window.CB_REMOTE_ANNOUNCEMENTS = publicDocs
-    .filter(n => n.publishAt && new Date(n.publishAt).getTime() <= now)
-    .sort((a,b) => String(b.publishAt).localeCompare(String(a.publishAt)))
-    .map(n => ({...n,title:escapeHtml(n.title),date:formatDate(n.publishAt),body:`<span class="announcement-category">${escapeHtml(n.category || "お知らせ")}</span><p>${escapeHtml(n.body).replace(/\\n/g,"<br>")}</p>`}));
-  window.dispatchEvent(new Event("cb-announcements-updated"));
+  }
 }
 function startAdminFeed() {
   if (adminUnsubscribe) return;
@@ -172,10 +172,11 @@ function stopAdminFeed() {
 }
 ensureAdminUI();
 startPublicFeed();
-setInterval(refreshPublicAnnouncements,30000);
+refreshPublicAnnouncements();
+setInterval(refreshPublicAnnouncements,60000);
 onAuthStateChanged(auth,user => {
   const isAdmin = !!user && user.uid === ADMIN_UID;
-  $("cbAnnouncementAuthState").textContent = isAdmin ? "管理者としてログイン中" : user ? "このアカウントには管理権限がありません。" : "管理者ログインが必要やで。";
+  $("cbAnnouncementAuthState").textContent = isAdmin ? "管理者としてログイン中" : user ? "このアカウントには管理権限がありません。" : "管理者ログインが必要です。";
   $("cbAnnouncementLogin").hidden = isAdmin;
   $("cbAnnouncementEditor").hidden = !isAdmin;
   if (isAdmin) { startAdminFeed(); if (!$("cbAnnouncementPublishAt").value) resetForm(); } else stopAdminFeed();
