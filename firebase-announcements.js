@@ -20,6 +20,7 @@ let publicUnsubscribe = null;
 let adminUnsubscribe = null;
 let editingId = null;
 let adminDocs = [];
+let publicDocs = [];
 
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch]));
@@ -59,8 +60,8 @@ function renderAdminList() {
     const remove = document.createElement("button");
     remove.type = "button"; remove.textContent = "削除";
     remove.addEventListener("click", async () => {
-      if (!confirm("このお知らせを削除する？")) return;
-      try { await deleteDoc(doc(db,"announcements",item.id)); showStatus("お知らせを削除したで。"); }
+      if (!confirm("このお知らせを削除しますか？")) return;
+      try { await deleteDoc(doc(db,"announcements",item.id)); showStatus("お知らせを削除しました。"); }
       catch (e) { showStatus("削除できませんでした。権限と接続を確認してな。",true); }
     });
     actions.append(edit,remove); row.append(label,actions); list.append(row);
@@ -74,7 +75,7 @@ function fillForm(item) {
   $("cbAnnouncementPublishAt").value = localDateTimeValue(new Date(item.publishAt || Date.now()));
   $("cbAnnouncementPublished").checked = !!item.published;
   $("cbAnnouncementSave").textContent = "変更を保存";
-  showStatus("編集中：内容を変更して保存してな。");
+  showStatus("編集中です。内容を変更して保存してください。");
 }
 function resetForm() {
   editingId = null;
@@ -91,7 +92,7 @@ function ensureAdminUI() {
   root.id = "cbAnnouncementAdmin";
   root.innerHTML = `
     <h3>📢 お知らせ管理（Firebase共有）</h3>
-    <p class="cb-status" id="cbAnnouncementAuthState">管理者ログインが必要やで。</p>
+    <p class="cb-status" id="cbAnnouncementAuthState">管理者ログインが必要です。</p>
     <div class="cb-login-row" id="cbAnnouncementLogin">
       <label>管理者メールアドレス<input id="cbAnnouncementEmail" type="email" autocomplete="username" placeholder="登録したメールアドレス"></label>
       <label>パスワード<input id="cbAnnouncementPassword" type="password" autocomplete="current-password" placeholder="管理者パスワード"></label>
@@ -103,7 +104,7 @@ function ensureAdminUI() {
         <label>カテゴリ<select id="cbAnnouncementCategory"><option>コース追加</option><option>キャラ追加</option><option>イベント</option><option>アップデート</option><option>その他</option></select></label>
         <label>公開日時<input id="cbAnnouncementPublishAt" type="datetime-local"></label>
         <label class="cb-wide">本文<textarea id="cbAnnouncementBody" maxlength="3000" placeholder="お知らせの内容を入力"></textarea></label>
-        <label class="cb-wide"><span><input id="cbAnnouncementPublished" type="checkbox" style="width:auto"> 公開設定にする（公開日時までは表示されへん）</span></label>
+        <label class="cb-wide"><span><input id="cbAnnouncementPublished" type="checkbox" style="width:auto"> 公開設定にする（公開日時までは表示されません）</span></label>
       </div>
       <div class="cb-actions"><button type="button" class="primary" id="cbAnnouncementSave">お知らせを追加</button><button type="button" id="cbAnnouncementReset">入力をクリア</button><button type="button" id="cbAnnouncementLogout">ログアウト</button></div>
       <div id="cbAnnouncementAdminList" class="cb-admin-list"></div>
@@ -113,27 +114,27 @@ function ensureAdminUI() {
   $("cbAnnouncementLoginButton").addEventListener("click", async () => {
     const email = $("cbAnnouncementEmail").value.trim();
     const password = $("cbAnnouncementPassword").value;
-    if (!email || !password) { showStatus("メールアドレスとパスワードを入力してな。",true); return; }
+    if (!email || !password) { showStatus("メールアドレスとパスワードを入力してください。",true); return; }
     try {
       await signInWithEmailAndPassword(auth,email,password);
       $("cbAnnouncementPassword").value = "";
-      showStatus("管理者ログインできたで。");
+      showStatus("管理者としてログインしました。");
     } catch (e) { showStatus("ログインできませんでした。入力内容を確認してな。",true); }
   });
-  $("cbAnnouncementLogout").addEventListener("click", async () => { await signOut(auth); showStatus("ログアウトしたで。"); });
+  $("cbAnnouncementLogout").addEventListener("click", async () => { await signOut(auth); showStatus("ログアウトしました。"); });
   $("cbAnnouncementReset").addEventListener("click", resetForm);
   $("cbAnnouncementSave").addEventListener("click", async () => {
     const title = $("cbAnnouncementTitle").value.trim();
     const body = $("cbAnnouncementBody").value.trim();
     const localDate = $("cbAnnouncementPublishAt").value;
-    if (!title || !body || !localDate) { showStatus("タイトル・本文・公開日時を入力してな。",true); return; }
+    if (!title || !body || !localDate) { showStatus("タイトル・本文・公開日時を入力してください。",true); return; }
     const publishAt = new Date(localDate).toISOString();
     const payload = { title, body, category:$("cbAnnouncementCategory").value, publishAt, published:$("cbAnnouncementPublished").checked, updatedAt:new Date().toISOString() };
     try {
       if (editingId) await updateDoc(doc(db,"announcements",editingId),payload);
       else await addDoc(announcementsRef,{...payload,createdAt:new Date().toISOString()});
       resetForm();
-      showStatus("お知らせを保存したで。");
+      showStatus("お知らせを保存しました。");
     } catch (e) { showStatus("保存できませんでした。管理者UIDとFirestoreルールを確認してな。",true); }
   });
 }
@@ -142,23 +143,35 @@ function startPublicFeed() {
   const publicQuery = query(announcementsRef,where("published","==",true));
   publicUnsubscribe = onSnapshot(publicQuery,snapshot => {
     const now = Date.now();
-    window.CB_REMOTE_ANNOUNCEMENTS = snapshot.docs.map(s => ({id:s.id,...s.data(),remote:true}))
-      .filter(n => n.publishAt && new Date(n.publishAt).getTime() <= now)
-      .sort((a,b) => String(b.publishAt).localeCompare(String(a.publishAt)))
-      .map(n => ({...n,date:formatDate(n.publishAt),body:`<span class="announcement-category">${escapeHtml(n.category || "お知らせ")}</span><p>${escapeHtml(n.body).replace(/\n/g,"<br>")}</p>`}));
-    window.dispatchEvent(new Event("cb-announcements-updated"));
+    publicDocs = snapshot.docs.map(s => ({id:s.id,...s.data(),remote:true}));
+    refreshPublicAnnouncements();
   }, error => {
     console.error("Firebase announcements feed:",error);
     window.CB_REMOTE_ANNOUNCEMENTS = window.CB_REMOTE_ANNOUNCEMENTS || [];
     window.dispatchEvent(new Event("cb-announcements-updated"));
   });
 }
+function refreshPublicAnnouncements() {
+  const now = Date.now();
+  window.CB_REMOTE_ANNOUNCEMENTS = publicDocs
+      .filter(n => n.publishAt && new Date(n.publishAt).getTime() <= now)
+      .sort((a,b) => String(b.publishAt).localeCompare(String(a.publishAt)))
+      .map(n => ({...n,title:escapeHtml(n.title),date:formatDate(n.publishAt),body:`<span class="announcement-category">${escapeHtml(n.category || "お知らせ")}</span><p>${escapeHtml(n.body).replace(/\n/g,"<br>")}</p>`}));
+    window.dispatchEvent(new Event("cb-announcements-updated"));
+  }, error => {
+    console.error("Firebase announcements feed:",error);
+    window.CB_REMOTE_ANNOUNCEMENTS = window.CB_REMOTE_ANNOUNCEMENTS || [];
+    window.dispatchEvent(new Event("cb-announcements-updated"));
+  });
+  window.dispatchEvent(new Event("cb-announcements-updated"));
+}
+
 function startAdminFeed() {
   if (adminUnsubscribe) return;
   adminUnsubscribe = onSnapshot(announcementsRef,snapshot => {
     adminDocs = snapshot.docs.map(s => ({id:s.id,...s.data()})).sort((a,b)=>String(b.publishAt||"").localeCompare(String(a.publishAt||"")));
     renderAdminList();
-  }, error => showStatus("管理一覧を読み込めません。Firestoreルールを確認してな。",true));
+  }, error => showStatus("管理一覧を読み込めません。Firestoreルールを確認してください。",true));
 }
 function stopAdminFeed() {
   if (adminUnsubscribe) adminUnsubscribe();
@@ -167,10 +180,11 @@ function stopAdminFeed() {
 }
 ensureAdminUI();
 startPublicFeed();
+setInterval(refreshPublicAnnouncements,30000);
 onAuthStateChanged(auth,user => {
   const isAdmin = !!user && user.uid === ADMIN_UID;
-  $("cbAnnouncementAuthState").textContent = isAdmin ? "管理者としてログイン中" : user ? "このアカウントには管理権限がないで。" : "管理者ログインが必要やで。";
+  $("cbAnnouncementAuthState").textContent = isAdmin ? "管理者としてログイン中" : user ? "このアカウントには管理権限がありません。" : "管理者ログインが必要やで。";
   $("cbAnnouncementLogin").hidden = isAdmin;
   $("cbAnnouncementEditor").hidden = !isAdmin;
-  if (isAdmin) startAdminFeed(); else stopAdminFeed();
+  if (isAdmin) { startAdminFeed(); if (!$("cbAnnouncementPublishAt").value) resetForm(); } else stopAdminFeed();
 });
