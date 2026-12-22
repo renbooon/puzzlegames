@@ -555,7 +555,7 @@ function roll(pick){
 }
 let gbusy=false,skip=false;
 async function gacha(kind){if(gbusy)return;const today=new Date().toDateString(),n=kind=='1'?1:kind=='11'?11:10,cost=kind=='1'?10:kind=='11'?100:0,pickup=pickupKey();
-  if(kind=='d'){if(!devMode&&G.daily==today){$('gres').innerHTML='<p class="sub">今日の無料10連は引きました。また明日！</p>';return;}G.daily=today;}
+  if(kind=='d'){if(!devMode&&G.daily==today){$('gres').innerHTML='<p class="sub">今日の無料10連は引きました。また明日！</p>';return;}if(!devMode)G.daily=today;}
   else{if(!devMode&&G.coin<cost){$('gres').innerHTML='<p class="sub">コインが足りません（必要 '+cost+'）</p>';return;}if(!devMode)G.coin-=cost;}
   const res=Array.from({length:n},()=>roll(pickup));
   if(kind=='11'&&!res.some(k=>CH[k].r!='R')){const l=Object.keys(CH).filter(k=>CH[k].r=='SR');res[10]=l[Math.random()*l.length|0];}
@@ -585,7 +585,7 @@ function dxDraw(){const d=$('dex');d.innerHTML='';const g=document.createElement
   Object.keys(CH).forEach(k=>{const w=document.createElement('div');w.className='dw';
     if(G.seen[k]){w.innerHTML=card(k,G.inv[k]||0);if(!G.cl[k]){const b=document.createElement('button');b.textContent='報酬 +'+RW[CH[k].r]+'コイン';b.onclick=()=>{G.cl[k]=1;G.coin+=RW[CH[k].r];saveG();dxDraw();};w.appendChild(b);}}
     else w.innerHTML='<div class="cd unk"><i class="rar">'+CH[k].r+'</i><b style="margin-top:30px">？？？</b><span>未入手</span></div>';
-    g.appendChild(w);});d.appendChild(g);$('coin').textContent=G.coin;}
+    g.appendChild(w);});d.appendChild(g);$('coin').textContent=devMode?'∞':G.coin;}
 function updateDevPanel(){const b=$('devToggle');if(!b)return;b.textContent=devMode?'ON':'OFF';b.setAttribute('aria-pressed',String(devMode));$('devState').textContent='現在：'+(devMode?'ON（ガチャ無制限・コイン∞）':'OFF');$('coin').textContent=devMode?'∞':G.coin;}
 $('devToggle').onclick=()=>{devMode=!devMode;try{localStorage.setItem('cb_dev_mode',devMode?'1':'0');}catch(e){}updateDevPanel();gcDraw();if(!$('shop').hidden)shopDraw();};
 function setNav(active){
@@ -723,7 +723,7 @@ function goalsText(c){const t=['木箱を'+c.c+'個壊す'+((c.h2||c.h3)?'（'+(
   if(c.sc)t.push('スコア'+c.sc+'以上');if(c.rk)t.push(SPI('h')+SPI('v')+' ロケットを'+c.rk+'回発動させる');if(c.b)t.push(SPI('b')+' 爆弾を'+c.b+'回発動させる');if(c.mb)t.push(SPI('m')+' ミラーボールを'+c.mb+'回発動させる');if(c.ch)t.push('1手で'+c.ch+'連鎖させる');return t;}
 function info(i,ig){pick=i;$('go').hidden=!!ig;const c=CS[i];$('in').textContent=(i+1)+'. '+c.n;$('ia').textContent=AN[c.a]+'・'+(LV[c.a]||'激むず')+'　手数 '+c.mv;$('ig').innerHTML=goalsText(c).map(t=>'<li>'+t+'</li>').join('');$('info').hidden=false;}
 function go(i){cur=i;$('map').hidden=true;$('gc').hidden=true;$('dx').hidden=true;$('shop').hidden=true;$('game').hidden=false;$('bottomNav').hidden=true;init();window.scrollTo(0,0);}
-function showMap(){unlockDlcByProgress();$('gc').hidden=true;$('dx').hidden=true;$('shop').hidden=true;$('coin').textContent=G.coin;over=true;$('game').hidden=true;$('map').hidden=false;$('bottomNav').hidden=false;setNav('navMap');$('ov').classList.remove('on');
+function showMap(){unlockDlcByProgress();$('gc').hidden=true;$('dx').hidden=true;$('shop').hidden=true;$('coin').textContent=devMode?'∞':G.coin;over=true;$('game').hidden=true;$('map').hidden=false;$('bottomNav').hidden=false;setNav('navMap');$('ov').classList.remove('on');
   const W=$('world'),nd=$('nodes'),a=Math.max(0,Math.min(areaView,G.dlc?10:latestArea())),base=a*10,mobile=window.matchMedia('(max-width:600px)').matches,SP=72,H=10*SP+160,Y=j=>H-80-j*SP;
   areaView=a;$('areaName').textContent=AR[a][0];$('areaState').textContent='エリア '+(a+1)+' / '+AR.length+'　｜　'+(prog[base+9]?'★ エリアクリア':'攻略中');
   $('areaPrev').disabled=a===0;$('areaNext').disabled=G.dlc?a===10:!areaOpen(a+1);
