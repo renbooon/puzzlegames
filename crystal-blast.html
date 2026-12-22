@@ -69,6 +69,7 @@ html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-web
 .wrap{width:min(100%,max(260px,calc(100vh - 300px)));margin:12px auto 0}
 @media (max-width:420px){main{padding:8px}.hud{gap:6px 10px;padding:6px 10px}.num{font-size:1.25rem}.goals{margin-left:0;width:100%}}
 .goals{flex-wrap:wrap;justify-content:flex-end}
+.goal-detail-btn{min-height:30px;padding:3px 10px;margin-left:auto;font-size:.78rem;border-color:var(--accent);background:rgba(233,168,32,.12);white-space:nowrap}
 .top{display:flex;align-items:center;gap:10px;margin-bottom:8px;color:#eef4f1;font-family:"Shippori Mincho",serif;font-weight:700}
 #ov button{margin:4px}
 .g.crate.h3{background:repeating-linear-gradient(90deg,#6b7480 0 9px,#59626d 9px 10px);box-shadow:inset 0 0 0 3px #d5dce5}
@@ -460,7 +461,7 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
   <div><span class="lab">コース</span><span class="num" id="lv">1</span></div>
   <div><span class="lab">残り手数</span><span class="num" id="mv">0</span></div>
   <div><span class="lab">スコア</span><span class="num" id="sc">0</span></div>
-  <div class="goals" id="goals" role="button" tabindex="0" aria-label="目標の詳細を見る"></div>
+  <div class="goals" id="goals"></div><button type="button" id="goalDetailBtn" class="goal-detail-btn">目標の詳細</button>
 </div>
 <div class="wrap">
   <div id="bd"></div>
@@ -675,7 +676,7 @@ function cmUpdate(){const b=$('cm');b.hidden=!comp;if(!comp){$('cmt').textConten
   const need=NEED[CH[comp].r],p=usedSk?0:Math.min(1,score/need);b.style.setProperty('--p',p*100+'%');b.classList.toggle('rdy',!usedSk&&p>=1);b.classList.toggle('used',usedSk);
   $('cmt').textContent=usedSk?CH[comp].n+'：使用済み':p>=1?CH[comp].n+'：タップでスキル発動！':CH[comp].n+'：スキル '+Math.floor(p*100)+'％（スコア'+need+'点）';}
 $('cm').onclick=()=>{if(!comp||usedSk||busy||over)return;const need=NEED[CH[comp].r];if(score<need){toast('あと'+(need-score)+'点でスキルが使えます');return;}if(CH[comp].pick){colorMenu(comp);return;}useChar(comp);};
-$('goals').onclick=()=>info(cur,1);$('goals').onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();info(cur,1);}};$('csx').onclick=()=>{$('cs').hidden=true;};
+$('goalDetailBtn').onclick=()=>info(cur,1);$('csx').onclick=()=>{$('cs').hidden=true;};
 function recolorTo(a,b){grid.flat().forEach(t=>{if(t&&t.k=='g'&&t.col==a){t.col=b;paint(t);}});}
 function colorMenu(k){const to=CH[k].to,cs=[...new Set(grid.flat().filter(t=>t&&t.k=='g'&&t.col!=to).map(t=>t.col))].sort(),L=$('csl');
   $('cst').textContent=CH[k].n+'：変える色を選ぶ';$('csa').textContent='選んだ色が、すべて'+CN[to]+'に変わります';L.className='cards';L.innerHTML=cs.length?'':'<p class="sub" style="color:var(--sub)">変えられる色がありません</p>';
