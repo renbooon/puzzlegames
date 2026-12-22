@@ -369,6 +369,28 @@ li .ic{vertical-align:middle;margin-right:3px}
 @keyframes regionArrival{0%{opacity:0;transform:translateY(12px) scale(.985);filter:brightness(1.8)}55%{opacity:1;filter:brightness(1.2)}100%{transform:none;filter:none}}
 @media(prefers-reduced-motion:reduce){#bd,#game.area-enter{transition:none;animation:none}}
 
+/* エリアごとの探索マップ演出 */
+#world{isolation:isolate;background-size:cover;transition:background .45s ease}
+#mapScenery{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none;background-image:radial-gradient(circle at 18% 12%,rgba(255,255,255,.14) 0 2px,transparent 3px),radial-gradient(circle at 82% 36%,rgba(255,255,255,.12) 0 2px,transparent 3px),radial-gradient(circle at 24% 76%,rgba(255,255,255,.1) 0 2px,transparent 3px);background-size:110px 130px,145px 170px,125px 155px}
+.map-landmark{z-index:1;width:clamp(76px,22vw,112px);min-height:64px;padding:5px 3px;justify-content:center;gap:1px;border:1px solid rgba(255,255,255,.22);border-radius:18px;background:radial-gradient(circle at 50% 0,rgba(255,255,255,.22),transparent 72%),rgba(10,24,20,.22);backdrop-filter:blur(2px);opacity:.96}
+.map-landmark i{font-size:clamp(25px,6vw,39px);line-height:1.15;filter:drop-shadow(0 3px 3px rgba(0,0,0,.38))}
+.map-landmark b{display:block;max-width:100%;font-size:clamp(.54rem,1.9vw,.66rem);letter-spacing:.02em;color:#fff;text-shadow:0 1px 4px #102018;background:rgba(8,18,15,.48);padding:1px 5px;border-radius:8px;white-space:nowrap}
+#tr{z-index:1}
+#nodes{z-index:3}
+.node.final{width:clamp(54px,14vw,66px);background:radial-gradient(circle at 32% 25%,#fff 0 8%,transparent 10%),linear-gradient(145deg,#fff3b0,#e4c45c 58%,#9b772e);color:#49360b;font-size:1.55rem;border:3px solid #fff4bd;box-shadow:0 0 0 5px rgba(255,232,150,.24),0 0 22px rgba(255,221,115,.42),0 6px 16px rgba(0,0,0,.48)}
+#world[data-area="0"]{background:radial-gradient(ellipse at 20% 18%,#c8e98b88,transparent 35%),radial-gradient(ellipse at 80% 66%,#d9ef9c66,transparent 34%),linear-gradient(180deg,#8fc4a1 0%,#4e985c 52%,#b1ce70 100%)}
+#world[data-area="1"]{background:radial-gradient(ellipse at 78% 20%,#a5e6a655,transparent 35%),linear-gradient(90deg,#163e2c,#286342 50%,#173e2b)}
+#world[data-area="2"]{background:radial-gradient(ellipse at 50% 34%,#9be9ff55,transparent 32%),linear-gradient(180deg,#202b40,#394b61 58%,#182b3c)}
+#world[data-area="3"]{background:radial-gradient(ellipse at 75% 18%,#ffe4a477,transparent 34%),linear-gradient(180deg,#d9b36f,#a77a43 56%,#e3c78b)}
+#world[data-area="4"]{background:radial-gradient(ellipse at 50% 12%,#fff 0,transparent 28%),linear-gradient(180deg,#a8d7ec,#6e9bb7 54%,#e7f4f4)}
+#world[data-area="5"]{background:radial-gradient(ellipse at 80% 24%,#8cecff66,transparent 32%),linear-gradient(180deg,#2585a0,#17617b 56%,#62b8c2)}
+#world[data-area="6"]{background:radial-gradient(ellipse at 50% 45%,#ff9b4e66,transparent 30%),linear-gradient(180deg,#8b4231,#51251f 56%,#b65b37)}
+#world[data-area="7"]{background:radial-gradient(ellipse at 50% 12%,#f5e9ff88,transparent 32%),linear-gradient(180deg,#a9a4d8,#6b68a3 54%,#d4d0ec)}
+#world[data-area="8"]{background:radial-gradient(ellipse at 75% 18%,#e9a4b655,transparent 32%),linear-gradient(180deg,#62465f,#34243c 55%,#87536a)}
+#world[data-area="9"]{background:radial-gradient(ellipse at 50% 18%,#c3a3ff66,transparent 35%),linear-gradient(180deg,#1a1a39,#30275a 55%,#59448a)}
+@media(max-width:420px){.map-landmark{width:clamp(70px,23vw,90px);min-height:58px;padding:3px 2px}.map-landmark b{font-size:.53rem}}
+@media(prefers-reduced-motion:reduce){#world{transition:none}}
+
 /* 常設ボトムメニュー */
 body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 #bottomNav{position:fixed;z-index:3000;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,560px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:9px 14px calc(9px + env(safe-area-inset-bottom,0px));background:rgba(15,27,24,.96);border-top:1px solid #49635a;box-shadow:0 -8px 24px rgba(0,0,0,.28);backdrop-filter:blur(12px)}
@@ -1293,12 +1315,25 @@ function showMap(){startMusic('map');ensureDailyMissions();unlockDlcByProgress()
   W.style.setProperty('--area-color',AR[a][1]);W.dataset.area=String(a);W.style.background='';
   const pts=Array.from({length:10},(_,j)=>[50,Y(j)]);
   const pointString=pts.map(p=>p.join(',')).join(' ');$('trail').setAttribute('points',pointString);
-  const scenerySets=[['🌼','🌳','🦋','🌿','🌻','🌾'],['🌲','🍄','🌳','🧚','🌫️','🌿'],['⛏️','💎','🕯️','🪨','💠','🔷'],['🌵','🏜️','🦂','🏛️','⌛','🪨'],['❄️','🏔️','🌲','🧊','🌨️','🔭'],['🐚','🌊','⛵','🪸','🐬','🗼'],['🌋','🔥','🪨','♨️','🌋','💥'],['☁️','🏰','🕊️','⭐','🌈','🏛️'],['🏰','🗝️','🛡️','🕯️','👑','📜'],['🌌','🔮','🪐','✨','🌠','💫'],['💜','🔮','🕳️','🪄','💜','✨']];
-  const scenery=(scenerySets[a]||scenerySets[10]);$('mapScenery').innerHTML=scenery.map((v,n)=>'<span class="map-landmark" style="left:'+(n%2?83:17)+'%;top:'+(100+n*145)+'px"><i>'+v+'</i></span>').join('');nd.innerHTML='';let nowEl=null;
+  const scenerySets=[
+    [['🌼','花咲く丘'],['🌳','草原の大樹'],['🦋','蝶の小道'],['🌿','緑の泉'],['🌻','風車の平原'],['🪨','古びた石橋'],['✨','星晶の祭壇']],
+    [['🌲','深い森'],['🍄','光るキノコ'],['🌳','古木の集落'],['🧚','妖精の花畑'],['🌫️','霧深い湖'],['🌉','根っこの吊り橋'],['🌟','守護樹の庭']],
+    [['⛏️','採掘道'],['💎','青い水晶'],['🕯️','地下通路'],['🪨','石の橋'],['💠','結晶湖'],['🔷','星晶の大空洞'],['✨','眠れる巨大結晶']],
+    [['🌵','砂漠の入口'],['🏜️','風紋の砂丘'],['🦂','砂に埋もれた街'],['🏛️','砂時計の神殿'],['⌛','地下水路'],['🗿','王家の墓所'],['📜','記録の間']],
+    [['❄️','雪山の麓'],['🏔️','白銀の峰'],['🌲','雪に埋もれた村'],['🧊','氷柱の洞窟'],['🌨️','雲上の雪原'],['🔭','古代の観測施設'],['🌌','星晶観測塔']],
+    [['🐚','入り江'],['🌊','蒼海'],['⛵','港町'],['🪸','珊瑚の回廊'],['🐬','海底への入口'],['🗼','灯台'],['🏯','海底神殿']],
+    [['🌋','火山の麓'],['🔥','溶岩の谷'],['🪨','黒曜石の橋'],['♨️','火山洞窟'],['⛏️','灼熱の採掘場'],['💠','燃える結晶'],['✨','火口の結晶炉']],
+    [['☁️','雲上の小道'],['🏰','天空都市'],['🕊️','風の吊り橋'],['⭐','星を望む展望台'],['🌈','浮かぶ滝'],['📚','天空図書館'],['✨','天空の大図書館']],
+    [['🏰','王国の入口'],['🗝️','忘れられた街道'],['🛡️','騎士団の館'],['🕯️','静寂の大聖堂'],['👑','失われた玉座'],['📜','王宮の記録庫'],['🌹','王家の庭園']],
+    [['🌌','星明かりの回廊'],['🔮','星の記憶'],['🪐','浮かぶ石段'],['✨','結晶の大広間'],['🌠','星の試練場'],['💫','封印の祭壇'],['💎','星晶の祭壇']],
+    [['💜','深淵の入口'],['🔮','結晶の裂け目'],['🕳️','深い迷宮'],['🪄','古代の魔法'],['💜','紫晶の回廊'],['✨','光の道'],['🌌','深淵の奥']]
+  ];
+  const scenery=(scenerySets[a]||scenerySets[10]),mapY=[7,20,33,46,59,72,85];
+  $('mapScenery').innerHTML=scenery.map((item,n)=>'<span class="map-landmark" style="left:'+(n%2?84:16)+'%;top:'+mapY[n]+'%"><i>'+item[0]+'</i><b>'+item[1]+'</b></span>').join('');nd.innerHTML='';let nowEl=null;
   for(let j=0;j<10;j++){const i=base+j,c=CS[i],op=isOpen(i),bs=j===9,b=document.createElement('button');
-    b.className='node'+(bs?' boss':'')+(prog[i]?' clr':'')+(op?'':' lock')+(op&&!prog[i]&&nowEl===null?' now':'');
+    b.className='node'+(bs?' final':'')+(prog[i]?' clr':'')+(op?'':' lock')+(op&&!prog[i]&&nowEl===null?' now':'');
     b.style.left=pts[j][0]+'%';b.style.top=pts[j][1]+'px';b.disabled=!op;b.setAttribute('aria-label','コース'+(i+1)+' '+c.n);
-    b.innerHTML='<b>'+(bs?'♛':j+1)+'</b><i>'+(prog[i]?'★'.repeat(prog[i]):'')+'</i>';
+    b.innerHTML='<b>'+(bs?'✦':j+1)+'</b><i>'+(prog[i]?'★'.repeat(prog[i]):'')+'</i>';
     b.onclick=()=>info(i);nd.appendChild(b);if(op&&!prog[i]&&nowEl===null)nowEl=b;
   }
   if(!mobile)setTimeout(()=>{(nowEl||nd.firstChild).scrollIntoView({block:'center'});},50);}
