@@ -72,6 +72,7 @@ html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-web
 .goal-detail-btn{min-height:30px;padding:3px 10px;margin-left:auto;font-size:.78rem;border-color:var(--accent);background:rgba(233,168,32,.12);white-space:nowrap}
 .score-boost-status{display:block;margin-top:3px;padding:1px 6px;border-radius:8px;background:linear-gradient(90deg,#ffcf52,#ff8fcf);color:#2b1733;font-size:.68rem;font-weight:800;white-space:nowrap}
 .permanent-gacha-head{display:flex;flex-direction:column;gap:2px;margin:12px 0 8px;padding:12px 14px;border:1px solid #d5b35b;border-radius:12px;background:linear-gradient(110deg,#263b39,#4a3c2b);color:#fff}.permanent-gacha-head b{font-family:'Shippori Mincho',serif;font-size:1.1rem;color:#ffe28a}.permanent-gacha-head span{font-size:.78rem;color:#e4e8e2}.gacha-actions{align-items:stretch}.gacha-actions button{flex:1 1 160px;min-height:48px}.event-gacha-slot{display:flex;flex-direction:column;gap:4px;margin-top:14px;padding:12px;border:1px dashed #9b82bd;border-radius:12px;background:rgba(55,38,76,.48);color:#f2eaff}.event-gacha-slot b{color:#d9b8ff}.event-gacha-slot span{font-size:.8rem;line-height:1.5}
+.shop-confirm{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:16px;background:rgba(5,12,10,.76);backdrop-filter:blur(4px)}.shop-confirm[hidden]{display:none}.shop-confirm-panel{width:min(100%,380px);padding:20px;border:2px solid var(--accent);border-radius:16px;background:var(--panel);box-shadow:0 18px 48px rgba(0,0,0,.45)}.shop-confirm-panel h2{margin:0 0 8px;font-family:'Shippori Mincho',serif}.shop-confirm-panel p{margin:0 0 18px;line-height:1.6}.shop-confirm-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}.shop-confirm-actions button{min-width:112px}
 .crystal-scene{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:100%;height:100%;color:#fff;text-align:center}.crystal-tap{position:relative;z-index:3;width:150px;height:150px;min-height:150px;padding:0;border:2px solid rgba(255,255,255,.8);border-radius:34px;background:radial-gradient(circle at 35% 25%,#fff,rgba(255,255,255,.2) 32%,rgba(100,130,255,.35) 70%,rgba(25,25,60,.8));box-shadow:0 0 35px var(--summon),inset 0 0 25px rgba(255,255,255,.35);animation:crystalPulse 1.3s ease-in-out infinite}.crystal-gem{display:block;font-size:5rem;line-height:1.2;filter:drop-shadow(0 5px 12px rgba(255,255,255,.65));transition:transform .18s,filter .18s}.crystal-tap.hit1 .crystal-gem{transform:rotate(-12deg) scale(.94)}.crystal-tap.hit2 .crystal-gem{transform:rotate(12deg) scale(1.08);filter:drop-shadow(0 0 22px #fff)}.crystal-tap.shatter{animation:crystalBreak .34s forwards}.crystal-tap.shatter .crystal-gem{transform:scale(1.6) rotate(35deg);opacity:0}.crystal-hint{font-weight:800;letter-spacing:.08em;text-shadow:0 2px 5px #000}.crystal-count{display:flex;gap:12px;font-size:1.3rem;color:#fff;opacity:.9}.crystal-count i{font-style:normal;opacity:.4}.crystal-count i.done{opacity:1;color:#ffe27a;text-shadow:0 0 12px #fff}.promotion-label{min-height:24px;color:#ffe27a;font-weight:900;text-shadow:0 0 12px #ffb8f0}.summon.promotion{box-shadow:inset 0 0 80px rgba(255,225,120,.28)}.summon.promotion::after{content:'レアリティ昇格！';position:absolute;z-index:5;top:10%;left:0;right:0;text-align:center;font-size:1.1rem;font-weight:900;color:#ffe27a;text-shadow:0 2px 8px #000;animation:promotionFlash .7s ease-out both}@keyframes crystalPulse{50%{transform:translateY(-5px) scale(1.035)}}@keyframes crystalBreak{to{transform:scale(1.4) rotate(15deg);opacity:0}}@keyframes promotionFlash{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
 .top{display:flex;align-items:center;gap:10px;margin-bottom:8px;color:#eef4f1;font-family:"Shippori Mincho",serif;font-weight:700}
 #ov button{margin:4px}
@@ -456,7 +457,7 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 <div id="eventGachaSlot" class="event-gacha-slot"><b>🎉 イベントガチャ</b><span>開催準備中。イベント限定キャラはイベントガチャ専用で、ショップ交換の対象外になる予定。</span></div>
 </section>
 <section id="gachaReveal" hidden><div class="top"><span>✨ 召喚演出</span><button id="gachaSkip" type="button" class="primary">演出をスキップ</button></div><div id="gstage"></div><div id="gres" class="cards"></div><button id="gachaBack" type="button" class="primary" hidden>ガチャ画面へ戻る</button></section>
-<section id="shop" hidden><div class="top"><span>ショップ　コイン <b id="shopCoin">0</b></span></div><p class="sub">キャラクターや追加コンテンツを入手できます。</p><div id="dlcCard" class="dlc-card"></div><div id="shopGrid" class="shop-grid"></div></section>
+<section id="shop" hidden><div class="top"><span>ショップ　コイン <b id="shopCoin">0</b></span></div><p class="sub">キャラクターや追加コンテンツを入手できます。</p><div id="dlcCard" class="dlc-card"></div><div id="shopGrid" class="shop-grid"></div><div id="shopConfirm" class="shop-confirm" hidden><div class="shop-confirm-panel" role="dialog" aria-modal="true" aria-labelledby="shopConfirmTitle"><h2 id="shopConfirmTitle">購入確認</h2><p id="shopConfirmText"></p><div class="shop-confirm-actions"><button id="shopConfirmCancel" type="button">キャンセル</button><button id="shopConfirmOk" type="button" class="primary">購入する</button></div></div></div></section>
 <section id="dx" hidden><div class="top"><span>キャラ図鑑</span></div>
 <p class="sub">入手したキャラが登録されます。初めて入手したキャラは、報酬のコインを1回だけ受け取れます。</p><div id="dex"></div></section>
 <div id="game" hidden>
@@ -760,6 +761,10 @@ function showDex(){
 }
 function dlcConditionMet(){return Array.from({length:100},(_,i)=>!!prog[i]).every(Boolean);}
 function unlockDlcByProgress(){if(!G.dlc&&dlcConditionMet()){G.dlc=1;saveG();return true;}return false;}
+let pendingShopAction=null;
+function openShopConfirm(title,message,action){$('shopConfirmTitle').textContent=title;$('shopConfirmText').textContent=message;pendingShopAction=action;$('shopConfirm').hidden=false;}
+$('shopConfirmCancel').onclick=()=>{pendingShopAction=null;$('shopConfirm').hidden=true;};
+$('shopConfirmOk').onclick=()=>{const action=pendingShopAction;pendingShopAction=null;$('shopConfirm').hidden=true;if(action)action();};
 function shopDraw(){
   const grid=$('shopGrid');grid.innerHTML='';$('shopCoin').textContent=devMode?'∞':G.coin;
   unlockDlcByProgress();
@@ -767,15 +772,15 @@ function shopDraw(){
   card.innerHTML='<div><b>🌌 激むずコース DLC</b><small>全10コースの超高難易度エリア<br>無料解放条件：通常100コースをすべてクリア（'+cleared+'/100）</small></div><button type="button">'+(G.dlc?'解放済み・エリアへ':'🪙 5,000で購入')+'</button>';
   const dlcButton=card.querySelector('button');
   dlcButton.disabled=!devMode&&!G.dlc&&G.coin<5000;
-  dlcButton.onclick=()=>{if(G.dlc){areaView=10;showMap();return;}if(!devMode&&G.coin<5000)return;if(!devMode)G.coin-=5000;G.dlc=1;saveG();areaView=10;showMap();};
+  dlcButton.onclick=()=>{if(G.dlc){areaView=10;showMap();return;}if(!devMode&&G.coin<5000){toast('コインが足りません（必要 5000）');return;}openShopConfirm('激むずDLCの購入確認',devMode?'開発者モード中やから、コイン消費なしでDLCを解放するで。':'5,000コインを使って激むずDLCを解放するで。購入してええ？',()=>{if(!devMode&&G.coin<5000){toast('コインが足りません');return;}if(!devMode)G.coin-=5000;G.dlc=1;saveG();areaView=10;showMap();});};
   const prices={R:80,SR:500,SSR:1800};
   Object.keys(CH).filter(k=>!CH[k].eventLimited).forEach(k=>{
     const c=CH[k],price=prices[c.r],owned=G.inv[k]||0,el=document.createElement('div');
     el.className='shop-item '+c.r;
     el.innerHTML='<div class="shop-art">'+art(k)+'</div><b class="shop-name">'+c.n+'</b><span class="shop-rarity">'+c.r+' ・ 所持 '+owned+'</span><b class="shop-price">🪙 '+price+'</b><button type="button" '+(!devMode&&G.coin<price?'disabled':'')+'>購入</button>';
     el.querySelector('button').onclick=()=>{
-      if(!devMode&&G.coin<price)return;
-      if(!devMode)G.coin-=price;G.inv[k]=(G.inv[k]||0)+1;G.seen[k]=1;saveG();shopDraw();
+      if(!devMode&&G.coin<price){toast('コインが足りません（必要 '+price+'）');return;}
+      openShopConfirm(c.n+' の購入確認',devMode?'開発者モード中やから、コイン消費なしで '+c.n+' を入手するで。':' '+c.n+' を '+price+' コインで購入するで。よろしい？',()=>{if(!devMode&&G.coin<price){toast('コインが足りません');return;}if(!devMode)G.coin-=price;G.inv[k]=(G.inv[k]||0)+1;G.seen[k]=1;saveG();shopDraw();});
     };
     grid.appendChild(el);
   });
