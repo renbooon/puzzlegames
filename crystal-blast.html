@@ -1230,12 +1230,12 @@ function showAtlas(){
 }
 $('atlasOpen').onclick=showAtlas;$('atlasClose').onclick=()=>$('worldAtlas').hidden=true;$('loginBonusClose').onclick=()=>$('loginBonusModal').hidden=true;$('loginBonusClaim').onclick=claimLoginBonus;
 const ANNOUNCEMENT_DEFAULT_DATES=['2026-12-24','2026-12-27','2026-12-30'];
-function getAnnouncementDates(){const saved=G.announcementDates||{};return ANNOUNCEMENT_DEFAULT_DATES.map((d,i)=>{const v=saved[i];return typeof v==='string'&&/^\\d{4}-\\d{2}-\\d{2}$/.test(v)?v:d;});}
+function getAnnouncementDates(){const saved=G.announcementDates||{};return ANNOUNCEMENT_DEFAULT_DATES.map((d,i)=>{const v=saved[i];return typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)?v:d;});}
 function buildAnnouncements(){const dates=getAnnouncementDates(),today=localDateKey();const schedule=[
 {id:'newyear-character-shadow',date:dates[0],title:'新たな仲間の気配…？',body:'<div class="announcement-teaser-character">'+art('nyh')+'</div><div class="announcement-reveal">🎍 新春イベントに登場する新キャラクターのシルエットを先行公開！<br>この姿の正体は、もうすぐ明らかに。</div>'},
 {id:'newyear-stage-teaser',date:dates[1],title:'新イベントステージの一部を公開！',body:'<div class="announcement-stage-teaser" aria-hidden="true">🏯 🌅</div><div class="announcement-reveal">朝日が差し込む、特別な祭壇。<br>イベント期間だけ挑戦できる限定ステージが登場予定！</div>'},
 {id:'newyear-event-details',date:dates[2],title:'正月限定イベントの詳細を公開！',body:'<div class="announcement-reveal">🎍 限定キャラクター「初春ハル」「もち福」、イベント専用ステージ「迎春！初日の出の祭壇」、イベントポイントや限定報酬の情報を公開！<br>イベント開始は2027年1月1日予定。</div>'}
-];return schedule.filter(n=>n.date<=today).map(n=>({...n,date:n.date.replace(/^(\\d{4})-(\\d{2})-(\\d{2})$/,'$1年$2月$3日')}));}
+];return schedule.filter(n=>n.date<=today).map(n=>({...n,date:n.date.replace(/^(\d{4})-(\d{2})-(\d{2})$/,'$1年$2月$3日')}));}
 let ANNOUNCEMENTS=buildAnnouncements();
 function readAnnouncementIds(){try{return JSON.parse(localStorage.getItem('cb_read_announcements')||'[]');}catch(e){return [];}}
 function updateAnnouncementDot(){ANNOUNCEMENTS=buildAnnouncements();const read=readAnnouncementIds(),unread=ANNOUNCEMENTS.filter(n=>!read.includes(n.id)).length,dot=$('announcementDot');dot.hidden=unread===0;dot.textContent=unread>9?'9+':'●';}
