@@ -454,13 +454,38 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 .mission-row.done{border-color:#59d6a1;background:#1e604333}.mission-row small{display:block;color:#b9c7dc;margin-top:3px}
 .mission-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap}
 .title-chip{display:inline-block;padding:3px 9px;border-radius:99px;background:#5d4ca0;color:#fff;font-size:.82rem}
+
+/* メニュー・お知らせ */
+.sound-control{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.game-menu{position:fixed;z-index:1500;top:58px;right:max(12px,calc((100vw - 536px)/2));width:min(260px,calc(100vw - 24px));padding:12px;border:1px solid #9ab6a8;border-radius:14px;background:linear-gradient(145deg,#182b27,#263d37);box-shadow:0 14px 40px #0009;color:#f1fff7}
+.game-menu[hidden]{display:none}.game-menu-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.game-menu button{width:100%;margin-top:6px;text-align:left;background:#304b42;color:#f1fff7;border-color:#58766a}.game-menu-head button{width:auto;margin:0;text-align:center}
+.announcements{margin:8px 0;padding:10px 12px;border:1px solid #d5b35b;border-radius:11px;background:linear-gradient(115deg,#253d3a,#423b2b);color:#fff4d7}.announcements b{color:#ffe29b}.announcements p{margin:3px 0 0;font-size:.8rem;color:#eee6d5}
+.gacha-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.gacha-tab{min-height:42px;font-weight:800;border:1px solid #71877c;background:#20352e;color:#e6f3ec}.gacha-tab.active{background:linear-gradient(145deg,#f1d58b,#dcae48);border-color:#ffe4a0;color:#30240d}.gacha-page{min-height:0}.gacha-page[hidden]{display:none}.event-not-ready{padding:22px 14px;border:1px dashed #b99b62;border-radius:14px;background:#242c29;color:#f7e7c2;text-align:center}.event-not-ready b{font-size:1.1rem}.event-not-ready p{margin:8px 0 0;font-size:.85rem}
+.shop-art{height:64px;width:100%;display:grid;place-items:center;overflow:visible}.shop-art-frame{width:58px;height:58px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,#ffffff20,#0000000b 72%);box-shadow:inset 0 0 0 1px #ffffff22;overflow:visible}.shop-art-frame svg{display:block;width:50px;height:50px;max-width:100%;max-height:100%;overflow:visible}
+@media(max-width:600px){
+ html,body{overflow:hidden}
+ main{overflow:hidden}
+ #gc,#dx,#shop{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding-bottom:10px}
+ #gc[hidden],#dx[hidden],#shop[hidden]{display:none}
+ #gachaPermanentPage,#gachaEventPage{min-height:0}
+ #gachaPermanentPage{padding-bottom:14px}
+ #shopGrid{flex:0 0 auto;overflow:visible;grid-template-rows:none;grid-auto-rows:minmax(132px,auto);padding-bottom:14px}
+ #dx #dex{flex:0 0 auto;min-height:0;overflow:visible}
+ #dx .dexg{align-content:start}
+ #gc .sub{display:block}
+ .shop-item{justify-content:flex-start;padding:7px 3px;gap:3px}
+ .shop-art{height:62px}
+ .shop-art-frame{width:54px;height:54px}
+ .shop-art-frame svg{width:46px;height:46px}
+}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c302b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="パズル"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
 </head>
 <body>
 <main>
 <h1>クリスタル・ブラスト</h1>
-<div class="sound-control"><button id="soundToggle" type="button" aria-pressed="true">🔊 音 ON</button></div>
+<div class="sound-control"><button id="menuToggle" type="button" aria-expanded="false" aria-controls="gameMenu">☰ メニュー</button><button id="soundToggle" type="button" aria-pressed="true">🔊 音 ON</button></div>
+<div id="gameMenu" class="game-menu" hidden><div class="game-menu-head"><b>メニュー</b><button id="menuClose" type="button">閉じる ✕</button></div><button id="menuDaily" type="button">📜 デイリーミッション・称号</button><button id="menuLogin" type="button">🎁 ログインボーナス</button></div>
 <nav id="bottomNav" aria-label="メインメニュー">
   <button id="navMap" class="nav-item active" aria-current="page"><span>🗺️</span><b>冒険</b></button>
   <button id="navGacha" class="nav-item"><span>✨</span><b>ガチャ</b></button>
@@ -473,8 +498,7 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 <div id="areaNav"><button id="areaPrev">← 前のエリア</button><strong id="areaName">草原</strong><button id="areaNext">次のエリア →</button><span id="areaState">エリア 1 / 10</span></div>
 <button id="atlasOpen" type="button">🗺️ 世界地図からエリアを選ぶ</button>
 <button id="dlcOpen" class="dlc-nav-button" type="button" disabled>🔒 激むずDLC（ショップで解放）</button>
-<button id="loginBonusBtn" class="login-bonus-button" type="button">🎁 ログインボーナス</button>
-<button id="missionOpen" class="mission-open" type="button">📜 デイリーミッション・称号</button>
+<section id="announcements" class="announcements"><b>📢 お知らせ</b><p>現在、開催中のお知らせはありません。</p></section>
 <div id="missionModal" class="mission-modal" hidden><div class="mission-panel" role="dialog" aria-modal="true" aria-labelledby="missionTitle"><h2 id="missionTitle">📜 ミッション・称号</h2><p id="missionDailyStatus"></p><div class="mission-section"><h3>今日のミッション</h3><div id="dailyMissionList"></div><p id="dailyTicketStatus"></p></div><div class="mission-section"><h3>実績・称号</h3><p id="equippedTitleLine"></p><div id="achievementList"></div></div><div class="mission-actions"><button id="missionClose" type="button">閉じる</button></div></div></div>
 <div id="loginBonusModal" class="login-bonus-modal" hidden><div class="login-bonus-panel" role="dialog" aria-modal="true" aria-labelledby="loginBonusTitle"><h2 id="loginBonusTitle">7日間ログインボーナス</h2><p id="loginBonusStatus"></p><div id="loginRewardGrid" class="login-reward-grid"></div><div class="login-bonus-actions"><button id="loginBonusClose" type="button">閉じる</button><button id="loginBonusClaim" type="button" class="primary">受け取る</button></div></div></div>
 <div id="worldAtlas" hidden><div class="atlas-panel"><div class="atlas-head"><h2>冒険者の世界地図</h2><button id="atlasClose" type="button">閉じる ✕</button></div><p style="margin:0 0 9px;color:#e2dfc9;font-size:.78rem">解放した地域を選ぶと、そのエリアのコースへ移動できる。</p><div class="atlas-map"><div class="atlas-continent one"></div><div class="atlas-continent two"></div><span class="atlas-mountain" style="left:28%;top:25%">▲ ▲ ▲ ▲</span><span class="atlas-mountain" style="right:10%;top:53%">▲ ▲ ▲</span><span class="atlas-sea-label" style="left:5%;bottom:8%">WESTERN SEA</span><span class="atlas-sea-label" style="right:4%;top:9%">MIST OCEAN</span><svg class="atlas-route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M18 15 Q42 8 53 22 T82 30 Q92 48 70 52 T50 70 Q25 84 18 90"/></svg><div id="atlasPins"></div></div><div class="atlas-legend"><span><i></i> 解放済み</span><span class="done"><i></i> クリア済み</span><span class="locked"><i></i> 未解放</span></div></div></div>
@@ -485,10 +509,10 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 <div id="cs" hidden><div><h2 id="cst"></h2><p id="csa" class="lab"></p><div id="csl" class="cards dexg"></div><p style="margin:12px 0 0"><button id="csx">閉じる</button></p></div></div>
 <section id="gc" hidden><div class="top"><span>ガチャ　コイン <b id="coin2">0</b></span></div>
 <div id="pickupBanner" class="pickup-banner"></div>
-<div class="permanent-gacha-head"><b>恒常ガチャ</b><span>通常キャラが登場する常設召喚</span></div>
+<div class="gacha-tabs" role="tablist" aria-label="ガチャの種類"><button id="gachaTabPermanent" class="gacha-tab active" type="button" role="tab" aria-selected="true">恒常ガチャ</button><button id="gachaTabEvent" class="gacha-tab" type="button" role="tab" aria-selected="false">イベントガチャ</button></div><div id="gachaPermanentPage" class="gacha-page">
 <div class="hud gacha-actions"><button id="g0" class="primary">1日1回無料10連</button><button id="g1">1連（10コイン）</button><button id="gTicket" type="button" disabled>🎟️ 11連チケット ×0</button><button id="gTicket1" type="button" disabled>🎫 1連チケット ×0</button></div>
 <p class="sub">提供割合：R 85％・SR 10％・SSR 5％。ピックアップSSRは全体の2.5％（SSR当選時の50％）。コインはスコア50点で1コイン貯まります。</p>
-<div id="eventGachaSlot" class="event-gacha-slot"></div>
+</div><div id="gachaEventPage" class="gacha-page" hidden><div class="event-not-ready"><b>🎉 イベントガチャ</b><p>イベントガチャは準備中やで。開催が決まったらここにお知らせするで。</p></div></div>
 </section>
 <section id="gachaReveal" hidden><div class="top"><span>✨ 召喚演出</span><button id="gachaSkip" type="button" class="primary">演出をスキップ</button></div><div id="gstage"></div><div id="gres" class="cards"></div><button id="gachaBack" type="button" class="primary" hidden>ガチャ画面へ戻る</button></section>
 <section id="shop" hidden><div class="top"><span>ショップ　コイン <b id="shopCoin">0</b></span></div><p class="sub">キャラクターや追加コンテンツを入手できます。</p><div id="dlcCard" class="dlc-card"></div><div id="shopGrid" class="shop-grid"></div><div id="shopConfirm" class="shop-confirm" hidden><div class="shop-confirm-panel" role="dialog" aria-modal="true" aria-labelledby="shopConfirmTitle"><h2 id="shopConfirmTitle">購入確認</h2><p id="shopConfirmText"></p><div class="shop-confirm-actions"><button id="shopConfirmCancel" type="button">キャンセル</button><button id="shopConfirmOk" type="button" class="primary">購入する</button></div></div></div></section>
@@ -751,7 +775,7 @@ function renderMissions(){
 }
 function showMissions(){ensureDailyMissions();renderMissions();$('missionModal').hidden=false;}
 function recordMetaClear(stars){
- if(newYearEventActive()){const em=G.eventMissions;const earned=20+Math.max(0,Number(stars)||0)*10;G.eventPoints=(Number(G.eventPoints)||0)+earned;em.clears++;em.stars+=Math.max(0,Number(stars)||0);const goals=[{id:'clear3',label:'コースを3回クリア',target:3,value:em.clears,reward:100},{id:'clear10',label:'コースを10回クリア',target:10,value:em.clears,reward:250},{id:'stars30',label:'合計30個の星を獲得',target:30,value:em.stars,reward:300}];let bonus=0;goals.forEach(m=>{if(m.value>=m.target&&!em.claimed[m.id]){em.claimed[m.id]=true;bonus+=m.reward;}});G.eventPoints+=bonus;toast('🎍 イベントポイント +'+earned+(bonus?'（ミッション報酬 +'+bonus+'）':'')+'！');}
+
  ensureDailyMissions();const d=G.dailyMissions;d.clears=(Number(d.clears)||0)+1;d.stars=(Number(d.stars)||0)+stars;
  G.achievement.totalClears=(Number(G.achievement.totalClears)||0)+1;
  const unlocked=G.achievement.unlocked;let newTitles=[];
@@ -761,7 +785,7 @@ function recordMetaClear(stars){
  if(newTitles.length){toast('🏅 実績達成！「'+newTitles.map(a=>a.title).join('」「')+'」を獲得！');}
  saveG();if(!$('missionModal').hidden)renderMissions();
 }
-$('missionOpen').onclick=showMissions;$('missionClose').onclick=()=>$('missionModal').hidden=true;
+$('missionClose').onclick=()=>$('missionModal').hidden=true;
 function claimLoginBonus(){const today=localDateKey();if(G.login.claimedDate===today)return;const day=Math.max(1,Math.min(7,G.login.day||1));if(day===7)G.ticket11=(G.ticket11||0)+1;else G.coin+=LOGIN_REWARDS[day-1];G.login.claimedDate=today;saveG();$('coin').textContent=devMode?'∞':G.coin;gcDraw();updateLoginBonusButton();showLoginBonus();toast(day===7?'11連チケットを獲得！':LOGIN_REWARDS[day-1]+'コインを獲得！');}
 function earn(){const c=Math.floor(score/50);G.coin+=c;saveG();return c;}
 function spawn(sp,n){const candidates=grid.flat().filter(t=>t&&t.k=='g'&&!t.sp);for(let i=candidates.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[candidates[i],candidates[j]]=[candidates[j],candidates[i]];}const chosen=candidates.slice(0,Math.max(0,n));chosen.forEach(t=>{t.sp=sp=='r'?(Math.random()<.5?'h':'v'):sp;paint(t);t.el.classList.remove('special-arrive');void t.el.offsetWidth;t.el.classList.add('special-arrive');setTimeout(()=>t.el.classList.remove('special-arrive'),620);});return chosen.map(t=>grid.flat().indexOf(t));}
@@ -830,7 +854,7 @@ function gcDraw(){
   $('coin').textContent=$('coin2').textContent=devMode?'∞':G.coin;
   const used=!devMode&&G.daily===new Date().toDateString();$('g0').textContent=used?'11連（100コイン・SR以上1体確定）':'1日1回無料10連';$('g0').onclick=()=>gacha(used?'11':'d');$('gTicket').textContent='🎟️ 11連チケット ×'+(G.ticket11||0);$('gTicket').disabled=(G.ticket11||0)<=0;$('gTicket1').textContent='🎫 1連チケット ×'+(G.ticket1||0);$('gTicket1').disabled=(G.ticket1||0)<=0;
   const k=pickupKey(),b=$('pickupBanner');
-  if(b)b.innerHTML='<div class="pickup-art">'+art(k)+'</div><div class="pickup-copy"><strong>★ DAILY PICK UP ★</strong><b>'+CH[k].n+' がピックアップ中！</b><small>SSR当選時、50％でこのキャラが登場<br>開催期間：本日限定（毎日更新）</small></div>';renderNewYearEvent();
+  if(b)b.innerHTML='<div class="pickup-art">'+art(k)+'</div><div class="pickup-copy"><strong>★ DAILY PICK UP ★</strong><b>'+CH[k].n+' がピックアップ中！</b><small>SSR当選時、50％でこのキャラが登場<br>開催期間：本日限定（毎日更新）</small></div>';
 }
 let dexFilter='all',dexQuery='';
 function openDexDetail(k){const c=CH[k];if(!c||!G.seen[k])return;$('dexDetailArt').innerHTML=art(k);$('dexDetailName').textContent=c.n;$('dexDetailRarity').textContent=c.r+' キャラクター';$('dexDetailSkill').textContent='スキル：'+c.d;$('dexDetailCount').textContent='所持数：'+(G.inv[k]||0)+'体';$('dexDetail').hidden=false;}
@@ -847,6 +871,8 @@ function dxDraw(){const d=$('dex');d.innerHTML='';const g=document.createElement
     g.appendChild(w);});if(!g.children.length){const empty=document.createElement('p');empty.className='lab';empty.textContent='条件に合うキャラクターが見つからへんかったで。';d.appendChild(empty);}else d.appendChild(g);$('coin').textContent=devMode?'∞':G.coin;}
 function updateDevPanel(){const b=$('devToggle');if(!b)return;b.textContent=devMode?'ON':'OFF';b.setAttribute('aria-pressed',String(devMode));$('devState').textContent=devMode?'無制限中':'通常';$('coin').textContent=devMode?'∞':G.coin;}
 $('devToggle').onclick=()=>{devMode=!devMode;try{localStorage.setItem('cb_dev_mode',devMode?'1':'0');}catch(e){}updateDevPanel();gcDraw();if(!$('shop').hidden)shopDraw();};
+function setGachaPage(page){const event=page==='event';$('gachaPermanentPage').hidden=event;$('gachaEventPage').hidden=!event;$('gachaTabPermanent').classList.toggle('active',!event);$('gachaTabEvent').classList.toggle('active',event);$('gachaTabPermanent').setAttribute('aria-selected',String(!event));$('gachaTabEvent').setAttribute('aria-selected',String(event));}
+$('gachaTabPermanent').onclick=()=>setGachaPage('permanent');$('gachaTabEvent').onclick=()=>setGachaPage('event');
 function setNav(active){
   ['navMap','navGacha','navShop','navDex'].forEach(id=>{
     const b=$(id),on=id===active;b.classList.toggle('active',on);
@@ -857,7 +883,7 @@ function showGacha(){
   if(gbusy)return;startMusic('map');
   $('map').hidden=true;$('dx').hidden=true;$('shop').hidden=true;$('game').hidden=true;$('gachaReveal').hidden=true;
   $('gc').hidden=false;$('bottomNav').hidden=false;setNav('navGacha');
-  $('gres').innerHTML='';$('gstage').className='';gcDraw();window.scrollTo(0,0);
+  $('gres').innerHTML='';$('gstage').className='';setGachaPage('permanent');gcDraw();window.scrollTo(0,0);
 }
 function showDex(){
   startMusic('map');$('map').hidden=true;$('gc').hidden=true;$('gachaReveal').hidden=true;$('shop').hidden=true;$('game').hidden=true;
@@ -881,7 +907,7 @@ function shopDraw(){
   Object.keys(CH).filter(k=>!CH[k].eventLimited).forEach(k=>{
     const c=CH[k],price=prices[c.r],owned=G.inv[k]||0,el=document.createElement('div');
     el.className='shop-item '+c.r;
-    el.innerHTML='<div class="shop-art">'+art(k)+'</div><b class="shop-name">'+c.n+'</b><span class="shop-rarity">'+c.r+' ・ 所持 '+owned+'</span><b class="shop-price">🪙 '+price+'</b><button type="button" '+(!devMode&&G.coin<price?'disabled':'')+'>購入</button>';
+    el.innerHTML='<div class="shop-art"><div class="shop-art-frame">'+art(k)+'</div></div><b class="shop-name">'+c.n+'</b><span class="shop-rarity">'+c.r+' ・ 所持 '+owned+'</span><b class="shop-price">🪙 '+price+'</b><button type="button" '+(!devMode&&G.coin<price?'disabled':'')+'>購入</button>';
     el.querySelector('button').onclick=()=>{
       if(!devMode&&G.coin<price){toast('コインが足りません（必要 '+price+'）');return;}
       openShopConfirm(c.n+' の購入確認',devMode?'開発者モード中やから、コイン消費なしで '+c.n+' を入手するで。':' '+c.n+' を '+price+' コインで購入するで。よろしい？',()=>{if(!devMode&&G.coin<price){toast('コインが足りません');return;}if(!devMode)G.coin-=price;G.inv[k]=(G.inv[k]||0)+1;G.seen[k]=1;saveG();shopDraw();});
@@ -1049,11 +1075,12 @@ function showAtlas(){
   }
   $('worldAtlas').hidden=false;
 }
-$('atlasOpen').onclick=showAtlas;$('atlasClose').onclick=()=>$('worldAtlas').hidden=true;$('loginBonusBtn').onclick=showLoginBonus;$('loginBonusClose').onclick=()=>$('loginBonusModal').hidden=true;$('loginBonusClaim').onclick=claimLoginBonus;
-function showMap(){startMusic('map');ensureDailyMissions();updateLoginBonusButton();unlockDlcByProgress();$('worldAtlas').hidden=true;$('gc').hidden=true;$('gachaReveal').hidden=true;$('dx').hidden=true;$('shop').hidden=true;$('coin').textContent=devMode?'∞':G.coin;over=true;$('game').hidden=true;$('map').hidden=false;$('bottomNav').hidden=false;setNav('navMap');$('ov').classList.remove('on');
+$('atlasOpen').onclick=showAtlas;$('atlasClose').onclick=()=>$('worldAtlas').hidden=true;$('loginBonusClose').onclick=()=>$('loginBonusModal').hidden=true;$('loginBonusClaim').onclick=claimLoginBonus;
+$('menuToggle').onclick=()=>{const open=$('gameMenu').hidden;$('gameMenu').hidden=!open;$('menuToggle').setAttribute('aria-expanded',String(open));};$('menuClose').onclick=()=>{$('gameMenu').hidden=true;$('menuToggle').setAttribute('aria-expanded','false');};$('menuDaily').onclick=()=>{ $('gameMenu').hidden=true;$('menuToggle').setAttribute('aria-expanded','false');showMissions();};$('menuLogin').onclick=()=>{$('gameMenu').hidden=true;$('menuToggle').setAttribute('aria-expanded','false');showLoginBonus();};
+function showMap(){startMusic('map');ensureDailyMissions();unlockDlcByProgress();$('worldAtlas').hidden=true;$('gc').hidden=true;$('gachaReveal').hidden=true;$('dx').hidden=true;$('shop').hidden=true;$('coin').textContent=devMode?'∞':G.coin;over=true;$('game').hidden=true;$('map').hidden=false;$('bottomNav').hidden=false;setNav('navMap');$('ov').classList.remove('on');
   const W=$('world'),nd=$('nodes'),a=Math.max(0,Math.min(areaView,G.dlc?10:latestArea())),base=a*10,mobile=window.matchMedia('(max-width:600px)').matches,SP=72,H=10*SP+160,Y=j=>H-80-j*SP;
   areaView=a;$('areaName').textContent=AR[a][0];$('areaState').textContent='エリア '+(a+1)+' / '+AR.length+'　｜　'+(prog[base+9]?'★ エリアクリア':'攻略中');
-  let eventEntry=$('newYearStageEntry');if(!eventEntry){eventEntry=document.createElement('button');eventEntry.id='newYearStageEntry';eventEntry.type='button';eventEntry.className='event-stage-entry';$('areaState').parentNode.appendChild(eventEntry);}eventEntry.hidden=!newYearEventActive();eventEntry.textContent='🎍 正月限定ステージ「迎春！初日の出の祭壇」';eventEntry.onclick=()=>info(110);
+  const eventEntry=$('newYearStageEntry');if(eventEntry)eventEntry.hidden=true;
   $('areaPrev').disabled=a===0;$('areaNext').disabled=a>=9||!areaOpen(a+1);
   $('areaNext').textContent='次のエリア';
   $('dlcOpen').disabled=!G.dlc;$('dlcOpen').textContent=G.dlc?'🌌 激むずDLCへ':'🔒 激むずDLC（ショップで解放）';
@@ -1076,7 +1103,7 @@ function showMap(){startMusic('map');ensureDailyMissions();updateLoginBonusButto
 $('ob').onclick=()=>onOb();$('ob2').onclick=()=>showMap();$('rs').onclick=()=>init();$('bk').onclick=()=>showMap();
 $('go').onclick=()=>{$('info').hidden=true;pickCompanion(k=>{comp=k;go(pick);});};$('icl').onclick=()=>{$('info').hidden=true;};
 $('unl').onclick=()=>{all=!all;$('unl').textContent=all?'解放を元に戻す':'全コースを解放する（お試し用）';areaView=all?9:latestArea();showMap();};
-processLoginBonus();updateDevPanel();updateSoundButton();showMap();if(G.login.claimedDate!==localDateKey())setTimeout(showLoginBonus,450);
+processLoginBonus();updateDevPanel();updateSoundButton();showMap();
 })();
 </script>
 <script>if(location.protocol==='file:')document.querySelectorAll('a[href="index.html"]').forEach(function(a){a.parentNode.hidden=true;});</script>
