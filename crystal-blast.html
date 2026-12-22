@@ -598,6 +598,20 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
   #game.area-enter,#gstage .reveal-wrap,.game-menu{animation:none;transition:none}
 }
 
+
+/* Adventure map: restore vertical touch scrolling on phones */
+@media (max-width:600px){
+  #world{
+    height:min(68dvh,620px)!important;
+    min-height:min(420px,58dvh)!important;
+    max-height:68dvh!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    -webkit-overflow-scrolling:touch;
+    touch-action:pan-y;
+    overscroll-behavior-y:contain;
+  }
+}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c302b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="パズル"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
 </head>
