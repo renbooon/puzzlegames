@@ -184,6 +184,53 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 @media(max-width:360px){#bottomNav{gap:5px;padding-left:9px;padding-right:9px}.nav-item{min-height:50px}}
 
 
+
+/* スマホでは各メニューをスクロールなしの1画面に最適化 */
+@media (max-width:600px){
+  html,body{height:100%;height:100dvh;overflow:hidden}
+  body{min-height:0;padding-bottom:0}
+  main{height:100%;height:100dvh;max-width:560px;padding:4px 8px calc(72px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;overflow:hidden}
+  h1{font-size:clamp(1.15rem,4.8vw,1.5rem);margin:0 0 3px;line-height:1.25;letter-spacing:.06em}
+  #bottomNav{left:0;right:0;bottom:0;transform:none;width:100%;padding:5px 10px calc(5px + env(safe-area-inset-bottom,0px));gap:6px}
+  .nav-item{min-height:48px;border-radius:10px}
+  .nav-item span{font-size:1.1rem}
+  .nav-item b{font-size:.72rem}
+  #map,#gc,#dx{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:4px}
+  #map[hidden],#gc[hidden],#dx[hidden]{display:none}
+  .top{margin:0 0 2px;font-size:.88rem}
+  .sub{display:none}
+  #areaNav{margin:2px 0 4px;padding:5px 7px;gap:5px;border-radius:9px}
+  #areaNav strong{font-size:.95rem}
+  #areaNav span{font-size:.7rem}
+  #areaNav button{min-height:34px;padding:3px 6px;font-size:.72rem}
+  #world{flex:1;min-height:230px;height:auto!important;max-height:none!important;overflow:hidden;border-width:5px;border-radius:12px}
+  #unl{display:none}
+  .node{width:clamp(36px,10vw,44px);font-size:.95rem;border-width:2px}
+  .node.boss{width:48px;font-size:1.25rem}
+  .node i{font-size:.62rem}
+  #gc .hud{padding:6px;gap:5px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  #gc .hud button{min-width:0;min-height:48px;padding:4px 3px;font-size:.7rem;line-height:1.25;flex:auto}
+  #gstage{margin:3px 0}
+  #gstage.on{height:92px}
+  .cap{width:62px;height:62px}
+  #gres{flex:1;min-height:0;overflow:hidden;align-content:start;gap:5px}
+  #gres .cd{width:clamp(56px,17vw,82px);padding:14px 3px 5px}
+  #gres .cd b{font-size:.72rem}
+  #gres .cd span,#gres .cd em{font-size:.58rem}
+  #dx #dex{flex:1;min-height:0;overflow:hidden}
+  .dexg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;align-content:start}
+  .dexg .dw{min-width:0}
+  .dexg .cd{width:100%;min-width:0;padding:15px 2px 5px;border-width:2px;border-radius:8px}
+  .dexg .cd b{font-size:.68rem;overflow-wrap:anywhere}
+  .dexg .cd span,.dexg .cd em{font-size:.55rem}
+  .dexg .cd .rar{font-size:.55rem;left:3px;top:2px}
+  .dexg .dw button{font-size:.55rem;line-height:1.15;min-height:30px;padding:2px;width:100%}
+  #cs>div{max-height:calc(100dvh - 24px);overflow:auto}
+  #game{flex:1;min-height:0;overflow:hidden}
+  #game .how{display:none}
+  #game .wrap{margin:5px auto 0}
+}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c302b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="パズル"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
 </head>
@@ -554,14 +601,14 @@ function goalsText(c){const t=['木箱を'+c.c+'個壊す'+((c.h2||c.h3)?'（'+(
 function info(i,ig){pick=i;$('go').hidden=!!ig;const c=CS[i];$('in').textContent=(i+1)+'. '+c.n;$('ia').textContent=AN[c.a]+'・'+LV[c.a]+'　手数 '+c.mv;$('ig').innerHTML=goalsText(c).map(t=>'<li>'+t+'</li>').join('');$('info').hidden=false;}
 function go(i){cur=i;$('map').hidden=true;$('gc').hidden=true;$('dx').hidden=true;$('game').hidden=false;$('bottomNav').hidden=true;init();window.scrollTo(0,0);}
 function showMap(){$('gc').hidden=true;$('dx').hidden=true;$('coin').textContent=G.coin;over=true;$('game').hidden=true;$('map').hidden=false;$('bottomNav').hidden=false;setNav('navMap');$('ov').classList.remove('on');
-  const W=$('world'),nd=$('nodes'),a=Math.max(0,Math.min(areaView,latestArea())),base=a*10,SP=72,H=10*SP+160,Y=j=>H-80-j*SP;
+  const W=$('world'),nd=$('nodes'),a=Math.max(0,Math.min(areaView,latestArea())),base=a*10,mobile=window.matchMedia('(max-width:600px)').matches,SP=mobile?1:72,H=mobile?Math.max(260,Math.min(420,window.innerHeight-360)):10*SP+160,Y=j=>mobile?H-34-Math.floor(j/2)*((H-68)/4):H-80-j*SP;
   areaView=a;$('areaName').textContent=AR[a][0];$('areaState').textContent='エリア '+(a+1)+' / '+AR.length+'　｜　'+(prog[base+9]?'★ エリアクリア':'攻略中');
   $('areaPrev').disabled=a===0;$('areaNext').disabled=!areaOpen(a+1);
   $('areaPrev').onclick=()=>{if(areaView>0){areaView--;showMap();}};
   $('areaNext').onclick=()=>{if(areaOpen(areaView+1)){areaView++;showMap();}};
   W.style.aspectRatio='auto';W.style.height=H+'px';W.style.maxHeight='72vh';$('tr').setAttribute('viewBox','0 0 100 '+H);
   W.style.background='linear-gradient('+AR[a][1]+','+AR[a][1]+')';
-  const pts=Array.from({length:10},(_,j)=>[Math.round((50+34*Math.sin((base+j)*.85))*10)/10,Y(j)]);
+  const pts=Array.from({length:10},(_,j)=>[mobile?(j%2===0?27:73):Math.round((50+34*Math.sin((base+j)*.85))*10)/10,Y(j)]);
   $('trail').setAttribute('points',pts.map(p=>p.join(',')).join(' '));nd.innerHTML='';let nowEl=null;
   for(let j=0;j<10;j++){const i=base+j,c=CS[i],op=isOpen(i),bs=j===9,b=document.createElement('button');
     b.className='node'+(bs?' boss':'')+(prog[i]?' clr':'')+(op?'':' lock')+(op&&!prog[i]&&nowEl===null?' now':'');
@@ -569,7 +616,7 @@ function showMap(){$('gc').hidden=true;$('dx').hidden=true;$('coin').textContent
     b.innerHTML='<b>'+(bs?'♛':j+1)+'</b><i>'+(prog[i]?'★'.repeat(prog[i]):'')+'</i>';
     b.onclick=()=>info(i);nd.appendChild(b);if(op&&!prog[i]&&nowEl===null)nowEl=b;
   }
-  setTimeout(()=>{(nowEl||nd.firstChild).scrollIntoView({block:'center'});},50);}
+  if(!mobile)setTimeout(()=>{(nowEl||nd.firstChild).scrollIntoView({block:'center'});},50);}
 $('ob').onclick=()=>onOb();$('ob2').onclick=()=>showMap();$('rs').onclick=()=>init();$('bk').onclick=()=>showMap();
 $('go').onclick=()=>{$('info').hidden=true;pickCompanion(k=>{comp=k;go(pick);});};$('icl').onclick=()=>{$('info').hidden=true;};
 $('unl').onclick=()=>{all=!all;$('unl').textContent=all?'解放を元に戻す':'全コースを解放する（お試し用）';areaView=all?9:latestArea();showMap();};
