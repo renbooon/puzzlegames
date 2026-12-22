@@ -271,6 +271,7 @@ li .ic{vertical-align:middle;margin-right:3px}
 #devPanel b{white-space:nowrap;font-size:.74rem}
 #devPanel small{display:none}
 #devToggle{margin-left:auto;min-height:26px;padding:2px 10px;font-size:.7rem;border-radius:7px}
+#allStageToggle{min-height:26px;padding:2px 8px;font-size:.68rem;white-space:nowrap}#allStageToggle[aria-pressed=true]{background:#ffe4a6;border-color:#e8bd61;color:#3b2a08}#allStageToggle:disabled{opacity:.4;cursor:not-allowed}
 #devToggle[aria-pressed=true]{background:#b9f2cf;border-color:#b9f2cf;color:#123326}
 #devState{font-size:.68rem;color:#c5d5cc;white-space:nowrap}
 #devPanel:has(#devToggle[aria-pressed=true]){border-color:#b9f2cf;background:rgba(20,55,42,.9)}
@@ -914,7 +915,7 @@ function dxDraw(){
  if(!d.children.length){const empty=document.createElement('p');empty.className='lab';empty.textContent='条件に一致するキャラクターが見つかりませんでした。';d.appendChild(empty);}
  $('coin').textContent=devMode?'∞':G.coin;$('dexCoin').textContent=devMode?'∞':G.coin;
 }function updateDevPanel(){const b=$('devToggle');if(!b)return;b.textContent=devMode?'ON':'OFF';b.setAttribute('aria-pressed',String(devMode));$('devState').textContent=devMode?'無制限中':'通常';const u=$('allStageToggle');u.disabled=!devMode;u.textContent='全ステージ開放：'+(all?'ON':'OFF');u.setAttribute('aria-pressed',String(all));$('coin').textContent=devMode?'∞':G.coin;}
-$('devToggle').onclick=()=>{devMode=!devMode;if(!devMode)all=false;try{localStorage.setItem('cb_dev_mode',devMode?'1':'0');}catch(e){}updateDevPanel();gcDraw();if(!$('shop').hidden)shopDraw();if(!$ ('map').hidden)showMap();};
+$('devToggle').onclick=()=>{devMode=!devMode;if(!devMode)all=false;try{localStorage.setItem('cb_dev_mode',devMode?'1':'0');}catch(e){}updateDevPanel();gcDraw();if(!$('shop').hidden)shopDraw();if(!$('map').hidden)showMap();};
 function setGachaPage(page){const event=page==='event';$('gachaPermanentPage').hidden=event;$('gachaEventPage').hidden=!event;$('gachaTabPermanent').classList.toggle('active',!event);$('gachaTabEvent').classList.toggle('active',event);$('gachaTabPermanent').setAttribute('aria-selected',String(!event));$('gachaTabEvent').setAttribute('aria-selected',String(event));}
 $('gachaTabPermanent').onclick=()=>setGachaPage('permanent');$('gachaTabEvent').onclick=()=>setGachaPage('event');
 function setNav(active){
