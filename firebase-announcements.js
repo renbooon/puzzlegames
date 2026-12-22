@@ -142,7 +142,6 @@ function startPublicFeed() {
   if (publicUnsubscribe) return;
   const publicQuery = query(announcementsRef,where("published","==",true));
   publicUnsubscribe = onSnapshot(publicQuery,snapshot => {
-    const now = Date.now();
     publicDocs = snapshot.docs.map(s => ({id:s.id,...s.data(),remote:true}));
     refreshPublicAnnouncements();
   }, error => {
@@ -154,18 +153,11 @@ function startPublicFeed() {
 function refreshPublicAnnouncements() {
   const now = Date.now();
   window.CB_REMOTE_ANNOUNCEMENTS = publicDocs
-      .filter(n => n.publishAt && new Date(n.publishAt).getTime() <= now)
-      .sort((a,b) => String(b.publishAt).localeCompare(String(a.publishAt)))
-      .map(n => ({...n,title:escapeHtml(n.title),date:formatDate(n.publishAt),body:`<span class="announcement-category">${escapeHtml(n.category || "お知らせ")}</span><p>${escapeHtml(n.body).replace(/\n/g,"<br>")}</p>`}));
-    window.dispatchEvent(new Event("cb-announcements-updated"));
-  }, error => {
-    console.error("Firebase announcements feed:",error);
-    window.CB_REMOTE_ANNOUNCEMENTS = window.CB_REMOTE_ANNOUNCEMENTS || [];
-    window.dispatchEvent(new Event("cb-announcements-updated"));
-  });
+    .filter(n => n.publishAt && new Date(n.publishAt).getTime() <= now)
+    .sort((a,b) => String(b.publishAt).localeCompare(String(a.publishAt)))
+    .map(n => ({...n,title:escapeHtml(n.title),date:formatDate(n.publishAt),body:`<span class="announcement-category">${escapeHtml(n.category || "お知らせ")}</span><p>${escapeHtml(n.body).replace(/\\n/g,"<br>")}</p>`}));
   window.dispatchEvent(new Event("cb-announcements-updated"));
 }
-
 function startAdminFeed() {
   if (adminUnsubscribe) return;
   adminUnsubscribe = onSnapshot(announcementsRef,snapshot => {
