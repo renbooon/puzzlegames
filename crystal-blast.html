@@ -70,6 +70,7 @@ html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-web
 @media (max-width:420px){main{padding:8px}.hud{gap:6px 10px;padding:6px 10px}.num{font-size:1.25rem}.goals{margin-left:0;width:100%}}
 .goals{flex-wrap:wrap;justify-content:flex-end}
 .goal-detail-btn{min-height:30px;padding:3px 10px;margin-left:auto;font-size:.78rem;border-color:var(--accent);background:rgba(233,168,32,.12);white-space:nowrap}
+.score-boost-status{display:block;margin-top:3px;padding:1px 6px;border-radius:8px;background:linear-gradient(90deg,#ffcf52,#ff8fcf);color:#2b1733;font-size:.68rem;font-weight:800;white-space:nowrap}
 .top{display:flex;align-items:center;gap:10px;margin-bottom:8px;color:#eef4f1;font-family:"Shippori Mincho",serif;font-weight:700}
 #ov button{margin:4px}
 .g.crate.h3{background:repeating-linear-gradient(90deg,#6b7480 0 9px,#59626d 9px 10px);box-shadow:inset 0 0 0 3px #d5dce5}
@@ -463,7 +464,7 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 <div class="hud">
   <div><span class="lab">コース</span><span class="num" id="lv">1</span></div>
   <div><span class="lab">残り手数</span><span class="num" id="mv">0</span></div>
-  <div><span class="lab">スコア</span><span class="num" id="sc">0</span></div>
+  <div><span class="lab">スコア</span><span class="num" id="sc">0</span><span id="scoreBoostStatus" class="score-boost-status" hidden></span></div>
   <div class="goals" id="goals"></div><button type="button" id="goalDetailBtn" class="goal-detail-btn">目標の詳細</button>
 </div>
 <div class="wrap">
@@ -485,8 +486,9 @@ const GL={h:'⟷',v:'⇕',b:'✸',m:'✦'},COLS=['#e4535f','#4a8cf0','#35b27a','
 const EV=[3,1];
 const NEED={R:400,SR:700,SSR:1000};
 const SPI=s=>'<span class="ic"><span class="g c3 sp s'+s+'">'+GL[s]+'</span></span>';
-let grid,cur=0,moves,goal,score,busy,over,sel=null,ds=null,chain=0,ac,webs=new Map(),made=0,NCOL=5,comp=null,usedSk=false;
+let grid,cur=0,moves,goal,score,busy,over,sel=null,ds=null,chain=0,ac,webs=new Map(),made=0,NCOL=5,comp=null,skillSpentScore=0,onceUsed=false,scoreBoostUntil=0;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)),K=(r,c)=>r*C+c,inb=(r,c)=>r>=0&&r<R&&c>=0&&c<C,rnd=()=>Math.random()*NCOL|0;
+function addScore(n){score+=Math.round(n*(Date.now()<scoreBoostUntil?2:1));}
 const at=k=>grid[k/C|0][k%C];
 function beep(f){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.0001,t+.18);o.connect(g);g.connect(ac.destination);o.start();o.stop(t+.2);}catch(e){}}
 function tally(sp){const g=sp=='b'?'b':sp=='m'?'m':'rk';if(goal[g]>0)goal[g]--;}
@@ -533,7 +535,7 @@ async function clearCells(keys,o={}){
   del.forEach(k=>at(k).el.classList.add('pop'));
   beep(320+Math.min(chain,8)*60);
   await sleep(260);
-  del.forEach(k=>{const r=k/C|0,c=k%C,t=grid[r][c];t.el.remove();grid[r][c]=null;score+=10;if(t.k=='c'){goal.crate--;if(t.spd)killWebs();}else if(goal.cols[t.col]!==undefined)goal.cols[t.col]--;});
+  del.forEach(k=>{const r=k/C|0,c=k%C,t=grid[r][c];t.el.remove();grid[r][c]=null;addScore(10);if(t.k=='c'){goal.crate--;if(t.spd)killWebs();}else if(goal.cols[t.col]!==undefined)goal.cols[t.col]--;});
   (o.creates||[]).forEach(x=>{const t=at(x.k);if(t){t.sp=x.sp;paint(t);t.el.classList.add('born');if(x.sp!='m')madeInc();}});
   hud();}
 async function fall(){const fresh=[];
@@ -542,11 +544,11 @@ async function fall(){const fresh=[];
     const n=w+1;for(let r=w;r>=0;r--){const t=mk({k:'g',col:rnd()});place(t,r-n,c);grid[r][c]=t;fresh.push([t,r,c]);}}
   void bd.offsetWidth;fresh.forEach(([t,r,c])=>place(t,r,c));
   await sleep(340);
-  let got=false;for(let c=0;c<C;c++){const t=grid[R-1][c];if(t&&t.k=='y'){t.el.classList.add('pop');grid[R-1][c]=null;goal.y--;score+=50;got=true;setTimeout(()=>t.el.remove(),260);}}
+  let got=false;for(let c=0;c<C;c++){const t=grid[R-1][c];if(t&&t.k=='y'){t.el.classList.add('pop');grid[R-1][c]=null;goal.y--;addScore(50);got=true;setTimeout(()=>t.el.remove(),260);}}
   if(got){hud();await sleep(260);await fall();}}
 async function settle(sw){chain=0;
   for(;;){const m=findMatches();if(!m.runs.length)break;chain++;if(goal.ch&&chain>=goal.ch)goal.chOK=true;const cr=plan(m.runs,sw);sw=null;
-    await clearCells([...m.cells],{adj:[...m.cells],creates:cr});score+=chain*20;hud();await fall();}}
+    await clearCells([...m.cells],{adj:[...m.cells],creates:cr});addScore(chain*20);hud();await fall();}}
 function swg(r,c,y,x){const t=grid[r][c];grid[r][c]=grid[y][x];grid[y][x]=t;}
 function swapT(r,c,y,x){swg(r,c,y,x);place(grid[r][c],r,c);place(grid[y][x],y,x);}
 async function special(A,B,a,b){
@@ -604,7 +606,7 @@ function showHint(){clearHint();const h=findHint();if(!h)return;const e=at(h.a).
   if(!h.dr&&!h.dc)e.classList.add('tap');
   else{const r=h.a/C|0,c=h.a%C,e2=at(K(r+h.dr,c+h.dc)).el;e.style.setProperty('--dx',h.dc*24+'%');e.style.setProperty('--dy',h.dr*24+'%');e2.classList.add('hint2');e2.style.setProperty('--dx',-h.dc*24+'%');e2.style.setProperty('--dy',-h.dr*24+'%');}
   hk=h.a;}
-setInterval(()=>{if($('game').hidden)return;const n=Date.now();
+setInterval(()=>{if($('game').hidden)return;cmUpdate();const n=Date.now();
   if(busy||over){last=n;if(hk!==null)clearHint();return;}
   if(n-last>7000&&hk===null)showHint();},500);
 $('ht').onclick=()=>{if(busy||over)return;showHint();};
@@ -621,6 +623,8 @@ const CH={
  rk2:{n:'ロコ',r:'R',s:'rocket',x:'×2',d:'ロケットを2個つくる',f:()=>spawn('r',2)},
  lun:{n:'ルナ',r:'SR',s:'disco',d:'ミラーボールを1個つくる',f:()=>spawn('m',1)},
  vel:{n:'ヴェル',r:'SR',s:'disco',x:'×2',d:'ミラーボールを2個つくる',f:()=>spawn('m',2)},
+ mov:{n:'ステラ',r:'SR',s:'star',d:'手数を3回追加（1コース1回）',once:true,f:()=>{moves+=3;toast('手数 +3！');}},
+ duo:{n:'ルクス',r:'SR',s:'orb',d:'20秒間スコア2倍',f:()=>{scoreBoostUntil=Date.now()+20000;toast('20秒間スコア2倍！');beep(880);}},
  ast:{n:'アスト',r:'SSR',s:'star',d:'2色を別の色に変える',f:()=>{recolor();recolor();}},
  cel:{n:'セレス',r:'SSR',s:'orb',d:'盤面を3色にまとめる',f:()=>merge3()},
  rub:{n:'ルビア',r:'SSR',s:'gem',pick:1,to:0,d:'選んだ色を、すべて赤に変える',f:a=>recolorTo(a,0)},
@@ -651,7 +655,9 @@ const SKIN={
  eme:'<path d="M50 14Q18 18 22 54Q42 54 50 14ZM50 14Q82 18 78 54Q58 54 50 14ZM50 50Q20 56 34 88Q50 82 50 50ZM50 50Q80 56 66 88Q50 82 50 50Z" fill="#a8efb7" stroke="#fff" stroke-width="2"/><path d="M50 18V85" stroke="#fff" stroke-width="2"/>',
  top:'<path d="M50 8L60 36L90 36L66 54L76 84L50 66L24 84L34 54L10 36L40 36Z" fill="none" stroke="#fff0a8" stroke-width="4"/><circle cx="50" cy="50" r="6" fill="#fff"/>',
  ame:'<path d="M50 8Q88 26 78 60Q70 91 50 93Q30 91 22 60Q12 26 50 8Z" fill="none" stroke="#f3d5ff" stroke-width="4"/><path d="M50 12V88M24 35L76 68M76 35L24 68" stroke="#fff" stroke-width="2"/><circle cx="50" cy="50" r="10" fill="#fff" opacity=".35"/>',
- roz:'<path d="M50 7Q60 27 83 25Q70 43 91 58Q66 60 68 88Q50 72 32 88Q34 60 9 58Q30 43 17 25Q40 27 50 7Z" fill="none" stroke="#ffe0f0" stroke-width="4"/><circle cx="50" cy="50" r="8" fill="#fff" opacity=".6"/>'
+ roz:'<path d="M50 7Q60 27 83 25Q70 43 91 58Q66 60 68 88Q50 72 32 88Q34 60 9 58Q30 43 17 25Q40 27 50 7Z" fill="none" stroke="#ffe0f0" stroke-width="4"/><circle cx="50" cy="50" r="8" fill="#fff" opacity=".6"/>',
+ mov:'<path d="M50 5L61 34L92 35L68 55L77 88L50 70L23 88L32 55L8 35L39 34Z" fill="none" stroke="#fff2a8" stroke-width="5"/><path d="M50 18V76M24 47H76" stroke="#fff" stroke-width="3"/>',
+ duo:'<circle cx="50" cy="50" r="39" fill="none" stroke="#fff" stroke-width="4"/><path d="M50 12L61 39L88 50L61 61L50 88L39 61L12 50L39 39Z" fill="none" stroke="#ffe27a" stroke-width="4"/>'
 };
 function art(k){
  const c=CH[k],base=c.s=='gem'?gem(COLS[c.to]):ART[c.s];
@@ -668,17 +674,19 @@ const saveG=()=>{try{localStorage.setItem('cb_g',JSON.stringify(G));}catch(e){}}
 function earn(){const c=Math.floor(score/50);G.coin+=c;saveG();return c;}
 function spawn(sp,n){const candidates=grid.flat().filter(t=>t&&t.k=='g'&&!t.sp);for(let i=candidates.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[candidates[i],candidates[j]]=[candidates[j],candidates[i]];}candidates.slice(0,n).forEach((t,i)=>{t.sp=sp=='r'?(Math.random()<.5?'h':'v'):sp;paint(t);t.el.classList.remove('special-arrive');void t.el.offsetWidth;t.el.classList.add('special-arrive');setTimeout(()=>t.el.classList.remove('special-arrive'),620);});}
 function recolor(){const cs=[...new Set(grid.flat().filter(t=>t&&t.k=='g').map(t=>t.col))],a=cs[Math.random()*cs.length|0];let b;do{b=rnd();}while(b==a);grid.flat().forEach(t=>{if(t&&t.k=='g'&&t.col==a){t.col=b;paint(t);}});}
-async function useChar(k,arg){if(busy||over||!(G.inv[k]>0))return;busy=true;G.inv[k]--;usedSk=true;saveG();CH[k].f(arg);hud();await sleep(350);await settle(null);await finish();}
+async function useChar(k,arg){if(busy||over||comp!==k)return;busy=true;const need=NEED[CH[k].r];skillSpentScore+=need;if(CH[k].once)onceUsed=true;CH[k].f(arg);hud();await sleep(350);await settle(null);await finish();}
 function pickCompanion(cb){const ids=Object.keys(CH).filter(k=>G.inv[k]>0),L=$('csl');
-  $('cst').textContent='連れていくキャラを選ぶ';$('csa').textContent='1人だけ連れていけます。スコアがたまるとスキルが使えます（使うと1体消えます）';L.className='cards dexg';
+  $('cst').textContent='連れていくキャラを選ぶ';$('csa').textContent='1コースにつき1人選べます。ゲージが満タンになるたびにスキルを使用できます（手数追加スキルのみ1回）';L.className='cards dexg';
   L.innerHTML=ids.length?'':'<p class="lab">持っているキャラがいません。マップの「ガチャ」で入手できます。</p>';
   ids.forEach(k=>{const w=document.createElement('button');w.className='cwrap';w.innerHTML=card(k,G.inv[k])+'<span class="lab">スキル：スコア'+NEED[CH[k].r]+'点</span>';w.onclick=()=>{$('cs').hidden=true;cb(k);};L.appendChild(w);});
   const nb=document.createElement('button');nb.textContent='連れて行かない';nb.style.cssText='margin-top:8px;flex-basis:100%;max-width:200px';nb.onclick=()=>{$('cs').hidden=true;cb(null);};L.appendChild(nb);
   $('cs').hidden=false;}
+function skillReady(){if(!comp)return false;const c=CH[comp],need=NEED[c.r];return !(c.once&&onceUsed)&&score-skillSpentScore>=need;}
 function cmUpdate(){const b=$('cm');b.hidden=!comp;if(!comp){$('cmt').textContent='';return;}
-  const need=NEED[CH[comp].r],p=usedSk?0:Math.min(1,score/need);b.style.setProperty('--p',p*100+'%');b.classList.toggle('rdy',!usedSk&&p>=1);b.classList.toggle('used',usedSk);
-  $('cmt').textContent=usedSk?CH[comp].n+'：使用済み':p>=1?CH[comp].n+'：タップでスキル発動！':CH[comp].n+'：スキル '+Math.floor(p*100)+'％（スコア'+need+'点）';}
-$('cm').onclick=()=>{if(!comp||usedSk||busy||over)return;const need=NEED[CH[comp].r];if(score<need){toast('あと'+(need-score)+'点でスキルが使えます');return;}if(CH[comp].pick){colorMenu(comp);return;}useChar(comp);};
+  const c=CH[comp],need=NEED[c.r],charge=Math.max(0,score-skillSpentScore),p=c.once&&onceUsed?0:Math.min(1,charge/need),ready=skillReady();b.style.setProperty('--p',p*100+'%');b.classList.toggle('rdy',ready);b.classList.toggle('used',!!(c.once&&onceUsed));
+  $('cmt').textContent=c.once&&onceUsed?c.n+'：このコースでは使用済み':ready?c.n+'：タップでスキル発動！':c.n+'：スキル '+Math.floor(p*100)+'％（あと'+Math.max(0,need-charge)+'点）';
+  const badge=$('scoreBoostStatus'),remain=Math.max(0,scoreBoostUntil-Date.now());if(badge){badge.hidden=remain<=0;badge.textContent='スコア×2 '+Math.ceil(remain/1000)+'秒';}}
+$('cm').onclick=()=>{if(!comp||busy||over)return;const need=NEED[CH[comp].r],charge=score-skillSpentScore;if(!skillReady()){toast('あと'+Math.max(0,need-charge)+'点でスキルが使えます');return;}if(CH[comp].pick){colorMenu(comp);return;}useChar(comp);};
 $('goalDetailBtn').onclick=()=>info(cur,1);$('csx').onclick=()=>{$('cs').hidden=true;};
 function recolorTo(a,b){grid.flat().forEach(t=>{if(t&&t.k=='g'&&t.col==a){t.col=b;paint(t);}});}
 function colorMenu(k){const to=CH[k].to,cs=[...new Set(grid.flat().filter(t=>t&&t.k=='g'&&t.col!=to).map(t=>t.col))].sort(),L=$('csl');
@@ -802,7 +810,7 @@ bd.addEventListener('pointerup',()=>{unlock();if(!ds)return;const k=K(ds.r,ds.c)
   if(d==1)attempt(sel,k);else{clearSel();sel=k;t.el.classList.add('sel');}});
 function init(){
   bd.querySelectorAll('.t,.wall').forEach(e=>e.remove());webs.clear();made=0;$('ov').classList.remove('on');
-  NCOL=CS[cur].nc||5;grid=Array.from({length:R},()=>Array(C).fill(null));sel=null;ds=null;over=false;busy=false;score=0;clearHint();last=Date.now();
+  NCOL=CS[cur].nc||5;grid=Array.from({length:R},()=>Array(C).fill(null));sel=null;ds=null;over=false;busy=false;score=0;skillSpentScore=0;onceUsed=false;scoreBoostUntil=0;clearHint();last=Date.now();
   for(let r=0;r<R;r++)for(let c=0;c<C;c++){let col;do{col=rnd();}while((c>1&&grid[r][c-1].col==col&&grid[r][c-2].col==col)||(r>1&&grid[r-1][c].col==col&&grid[r-2][c].col==col));
     const t=mk({k:'g',col});place(t,r,c);grid[r][c]=t;}
   const cs=CS[cur],n=cs.c,ks=[];bd.dataset.area=String(cs.a);for(let r=2;r<R;r++)for(let c=0;c<C;c++)ks.push(K(r,c));
@@ -815,7 +823,7 @@ function init(){
   for(let i=0;i<(sd?cs.wb||0:0);i++)addWall('s');for(let i=0;i<(cs.wd||0);i++)addWall('w');
   goal={y:cs.y||0,crate:n+(cs.lk||0)+(cs.sd||0),cols:{},sc:cs.sc||0,rk:cs.rk||0,b:cs.b||0,m:cs.mb||0,ch:cs.ch||0,chOK:false};(cs.col||[]).forEach(([a,b])=>{goal.cols[a]=b;});moves=cs.mv;
   $('cname').textContent=(cur+1)+'. '+cs.n;
-  if(comp&&!(G.inv[comp]>0))comp=null;usedSk=false;$('cm').innerHTML=comp?art(comp):'';
+  if(comp&&!(G.inv[comp]>0))comp=null;$('cm').innerHTML=comp?art(comp):'';
   if(!hasMove())reshuffle();hud();}
 const AR=[['草原','#78a85a'],['森','#2f6a49'],['洞窟','#4a4f5c'],['砂漠','#b8955a'],['雪山','#7fa3bf'],['海辺','#3a7ca5'],['火山','#7a3b2e'],['空の城','#6a5fa8'],['魔王城','#41365b'],['深淵','#1d1830']],
 SUF=['の入口','の小道','の広場','の橋','の迷路','の丘','の泉','の塔','の回廊','の主'];
