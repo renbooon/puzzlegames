@@ -356,7 +356,7 @@ li .ic{vertical-align:middle;margin-right:3px}
 
 /* 常設ボトムメニュー */
 body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
-#bottomNav{position:fixed;z-index:1000;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,560px);display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:9px 14px calc(9px + env(safe-area-inset-bottom,0px));background:rgba(15,27,24,.96);border-top:1px solid #49635a;box-shadow:0 -8px 24px rgba(0,0,0,.28);backdrop-filter:blur(12px)}
+#bottomNav{position:fixed;z-index:1000;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,560px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:9px 14px calc(9px + env(safe-area-inset-bottom,0px));background:rgba(15,27,24,.96);border-top:1px solid #49635a;box-shadow:0 -8px 24px rgba(0,0,0,.28);backdrop-filter:blur(12px)}
 .nav-item{min-height:54px;border:1px solid #42594f;border-radius:13px;background:#20352e;color:#dcebe3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px}
 .nav-item span{font-size:1.25rem;line-height:1.2}
 .nav-item b{font-size:.78rem}
@@ -426,7 +426,7 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 .shop-price{font-size:.72rem}.shop-item button{width:100%;min-height:30px;padding:3px;font-size:.72rem}
 .shop-item button:disabled{opacity:.45}
 @media(max-width:600px){
-  #bottomNav{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding-left:7px;padding-right:7px}
+  #bottomNav{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding-left:7px;padding-right:7px}
   .nav-item{min-height:46px}
   .nav-item span{font-size:1rem}.nav-item b{font-size:.66rem}
   #shop{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:3px}
@@ -481,8 +481,7 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 
 /* 初めて遊ぶ人にも分かりやすい共通UI */
 .sound-control{justify-content:flex-end}
-#menuToggle{position:relative;width:42px;height:38px;min-height:38px;padding:0;font-size:1.25rem;font-weight:900}
-.game-menu{width:min(224px,calc(100vw - 24px));padding:10px;right:max(12px,calc((100vw - 536px)/2))}
+.game-menu{width:min(224px,calc(100vw - 24px));padding:10px;right:max(12px,calc((100vw - 536px)/2));top:auto;bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .game-menu button{min-height:40px;padding:7px 10px;font-size:.88rem}
 .menu-notice-dot{float:right;color:#ff6262;font-size:.8rem;line-height:1.5;text-shadow:0 0 8px #ff6262}
 .menu-notice-dot[hidden]{display:none}
@@ -505,13 +504,14 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 <body>
 <main>
 <h1>クリスタル・ブラスト</h1>
-<div class="sound-control"><button id="menuToggle" type="button" aria-expanded="false" aria-controls="gameMenu" aria-label="メニューを開く">☰</button><button id="soundToggle" type="button" aria-pressed="true">🔊 音 ON</button></div>
+<div class="sound-control"><button id="soundToggle" type="button" aria-pressed="true">🔊 音 ON</button></div>
 <div id="gameMenu" class="game-menu" hidden><div class="game-menu-head"><b>メニュー</b><button id="menuClose" type="button">閉じる ✕</button></div><button id="menuAnnouncements" type="button">📢 お知らせ <span id="announcementDot" class="menu-notice-dot" hidden>●</span></button><button id="menuDaily" type="button">📜 デイリーミッション・称号</button><button id="menuLogin" type="button">🎁 ログインボーナス</button></div>
 <nav id="bottomNav" aria-label="メインメニュー">
+  <button id="navMenu" class="nav-item" type="button" aria-expanded="false" aria-controls="gameMenu"><span>☰</span><b>メニュー</b></button>
+  <button id="navChar" class="nav-item"><span>👤</span><b>キャラ</b></button>
   <button id="navMap" class="nav-item active" aria-current="page"><span>🗺️</span><b>冒険</b></button>
-  <button id="navGacha" class="nav-item"><span>✨</span><b>ガチャ</b></button>
   <button id="navShop" class="nav-item"><span>🛍️</span><b>ショップ</b></button>
-  <button id="navDex" class="nav-item"><span>📖</span><b>図鑑</b></button>
+  <button id="navGacha" class="nav-item"><span>✨</span><b>ガチャ</b></button>
 </nav>
 <section id="map" hidden>
 <div class="top"><span>エリア選択</span><span class="coin-display">🪙 <b id="coin">0</b><small>コイン</small></span></div>
@@ -896,7 +896,7 @@ $('devToggle').onclick=()=>{devMode=!devMode;try{localStorage.setItem('cb_dev_mo
 function setGachaPage(page){const event=page==='event';$('gachaPermanentPage').hidden=event;$('gachaEventPage').hidden=!event;$('gachaTabPermanent').classList.toggle('active',!event);$('gachaTabEvent').classList.toggle('active',event);$('gachaTabPermanent').setAttribute('aria-selected',String(!event));$('gachaTabEvent').setAttribute('aria-selected',String(event));}
 $('gachaTabPermanent').onclick=()=>setGachaPage('permanent');$('gachaTabEvent').onclick=()=>setGachaPage('event');
 function setNav(active){
-  ['navMap','navGacha','navShop','navDex'].forEach(id=>{
+  ['navMenu','navChar','navMap','navShop','navGacha'].forEach(id=>{
     const b=$(id),on=id===active;b.classList.toggle('active',on);
     if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
   });
@@ -909,7 +909,7 @@ function showGacha(){
 }
 function showDex(){
   startMusic('map');$('map').hidden=true;$('gc').hidden=true;$('gachaReveal').hidden=true;$('shop').hidden=true;$('game').hidden=true;
-  $('dx').hidden=false;$('bottomNav').hidden=false;setNav('navDex');dxDraw();window.scrollTo(0,0);
+  $('dx').hidden=false;$('bottomNav').hidden=false;setNav('navChar');dxDraw();window.scrollTo(0,0);
 }
 function dlcConditionMet(){return Array.from({length:100},(_,i)=>!!prog[i]).every(Boolean);}
 function unlockDlcByProgress(){if(!G.dlc&&dlcConditionMet()){G.dlc=1;saveG();return true;}return false;}
@@ -944,7 +944,7 @@ function showShop(){
 $('navMap').onclick=()=>showMap();
 $('navGacha').onclick=showGacha;
 $('navShop').onclick=showShop;
-$('navDex').onclick=showDex;
+$('navChar').onclick=showDex;
 $('g1').onclick=()=>gacha('1');$('gTicket').onclick=()=>gacha('t11');$('gTicket1').onclick=()=>gacha('ticket1');$('gachaSkip').onclick=()=>{skip=true;if(crystalTapResolver){const done=crystalTapResolver;crystalTapResolver=null;done();}};$('gachaBack').onclick=showGacha;
 function clearSel(){if(sel!==null){const t=at(sel);if(t)t.el.classList.remove('sel');sel=null;}}
 async function attempt(a,b){
@@ -1098,7 +1098,7 @@ function showAtlas(){
   $('worldAtlas').hidden=false;
 }
 $('atlasOpen').onclick=showAtlas;$('atlasClose').onclick=()=>$('worldAtlas').hidden=true;$('loginBonusClose').onclick=()=>$('loginBonusModal').hidden=true;$('loginBonusClaim').onclick=claimLoginBonus;
-$('menuToggle').onclick=()=>{const open=$('gameMenu').hidden;$('gameMenu').hidden=!open;$('menuToggle').setAttribute('aria-expanded',String(open));};$('menuClose').onclick=()=>{$('gameMenu').hidden=true;$('menuToggle').setAttribute('aria-expanded','false');};$('menuAnnouncements').onclick=()=>{ $('gameMenu').hidden=true;$('menuToggle').setAttribute('aria-expanded','false');$('announcementModal').hidden=false;};$('announcementClose').onclick=()=>$('announcementModal').hidden=true;$('menuDaily').onclick=()=>{ $('gameMenu').hidden=true;$('menuToggle').setAttribute('aria-expanded','false');showMissions();};$('menuLogin').onclick=()=>{$('gameMenu').hidden=true;$('menuToggle').setAttribute('aria-expanded','false');showLoginBonus();};
+$('navMenu').onclick=()=>{const open=$('gameMenu').hidden;$('gameMenu').hidden=!open;$('navMenu').setAttribute('aria-expanded',String(open));};$('menuClose').onclick=()=>{$('gameMenu').hidden=true;$('navMenu').setAttribute('aria-expanded','false');};$('menuAnnouncements').onclick=()=>{ $('gameMenu').hidden=true;$('navMenu').setAttribute('aria-expanded','false');$('announcementModal').hidden=false;};$('announcementClose').onclick=()=>$('announcementModal').hidden=true;$('menuDaily').onclick=()=>{ $('gameMenu').hidden=true;$('navMenu').setAttribute('aria-expanded','false');showMissions();};$('menuLogin').onclick=()=>{$('gameMenu').hidden=true;$('navMenu').setAttribute('aria-expanded','false');showLoginBonus();};
 function showMap(){startMusic('map');ensureDailyMissions();unlockDlcByProgress();$('worldAtlas').hidden=true;$('gc').hidden=true;$('gachaReveal').hidden=true;$('dx').hidden=true;$('shop').hidden=true;$('coin').textContent=devMode?'∞':G.coin;over=true;$('game').hidden=true;$('map').hidden=false;$('bottomNav').hidden=false;setNav('navMap');$('ov').classList.remove('on');
   const W=$('world'),nd=$('nodes'),a=Math.max(0,Math.min(areaView,G.dlc?10:latestArea())),base=a*10,mobile=window.matchMedia('(max-width:600px)').matches,SP=72,H=10*SP+160,Y=j=>H-80-j*SP;
   areaView=a;$('areaName').textContent=AR[a][0];$('areaState').textContent='エリア '+(a+1)+' / '+AR.length+'　｜　'+(prog[base+9]?'★ エリアクリア':'攻略中');
