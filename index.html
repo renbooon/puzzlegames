@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>パズルゲームズ</title>
+<meta name="claude:search" content="写真ジグソーパズルとクリスタル・ブラスト（3マッチパズル）を選んで遊べるメニュー。ホーム画面に追加できる。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c302b">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="パズル"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
+<style>
+:root{--felt:#2c4a43;--panel:#eef2ef;--ink:#16211e;--sub:#52615c;--accent:#e9a820;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--felt:#1c302b;--panel:#1a2623;--ink:#e8efec;--sub:#9fb0aa;--accent:#f0b73a}}
+:root[data-theme="dark"]{--felt:#1c302b;--panel:#1a2623;--ink:#e8efec;--sub:#9fb0aa;--accent:#f0b73a}
+*{box-sizing:inherit}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI","Noto Sans JP",Meiryo,sans-serif;line-height:1.6;-webkit-tap-highlight-color:transparent;
+background:radial-gradient(ellipse at 50% 20%,rgba(255,255,255,.1),transparent 65%),var(--felt)}
+main{max-width:520px;margin:0 auto;padding:20px 14px}
+h1{font-family:"Shippori Mincho","Yu Mincho",serif;font-weight:800;font-size:clamp(1.7rem,7vw,2.3rem);letter-spacing:.12em;color:#eef4f1;margin:10px 0 18px;text-align:center;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+a.card{display:block;background:var(--panel);color:var(--ink);text-decoration:none;border-radius:16px;padding:18px 20px;margin-bottom:14px;box-shadow:0 8px 20px rgba(0,0,0,.3);border:2px solid transparent}
+a.card:active,a.card:focus-visible{border-color:var(--accent);outline:none}
+a.card b{display:block;font-family:"Shippori Mincho",serif;font-size:1.35rem;letter-spacing:.06em}
+a.card span{color:var(--sub);font-size:.92rem}
+.how{color:#c8d8d2;font-size:.85rem;margin-top:22px}
+.how b{color:#eef4f1}
+button.card{width:100%;text-align:left;font:inherit;cursor:pointer;border:2px solid var(--accent);background:var(--panel);color:var(--ink);border-radius:16px;padding:18px 20px;margin-bottom:14px;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+button.card[hidden]{display:none}
+button.card b{display:block;font-family:"Shippori Mincho",serif;font-size:1.35rem;letter-spacing:.06em}
+button.card span{color:var(--sub);font-size:.92rem}
+</style></head><body><main>
+<h1>パズルゲームズ</h1>
+<a class="card" href="jigsaw.html"><b>写真ジグソーパズル</b><span>好きな写真でジグソーパズル。3×3〜10×10のピース数が選べます。</span></a>
+<a class="card" href="crystal-blast.html"><b>クリスタル・ブラスト</b><span>宝石を入れ替えて連鎖で木箱を壊す、全100コースのパズル。</span></a>
+<button id="inst" class="card" type="button" hidden><b>アプリとしてインストール</b><span>ホーム画面にアイコンが追加されて、ワンタップで起動できます。</span></button>
+</main>
+<script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+<script>var dp=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;document.getElementById('inst').hidden=false;});
+document.getElementById('inst').onclick=function(){if(!dp)return;dp.prompt();dp.userChoice.then(function(){dp=null;document.getElementById('inst').hidden=true;});};
+addEventListener('appinstalled',function(){document.getElementById('inst').hidden=true;});</script>
+</body></html>
