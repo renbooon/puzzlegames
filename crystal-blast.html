@@ -642,6 +642,39 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c302b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="パズル"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
 <style>
 #cbAnnouncementAdmin{margin-top:10px;padding:10px;border:1px solid #d5b77c;border-radius:10px;background:#0002;color:var(--ink)}
+
+/* Firebaseお知らせ管理：PCでは横並び、スマホでは縦並び */
+#devAnnouncementControls{width:100%;box-sizing:border-box}
+#cbAnnouncementAdmin{width:100%;max-width:100%;box-sizing:border-box;margin-top:10px;padding:14px;border:1px solid #d5b77c;border-radius:12px;background:var(--panel);color:var(--ink);display:block}
+#cbAnnouncementAdmin h3{margin:2px 0 10px;color:var(--ink);font-size:1.05rem}
+#cbAnnouncementAdmin #cbAnnouncementEditor{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);grid-template-rows:auto auto;align-items:start;gap:10px 14px}
+#cbAnnouncementAdmin #cbAnnouncementEditor[hidden],#cbAnnouncementAdmin #cbAnnouncementLogin[hidden]{display:none!important}
+#cbAnnouncementAdmin .cb-admin-grid{grid-column:1;grid-row:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#cbAnnouncementAdmin label{display:flex;min-width:0;flex-direction:column;gap:5px;font-size:.85rem;color:var(--ink)}
+#cbAnnouncementAdmin input,#cbAnnouncementAdmin select,#cbAnnouncementAdmin textarea{box-sizing:border-box;width:100%;min-width:0;min-height:40px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit;font-size:.9rem}
+#cbAnnouncementAdmin textarea{min-height:116px;resize:vertical}
+#cbAnnouncementAdmin .cb-wide{grid-column:1/-1}
+#cbAnnouncementAdmin .cb-actions{grid-column:1;grid-row:2;display:flex;gap:8px;flex-wrap:wrap;margin-top:0}
+#cbAnnouncementAdmin .cb-actions button{flex:1 1 130px;min-height:42px}
+#cbAnnouncementAdmin .cb-admin-list{grid-column:2;grid-row:1/3;display:grid;align-content:start;gap:8px;margin-top:0;max-height:410px;overflow:auto;padding-right:4px}
+#cbAnnouncementAdmin .cb-admin-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--panel);font-size:.85rem}
+#cbAnnouncementAdmin .cb-admin-item span{min-width:0;overflow-wrap:anywhere}
+#cbAnnouncementAdmin .cb-admin-item button{min-height:36px;padding:5px 10px;font-size:.8rem}
+#cbAnnouncementAdmin .cb-status{font-size:.85rem;color:var(--sub);margin:8px 0}
+#cbAnnouncementAdmin .cb-login-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end}
+#cbAnnouncementAdmin .cb-login-row .cb-actions{grid-column:1/-1}
+@media(max-width:760px){
+ #cbAnnouncementAdmin{padding:11px}
+ #cbAnnouncementAdmin #cbAnnouncementEditor{grid-template-columns:minmax(0,1fr);grid-template-rows:auto}
+ #cbAnnouncementAdmin .cb-admin-grid,#cbAnnouncementAdmin .cb-actions,#cbAnnouncementAdmin .cb-admin-list{grid-column:1;grid-row:auto}
+ #cbAnnouncementAdmin .cb-admin-list{max-height:280px}
+ #cbAnnouncementAdmin .cb-login-row{grid-template-columns:minmax(0,1fr)}
+ #cbAnnouncementAdmin .cb-login-row .cb-actions{grid-column:1}
+}
+@media(max-width:420px){
+ #cbAnnouncementAdmin .cb-admin-grid{grid-template-columns:minmax(0,1fr)}
+ #cbAnnouncementAdmin .cb-wide{grid-column:auto}
+}
 #cbAnnouncementAdmin h3{margin:2px 0 8px;color:var(--ink);font-size:1rem}
 #cbAnnouncementAdmin .cb-admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 #cbAnnouncementAdmin label{display:flex;flex-direction:column;gap:3px;font-size:.75rem;color:var(--ink)}
