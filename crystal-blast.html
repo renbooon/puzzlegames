@@ -504,8 +504,9 @@ let onOb=init,prog={},all=false,pick=0,areaView=0;
 try{prog=JSON.parse(localStorage.getItem('cb_prog')||'{}')||{};}catch(e){}
 function save(i,s){prog[i]=Math.max(prog[i]||0,s);try{localStorage.setItem('cb_prog',JSON.stringify(prog));}catch(e){}}
 const isOpen=i=>all||i==0||prog[i-1]>0;
-const areaOpen=a=>all||a===0||!!prog[a*10-1];
+const areaOpen=a=>a>=0&&a<AR.length&&(all||a===0||!!prog[a*10-1]);
 function latestArea(){let a=0;for(let n=1;n<AR.length;n++){if(areaOpen(n))a=n;else break;}return a;}
+areaView=latestArea();
 function goalsText(c){const t=['木箱を'+c.c+'個壊す'+((c.h2||c.h3)?'（'+(c.h2?'2回で壊れる箱'+c.h2+'個':'')+(c.h2&&c.h3?'・':'')+(c.h3?'鉄箱'+c.h3+'個（3回）':'')+'を含む）':'')];
   (c.col||[]).forEach(([a,n])=>t.push(CN[a]+'のブロックを'+n+'個集める'));
   if(c.y)t.push('ひよこ'+c.y+'羽を一番下まで運ぶ（下のブロックを消して落とす）');
