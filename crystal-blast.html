@@ -232,6 +232,9 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 }
 
 
+/* DLCショップ */
+.dlc-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;margin-bottom:7px;border:2px solid #9a79d8;border-radius:12px;background:linear-gradient(120deg,rgba(55,38,86,.96),rgba(28,35,62,.96));color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.dlc-card b{display:block;font-size:.95rem}.dlc-card small{display:block;color:#e0d7f6;font-size:.7rem;line-height:1.4}.dlc-card button{flex:0 0 auto;background:#d9c2ff;color:#24143d;border-color:#c5a5ff;font-weight:800}.dlc-card button:disabled{opacity:.45}
 /* キャラショップ */
 .shop-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-content:start}
 .shop-item{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 4px;border:2px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);text-align:center}
@@ -244,8 +247,9 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
   #bottomNav{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding-left:7px;padding-right:7px}
   .nav-item{min-height:46px}
   .nav-item span{font-size:1rem}.nav-item b{font-size:.66rem}
-  #shop{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:5px}
+  #shop{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:3px}
   #shop[hidden]{display:none}
+  .dlc-card{flex:0 0 auto;padding:6px 8px;margin:0;border-radius:9px;gap:6px}.dlc-card b{font-size:.78rem}.dlc-card small{font-size:.58rem}.dlc-card button{min-height:30px;padding:3px 7px;font-size:.65rem}
   .shop-grid{flex:1;min-height:0;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:5px}
   .shop-item{padding:3px 2px;gap:1px;border-radius:8px}
   .shop-art{height:clamp(32px,7vh,54px)}
@@ -279,7 +283,7 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 <div class="hud"><button id="g0" class="primary">今日の無料10連</button><button id="g1">1連（10コイン）</button><button id="g11">11連（100コイン・SR以上1体確定）</button></div>
 <p class="sub">確率：R 85％・SR 10％・SSR 5％。R＝ロケット・爆弾をつくる／SR＝ミラーボールをつくる／SSR＝色を変える。キャラは1回使うと消えます。コインはスコア50点で1コイン貯まります。</p>
 <div id="gstage"></div><div id="gres" class="cards"></div></section>
-<section id="shop" hidden><div class="top"><span>キャラショップ　コイン <b id="shopCoin">0</b></span></div><p class="sub">コインで好きなキャラを確実に入手できます。購入したキャラは図鑑にも登録されます。</p><div id="shopGrid" class="shop-grid"></div></section>
+<section id="shop" hidden><div class="top"><span>ショップ　コイン <b id="shopCoin">0</b></span></div><p class="sub">キャラクターや追加コンテンツを入手できます。</p><div id="dlcCard" class="dlc-card"></div><div id="shopGrid" class="shop-grid"></div></section>
 <section id="dx" hidden><div class="top"><span>キャラ図鑑</span></div>
 <p class="sub">入手したキャラが登録されます。初めて入手したキャラは、報酬のコインを1回だけ受け取れます。</p><div id="dex"></div></section>
 <div id="game" hidden>
@@ -406,7 +410,7 @@ function hud(){cmUpdate();$('lv').textContent=cur+1;$('mv').textContent=moves;$(
 const done=()=>goal.crate<=0&&Object.values(goal.cols).every(n=>n<=0)&&(!goal.sc||score>=goal.sc)&&goal.rk<=0&&goal.b<=0&&goal.m<=0&&(!goal.ch||goal.chOK)&&goal.y<=0;
 function overlay(t,m,b,fn){$('ot').textContent=t;$('om').textContent=m;$('ob').textContent=b;onOb=fn;$('ov').classList.add('on');over=true;}
 async function finish(){
-  if(done()){beep(784);const cs=CS[cur],s=1+(moves>=cs.mv*.15)+(moves>=cs.mv*.3),nx=cur+1<CS.length,boss=cur%10===9;save(cur,s);overlay(boss&&nx?'エリアクリア！':'クリア！','★'.repeat(s)+'☆'.repeat(3-s)+'　スコア '+score+'（コイン +'+earn()+'）'+(boss&&nx?'　次のエリアが解放された！':''),boss&&nx?'次のエリアへ':nx?'次のコースへ':'マップへ',()=>{if(boss&&nx){areaView=Math.floor((cur+1)/10);showMap();}else if(nx){pickCompanion(k=>{comp=k;go(cur+1);});}else showMap();});busy=false;return;}
+  if(done()){beep(784);const cs=CS[cur],s=1+(moves>=cs.mv*.15)+(moves>=cs.mv*.3),nx=cur+1<CS.length,boss=cur%10===9;save(cur,s);const newDlc=unlockDlcByProgress(),bossNext=boss&&nx&&cur<100;overlay(bossNext?'エリアクリア！':'クリア！','★'.repeat(s)+'☆'.repeat(3-s)+'　スコア '+score+'（コイン +'+earn()+'）'+(bossNext?'　次のエリアが解放された！':newDlc?'　通常コース全制覇！激むずDLCが無料解放された！':''),bossNext?'次のエリアへ':nx?'次のコースへ':'マップへ',()=>{if(bossNext){areaView=Math.floor((cur+1)/10);showMap();}else if(nx){pickCompanion(k=>{comp=k;go(cur+1);});}else showMap();});busy=false;return;}
   if(moves<=0){overlay('残念…','手数がなくなりました。（コイン +'+earn()+'）','もう一度あそぶ',init);busy=false;return;}
   if(!hasMove()){toast('手詰まりなので並べ替えます');reshuffle();}
   busy=false;}
@@ -546,8 +550,16 @@ function showDex(){
   $('map').hidden=true;$('gc').hidden=true;$('shop').hidden=true;$('game').hidden=true;
   $('dx').hidden=false;$('bottomNav').hidden=false;setNav('navDex');dxDraw();window.scrollTo(0,0);
 }
+function dlcConditionMet(){return Array.from({length:100},(_,i)=>!!prog[i]).every(Boolean);}
+function unlockDlcByProgress(){if(!G.dlc&&dlcConditionMet()){G.dlc=1;saveG();return true;}return false;}
 function shopDraw(){
   const grid=$('shopGrid');grid.innerHTML='';$('shopCoin').textContent=G.coin;
+  unlockDlcByProgress();
+  const cleared=Array.from({length:100},(_,i)=>!!prog[i]).filter(Boolean).length,card=$('dlcCard');
+  card.innerHTML='<div><b>🌌 激むずコース DLC</b><small>全10コースの超高難易度エリア<br>無料解放条件：通常100コースをすべてクリア（'+cleared+'/100）</small></div><button type="button">'+(G.dlc?'解放済み・エリアへ':'🪙 5,000で購入')+'</button>';
+  const dlcButton=card.querySelector('button');
+  dlcButton.disabled=!G.dlc&&G.coin<5000;
+  dlcButton.onclick=()=>{if(G.dlc){areaView=10;showMap();return;}if(G.coin<5000)return;G.coin-=5000;G.dlc=1;saveG();areaView=10;showMap();};
   const prices={R:80,SR:500,SSR:1800};
   Object.keys(CH).forEach(k=>{
     const c=CH[k],price=prices[c.r],owned=G.inv[k]||0,el=document.createElement('div');
@@ -624,12 +636,25 @@ const CS=Array.from({length:100},(_,i)=>{const a=i/10|0,j=i%10,d=i/99,boss=j==9;
   if(j==8){o.col=[c1(),[(i+2)%o.nc,6+Math.round(d*10)]];if(i>=6)o.lk=1+(a>>1);}
   if(boss){o.col=[[i%o.nc,12+Math.round(d*14)]];o.lk=2+(a>>1);o.sc=1500+Math.round(d*3000);if(i>=12){o.sd=1;o.wb=3;o.wd=2;}if(i>=9)o.y=1+(a>>2);}
   return o;});
+AR.push(['激むず','#251c3d']);
+CS.push(
+  {n:'深淵・試練 I',a:10,mv:17,c:15,nc:8,h2:5,h3:2,col:[[0,18],[3,16]],lk:2,sc:2600,rk:2},
+  {n:'深淵・試練 II',a:10,mv:16,c:16,nc:8,h2:6,h3:3,col:[[1,20]],y:2,wd:3,sc:3000,b:2},
+  {n:'深淵・試練 III',a:10,mv:16,c:17,nc:8,h2:6,h3:3,col:[[2,19],[6,14]],lk:3,sc:3400,ch:4},
+  {n:'深淵・試練 IV',a:10,mv:15,c:18,nc:8,h2:7,h3:4,col:[[3,22]],sd:1,wb:3,wd:3,sc:3800,rk:3},
+  {n:'深淵・試練 V',a:10,mv:15,c:18,nc:8,h2:7,h3:4,col:[[4,22],[7,16]],lk:4,sc:4200,mb:1},
+  {n:'深淵・試練 VI',a:10,mv:15,c:19,nc:8,h2:8,h3:4,col:[[5,24]],y:3,wd:4,sc:4600,b:3},
+  {n:'深淵・試練 VII',a:10,mv:15,c:20,nc:8,h2:8,h3:5,col:[[6,24],[0,18]],lk:4,sd:1,wb:3,sc:5000,ch:5},
+  {n:'深淵・試練 VIII',a:10,mv:14,c:20,nc:8,h2:9,h3:5,col:[[7,26]],sd:2,wb:4,wd:4,sc:5400,rk:4,b:2},
+  {n:'深淵・試練 IX',a:10,mv:14,c:21,nc:8,h2:9,h3:5,col:[[0,25],[4,20]],lk:5,sd:1,wb:4,sc:5800,mb:2},
+  {n:'深淵の覇者',a:10,mv:14,c:22,nc:8,h2:10,h3:6,col:[[1,28],[5,22]],lk:5,sd:2,wb:4,wd:4,y:3,sc:6500,rk:4,b:3,mb:2,ch:5}
+);
 const CN=['赤','青','緑','黄','紫','ピンク','水色','橙'],AN=AR.map(x=>x[0]),LV=['入門','初級','初級','中級','中級','上級','上級','超上級','超上級','極'];
 let onOb=init,prog={},all=false,pick=0,areaView=0;
 try{prog=JSON.parse(localStorage.getItem('cb_prog')||'{}')||{};}catch(e){}
 function save(i,s){prog[i]=Math.max(prog[i]||0,s);try{localStorage.setItem('cb_prog',JSON.stringify(prog));}catch(e){}}
-const isOpen=i=>all||i==0||prog[i-1]>0;
-const areaOpen=a=>a>=0&&a<AR.length&&(all||a===0||!!prog[a*10-1]);
+const isOpen=i=>all||(i>=100?!!G.dlc&&(i===100||!!prog[i-1]):i===0||!!prog[i-1]);
+const areaOpen=a=>a>=0&&a<AR.length&&(all||a===0||(a===10?!!G.dlc:!!prog[a*10-1]));
 function latestArea(){let a=0;for(let n=1;n<AR.length;n++){if(areaOpen(n))a=n;else break;}return a;}
 areaView=latestArea();
 function goalsText(c){const t=['木箱を'+c.c+'個壊す'+((c.h2||c.h3)?'（'+(c.h2?'2回で壊れる箱'+c.h2+'個':'')+(c.h2&&c.h3?'・':'')+(c.h3?'鉄箱'+c.h3+'個（3回）':'')+'を含む）':'')];
@@ -642,14 +667,15 @@ function goalsText(c){const t=['木箱を'+c.c+'個壊す'+((c.h2||c.h3)?'（'+(
   t.push('おまけ（全コース共通）：ロケットか爆弾を'+EV[0]+'個つくるたびに手数+'+EV[1]);
   if(c.nc>5)t.push('ブロックは'+c.nc+'色');
   if(c.sc)t.push('スコア'+c.sc+'以上');if(c.rk)t.push(SPI('h')+SPI('v')+' ロケットを'+c.rk+'回発動させる');if(c.b)t.push(SPI('b')+' 爆弾を'+c.b+'回発動させる');if(c.mb)t.push(SPI('m')+' ミラーボールを'+c.mb+'回発動させる');if(c.ch)t.push('1手で'+c.ch+'連鎖させる');return t;}
-function info(i,ig){pick=i;$('go').hidden=!!ig;const c=CS[i];$('in').textContent=(i+1)+'. '+c.n;$('ia').textContent=AN[c.a]+'・'+LV[c.a]+'　手数 '+c.mv;$('ig').innerHTML=goalsText(c).map(t=>'<li>'+t+'</li>').join('');$('info').hidden=false;}
+function info(i,ig){pick=i;$('go').hidden=!!ig;const c=CS[i];$('in').textContent=(i+1)+'. '+c.n;$('ia').textContent=AN[c.a]+'・'+(LV[c.a]||'激むず')+'　手数 '+c.mv;$('ig').innerHTML=goalsText(c).map(t=>'<li>'+t+'</li>').join('');$('info').hidden=false;}
 function go(i){cur=i;$('map').hidden=true;$('gc').hidden=true;$('dx').hidden=true;$('shop').hidden=true;$('game').hidden=false;$('bottomNav').hidden=true;init();window.scrollTo(0,0);}
-function showMap(){$('gc').hidden=true;$('dx').hidden=true;$('shop').hidden=true;$('coin').textContent=G.coin;over=true;$('game').hidden=true;$('map').hidden=false;$('bottomNav').hidden=false;setNav('navMap');$('ov').classList.remove('on');
-  const W=$('world'),nd=$('nodes'),a=Math.max(0,Math.min(areaView,latestArea())),base=a*10,mobile=window.matchMedia('(max-width:600px)').matches,SP=mobile?1:72,H=mobile?Math.max(260,Math.min(420,window.innerHeight-360)):10*SP+160,Y=j=>mobile?H-34-Math.floor(j/2)*((H-68)/4):H-80-j*SP;
+function showMap(){unlockDlcByProgress();$('gc').hidden=true;$('dx').hidden=true;$('shop').hidden=true;$('coin').textContent=G.coin;over=true;$('game').hidden=true;$('map').hidden=false;$('bottomNav').hidden=false;setNav('navMap');$('ov').classList.remove('on');
+  const W=$('world'),nd=$('nodes'),a=Math.max(0,Math.min(areaView,G.dlc?10:latestArea())),base=a*10,mobile=window.matchMedia('(max-width:600px)').matches,SP=mobile?1:72,H=mobile?Math.max(260,Math.min(420,window.innerHeight-360)):10*SP+160,Y=j=>mobile?H-34-Math.floor(j/2)*((H-68)/4):H-80-j*SP;
   areaView=a;$('areaName').textContent=AR[a][0];$('areaState').textContent='エリア '+(a+1)+' / '+AR.length+'　｜　'+(prog[base+9]?'★ エリアクリア':'攻略中');
-  $('areaPrev').disabled=a===0;$('areaNext').disabled=!areaOpen(a+1);
+  $('areaPrev').disabled=a===0;$('areaNext').disabled=G.dlc?a===10:!areaOpen(a+1);
+  $('areaNext').textContent=G.dlc?'激むずDLCへ':'次のエリア';
   $('areaPrev').onclick=()=>{if(areaView>0){areaView--;showMap();}};
-  $('areaNext').onclick=()=>{if(areaOpen(areaView+1)){areaView++;showMap();}};
+  $('areaNext').onclick=()=>{if(G.dlc){areaView=10;showMap();}else if(areaOpen(areaView+1)){areaView++;showMap();}};
   W.style.aspectRatio='auto';W.style.height=H+'px';W.style.maxHeight='72vh';$('tr').setAttribute('viewBox','0 0 100 '+H);
   W.style.background='linear-gradient('+AR[a][1]+','+AR[a][1]+')';
   const pts=Array.from({length:10},(_,j)=>[mobile?(j%2===0?27:73):Math.round((50+34*Math.sin((base+j)*.85))*10)/10,Y(j)]);
