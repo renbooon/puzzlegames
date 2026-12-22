@@ -1116,7 +1116,7 @@ function init(){
   $('cname').textContent=(cur+1)+'. '+cs.n;
   $('cm').innerHTML=comp?art(comp):'';
   if(!hasMove())reshuffle();hud();}
-const AR=[['草原','#78a85a'],['森','#2f6a49'],['洞窟','#4a4f5c'],['砂漠','#b8955a'],['雪山','#7fa3bf'],['海辺','#3a7ca5'],['火山','#7a3b2e'],['空の城','#6a5fa8'],['魔王城','#41365b'],['深淵','#1d1830']],
+const AR=[['はじまりの草原','#78a85a'],['森','#2f6a49'],['洞窟','#4a4f5c'],['砂漠','#b8955a'],['雪山','#7fa3bf'],['海辺','#3a7ca5'],['火山','#7a3b2e'],['空の城','#6a5fa8'],['魔王城','#41365b'],['深淵','#1d1830']],
 SUF=['の入口','の小道','の広場','の橋','の迷路','の丘','の泉','の塔','の回廊','の主'];
 const CS=Array.from({length:100},(_,i)=>{const a=i/10|0,j=i%10,d=i/99,boss=j==9;
   const o={n:AR[a][0]+SUF[j],a,mv:Math.max(16,24-Math.round(d*7))+(boss?2:0),c:4+Math.round(d*11)+(boss?2:0)};
@@ -1152,6 +1152,8 @@ const CS=Array.from({length:100},(_,i)=>{const a=i/10|0,j=i%10,d=i/99,boss=j==9;
     if(o.y)o.y=Math.min(o.y,2);
   }
   return o;});
+// エリア1「はじまりの草原」：物語に合わせた固有ステージ名
+['草原の入口','風そよぐ小道','花咲く丘','古びた石橋','緑の泉','風車の平原','忘れられた遺跡','星晶の小道','眠れる祭壇','草原の守護者'].forEach((name,i)=>{CS[i].n=name;});
 AR.push(['激むず','#251c3d']);
 CS.push(
   {n:'深淵・試練 I',a:10,mv:26,c:12,nc:6,h2:3,h3:1,col:[[0,12]],lk:1,sc:2000,rk:1},
@@ -1264,7 +1266,7 @@ function showMap(){startMusic('map');ensureDailyMissions();unlockDlcByProgress()
   W.style.setProperty('--area-color',AR[a][1]);W.dataset.area=String(a);W.style.background='';
   const pts=Array.from({length:10},(_,j)=>[50,Y(j)]);
   const pointString=pts.map(p=>p.join(',')).join(' ');$('trail').setAttribute('points',pointString);
-  const scenerySets=[['🌳','🌲','🪨','🌿','🌳','🪵'],['🌲','🍄','🌳','🦋','🌲','🌿'],['🪨','💎','🕯️','🪨','💠','🪨'],['🌵','🏜️','🦂','🌴','🌵','🪨'],['❄️','🏔️','🌲','🧊','❄️','🏔️'],['🐚','🌊','⛵','🪸','🐬','🌴'],['🌋','🔥','🪨','♨️','🌋','💥'],['☁️','🏰','🕊️','⭐','☁️','🏰'],['🏰','🗝️','🦇','🕯️','🏰','💀'],['🌌','🔮','🪐','✨','🌑','💫'],['💜','🔮','🕳️','🪄','💜','✨']];
+  const scenerySets=[['🌼','🌳','🦋','🌿','🌻','🌾'],['🌲','🍄','🌳','🦋','🌲','🌿'],['🪨','💎','🕯️','🪨','💠','🪨'],['🌵','🏜️','🦂','🌴','🌵','🪨'],['❄️','🏔️','🌲','🧊','❄️','🏔️'],['🐚','🌊','⛵','🪸','🐬','🌴'],['🌋','🔥','🪨','♨️','🌋','💥'],['☁️','🏰','🕊️','⭐','☁️','🏰'],['🏰','🗝️','🦇','🕯️','🏰','💀'],['🌌','🔮','🪐','✨','🌑','💫'],['💜','🔮','🕳️','🪄','💜','✨']];
   const scenery=(scenerySets[a]||scenerySets[10]);$('mapScenery').innerHTML=scenery.map((v,n)=>'<span class="map-landmark" style="left:'+(n%2?83:17)+'%;top:'+(100+n*145)+'px"><i>'+v+'</i></span>').join('');nd.innerHTML='';let nowEl=null;
   for(let j=0;j<10;j++){const i=base+j,c=CS[i],op=isOpen(i),bs=j===9,b=document.createElement('button');
     b.className='node'+(bs?' boss':'')+(prog[i]?' clr':'')+(op?'':' lock')+(op&&!prog[i]&&nowEl===null?' now':'');
