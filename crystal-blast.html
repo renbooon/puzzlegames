@@ -1373,7 +1373,8 @@ $('go').onclick=()=>{$('info').hidden=true;pickCompanion(k=>{comp=k;go(pick);});
 $('allStageToggle').onclick=()=>{if(!devMode)return;all=!all;updateDevPanel();showMap();};
 $('newYearStageEntry').onclick=()=>info(110);
 
-window.addEventListener('cb-announcements-updated',()=>{updateAnnouncementDot();if(!$('announcementModal').hidden)renderAnnouncements();});\nwindow.addEventListener('cb-event-config-updated',()=>{if(!$('map').hidden)showMap();if(!$('gachaEventPage').hidden)renderNewYearEvent();});
+window.addEventListener('cb-announcements-updated',()=>{updateAnnouncementDot();if(!$('announcementModal').hidden)renderAnnouncements();});
+window.addEventListener('cb-event-config-updated',()=>{if(!$('map').hidden)showMap();if(!$('gachaEventPage').hidden)renderNewYearEvent();});
 processLoginBonus();updateDevPanel();updateSoundButton();showMap();checkForNewAnnouncements();
 })();
 </script>
