@@ -647,6 +647,8 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 #cbAnnouncementAdmin h3{margin:2px 0 8px;font-size:1rem}
 #cbAdminLauncher{position:fixed;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:1400;min-height:40px;padding:7px 12px;border:1px solid #d5b77c;border-radius:999px;background:#203b32;color:#fff4d7;font-size:.78rem;box-shadow:0 4px 16px #0005}
 #cbAnnouncementAdmin #cbAnnouncementEditor[hidden],#cbAnnouncementAdmin #cbAnnouncementLogin[hidden]{display:none!important}
+#cbAnnouncementAdmin .cb-login-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:end;min-width:0}
+#cbAnnouncementAdmin .cb-login-row .cb-actions{grid-column:1/-1}
 #cbAnnouncementAdmin .cb-admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}
 #cbAnnouncementAdmin label{display:flex;min-width:0;flex-direction:column;gap:4px;font-size:.8rem}
 #cbAnnouncementAdmin input,#cbAnnouncementAdmin select,#cbAnnouncementAdmin textarea{box-sizing:border-box;width:100%;min-width:0;min-height:38px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit;font-size:.85rem}
@@ -662,7 +664,7 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 #cbAnnouncementAdmin #cbAdminEventSection[hidden],#cbAnnouncementAdmin #cbAdminNewsSection[hidden]{display:none!important}
 #cbAnnouncementAdmin #cbAdminEventStatus{padding:8px;border:1px solid var(--line);border-radius:8px}
 #cbAnnouncementAdmin #cbAdminTabEvent[aria-pressed="true"],#cbAnnouncementAdmin #cbAdminTabNews[aria-pressed="true"]{border-color:#d5b77c;background:#4d654f;color:#fff}
-@media(max-width:760px){#cbAnnouncementAdmin>div{max-height:92dvh;padding:10px}#cbAnnouncementAdmin .cb-admin-grid{grid-template-columns:minmax(0,1fr)}#cbAnnouncementAdmin .cb-wide{grid-column:1}#cbAnnouncementAdmin .cb-admin-list{max-height:150px}#cbAdminLauncher{right:9px;bottom:calc(72px + env(safe-area-inset-bottom));min-height:42px}}
+@media(max-width:760px){#cbAnnouncementAdmin>div{max-height:92dvh;padding:10px}#cbAnnouncementAdmin .cb-admin-grid,#cbAnnouncementAdmin .cb-login-row{grid-template-columns:minmax(0,1fr)}#cbAnnouncementAdmin .cb-wide{grid-column:1}#cbAnnouncementAdmin .cb-admin-list{max-height:150px}#cbAdminLauncher{right:9px;bottom:calc(72px + env(safe-area-inset-bottom));min-height:42px}}
 .announcement-entry .announcement-category{display:inline-block;margin:4px 6px 4px 0;padding:2px 8px;border-radius:20px;background:rgba(233,168,32,.18);font-size:.72rem;font-weight:700}
 .announcement-entry p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
