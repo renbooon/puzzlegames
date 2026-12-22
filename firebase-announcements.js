@@ -161,7 +161,7 @@ async function refreshPublicAnnouncements() {
 function startAdminFeed() {
   if (adminUnsubscribe) return;
   adminUnsubscribe = onSnapshot(announcementsRef,snapshot => {
-    adminDocs = snapshot.docs.map(s => ({id:s.id,...s.data()})).sort((a,b)=>String(b.publishAt||"").localeCompare(String(a.publishAt||"")));
+    adminDocs = snapshot.docs.map(s => ({id:s.id,...s.data()})).sort((a,b)=>{const da=a.publishAt?.toMillis?a.publishAt.toMillis():0;const db=b.publishAt?.toMillis?b.publishAt.toMillis():0;return db-da;});
     renderAdminList();
   }, error => showStatus("管理一覧を読み込めません。Firestoreルールを確認してください。",true));
 }
