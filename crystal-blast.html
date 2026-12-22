@@ -69,7 +69,7 @@ html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-web
 #ov{-webkit-backdrop-filter:blur(3px)}
 .wrap{width:min(100%,max(260px,calc(100vh - 300px)));margin:12px auto 0}
 @media (max-width:420px){main{padding:8px}.hud{gap:6px 10px;padding:6px 10px}.num{font-size:1.25rem}.goals{margin-left:0;width:100%}}
-.goals{flex-wrap:wrap;justify-content:flex-end}
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:5px;width:100%;min-width:0;align-items:stretch;justify-content:stretch}.goal-chip{display:flex;min-width:0;min-height:38px;align-items:center;justify-content:center;gap:5px;padding:4px 6px;border-radius:9px;background:rgba(0,0,0,.12);font-size:.82rem;line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums}.goal-chip .ic{width:21px;height:21px;flex:0 0 21px}.goal-chip .g{inset:1px;font-size:13px}.goal-chip b{font-size:.9rem;font-weight:900}.goal-chip[title]{cursor:help}@media(max-width:420px){.goals{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.goal-chip{min-height:34px;padding:3px 4px;font-size:.75rem}.goal-chip .ic{width:18px;height:18px;flex-basis:18px}.goal-chip b{font-size:.82rem}}
 .goal-detail-btn{min-height:30px;padding:3px 10px;margin-left:auto;font-size:.78rem;border-color:var(--accent);background:rgba(233,168,32,.12);white-space:nowrap}
 .score-boost-status{display:block;margin-top:3px;padding:1px 6px;border-radius:8px;background:linear-gradient(90deg,#ffcf52,#ff8fcf);color:#2b1733;font-size:.68rem;font-weight:800;white-space:nowrap}
 .permanent-gacha-head{display:flex;flex-direction:column;gap:2px;margin:12px 0 8px;padding:12px 14px;border:1px solid #d5b35b;border-radius:12px;background:linear-gradient(110deg,#263b39,#4a3c2b);color:#fff}.permanent-gacha-head b{font-family:'Shippori Mincho',serif;font-size:1.1rem;color:#ffe28a}.permanent-gacha-head span{font-size:.78rem;color:#e4e8e2}.gacha-actions{align-items:stretch}.gacha-actions button{flex:1 1 160px;min-height:48px}.event-gacha-slot{display:flex;flex-direction:column;gap:8px;margin-top:14px;padding:14px;border:1px solid #d8a84f;border-radius:14px;background:radial-gradient(circle at 85% 12%,#9d633c66,transparent 32%),linear-gradient(125deg,#552f28,#7b4b32 55%,#45304b);color:#fff4df;box-shadow:0 8px 22px #160d1744}.event-gacha-slot b{color:#ffe29b;font-size:1.05rem}.event-gacha-slot span{font-size:.82rem;line-height:1.5}.newyear-heroes{display:flex;justify-content:center;gap:18px;align-items:center;padding:6px 0}.newyear-hero{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;font-weight:800}.newyear-hero svg{width:clamp(82px,20vw,112px);height:auto;filter:drop-shadow(0 4px 8px #0008)}.newyear-hero small{font-size:.72rem;color:#ffe8b8}.event-stage-entry{display:block;width:100%;margin:10px 0;padding:11px;border:1px solid #e8c56b;border-radius:11px;background:linear-gradient(110deg,#7c3028,#b87932);color:#fff3c8;font-weight:800;box-shadow:0 4px 14px #0003}.event-stage-entry[hidden]{display:none}
@@ -677,17 +677,16 @@ function reshuffle(){const ts=grid.flat().filter(t=>t&&t.k=='g');
   ts.forEach(paint);}
 function toast(s){const e=$('toast');e.textContent=s;e.style.display='block';setTimeout(()=>e.style.display='none',1800);}
 function hud(){cmUpdate();$('lv').textContent=cur+1;$('mv').textContent=moves;$('sc').textContent=score;
-  const ch=(i,t)=>'<span class="chip">'+i+t+'</span>',g=goal,c=CS[cur];let h=ch('<span class="ic"><span class="g crate h1"></span></span>',Math.max(0,g.crate));
-  Object.entries(g.cols).forEach(([k,n])=>{h+=ch('<span class="ic"><span class="g c'+k+'"></span></span>',Math.max(0,n));});
-  if(g.sc)h+=ch('★ ',Math.min(score,g.sc)+'/'+g.sc);
-  if(c.rk)h+=ch(SPI('h')+SPI('v'),Math.max(0,g.rk));
-  if(c.b)h+=ch(SPI('b'),Math.max(0,g.b));
-  if(c.mb)h+=ch(SPI('m'),Math.max(0,g.m));
-  if(g.ch)h+=ch(g.ch+'連鎖 ',g.chOK?'✓':'');
-  if(c.y)h+=ch('🐥 ',Math.max(0,g.y));
-  if(c.ice)h+=ch('❄ ',Math.max(0,g.ice));
-  h+=ch('⚡ ',made+'/'+EV[0]+'（手数+'+EV[1]+'）');
-  h+='<span class="chip" style="background:none;color:var(--sub)">ⓘ タップで詳細</span>';
+  const ch=(i,t,label)=>'<span class="chip goal-chip" title="'+label+'" aria-label="'+label+'：'+String(t).replace(/<[^>]*>/g,'')+'">'+i+'<b>'+t+'</b></span>',g=goal,c=CS[cur];let h=ch('<span class="ic"><span class="g crate h1"></span></span>',Math.max(0,g.crate),'木箱');
+  Object.entries(g.cols).forEach(([k,n])=>{h+=ch('<span class="ic"><span class="g c'+k+'"></span></span>',Math.max(0,n),CN[Number(k)]+'ブロック');});
+  if(g.sc)h+=ch('★',Math.min(score,g.sc)+'/'+g.sc,'目標スコア');
+  if(c.rk)h+=ch(SPI('h')+SPI('v'),Math.max(0,g.rk),'ロケット');
+  if(c.b)h+=ch(SPI('b'),Math.max(0,g.b),'爆弾');
+  if(c.mb)h+=ch(SPI('m'),Math.max(0,g.m),'ミラーボール');
+  if(g.ch)h+=ch('🔗',g.chOK?'✓':g.ch,'連鎖');
+  if(c.y)h+=ch('🐥',Math.max(0,g.y),'ひよこ');
+  if(c.ice)h+=ch('❄️',Math.max(0,g.ice),'凍結クリスタル');
+  h+=ch('⚡',made+'/'+EV[0],'手数ボーナス');
   $('goals').innerHTML=h;}
 const done=()=>goal.crate<=0&&Object.values(goal.cols).every(n=>n<=0)&&(!goal.sc||score>=goal.sc)&&goal.rk<=0&&goal.b<=0&&goal.m<=0&&(!goal.ch||goal.chOK)&&goal.y<=0&&(goal.ice||0)<=0;
 function overlay(t,m,b,fn){$('ot').textContent=t;$('om').textContent=m;$('ob').textContent=b;$('obReplay').hidden=true;onOb=fn;$('ov').classList.add('on');over=true;}
