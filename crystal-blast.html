@@ -431,7 +431,7 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 /* 新ギミック：凍結クリスタル */
 .t.frozen .g::after{content:'❄';position:absolute;inset:0;display:grid;place-items:center;color:#eaffff;font-size:clamp(15px,5vw,25px);font-weight:900;text-shadow:0 1px 5px #17618b,0 0 8px #fff;pointer-events:none;background:linear-gradient(135deg,rgba(190,238,255,.32),rgba(75,160,220,.12));border:2px solid rgba(225,250,255,.9);border-radius:22%;}
 .t.frozen .g{filter:saturate(.78) brightness(1.08);}
-</style>
+.dex-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(125px,.45fr);gap:8px;margin:12px 0}.dex-tools input,.dex-tools select{width:100%;min-width:0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}.dex-summary{margin:4px 0 12px;color:var(--sub);font-size:.82rem}.dex-actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}.dex-actions button{font-size:.68rem;min-height:28px;padding:3px 7px}.dex-detail{position:fixed;inset:0;z-index:1200;background:#080d16d9;display:grid;place-items:center;padding:16px}.dex-detail[hidden]{display:none}.dex-detail-panel{width:min(100%,360px);max-height:85vh;overflow:auto;border:2px solid #b98cf5;border-radius:18px;padding:18px;background:var(--panel);color:var(--ink);text-align:center;box-shadow:0 18px 60px #0009}.dex-detail-art{display:grid;place-items:center;margin:8px auto}.dex-detail-art svg{width:124px;height:124px}.dex-detail-panel h3{margin:5px}.dex-detail-skill{padding:12px;border-radius:10px;background:rgba(130,130,160,.12);font-size:.9rem}.dex-detail-panel button{margin-top:12px}@media(max-width:420px){.dex-tools{grid-template-columns:1fr}.dexg{gap:7px}.dexg .cd{width:98px}}\n</style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c302b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="パズル"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
 </head>
 <body>
@@ -468,7 +468,7 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 <section id="gachaReveal" hidden><div class="top"><span>✨ 召喚演出</span><button id="gachaSkip" type="button" class="primary">演出をスキップ</button></div><div id="gstage"></div><div id="gres" class="cards"></div><button id="gachaBack" type="button" class="primary" hidden>ガチャ画面へ戻る</button></section>
 <section id="shop" hidden><div class="top"><span>ショップ　コイン <b id="shopCoin">0</b></span></div><p class="sub">キャラクターや追加コンテンツを入手できます。</p><div id="dlcCard" class="dlc-card"></div><div id="shopGrid" class="shop-grid"></div><div id="shopConfirm" class="shop-confirm" hidden><div class="shop-confirm-panel" role="dialog" aria-modal="true" aria-labelledby="shopConfirmTitle"><h2 id="shopConfirmTitle">購入確認</h2><p id="shopConfirmText"></p><div class="shop-confirm-actions"><button id="shopConfirmCancel" type="button">キャンセル</button><button id="shopConfirmOk" type="button" class="primary">購入する</button></div></div></div></section>
 <section id="dx" hidden><div class="top"><span>キャラ図鑑</span></div>
-<p class="sub">入手したキャラが登録されます。初めて入手したキャラは、報酬のコインを1回だけ受け取れます。</p><div id="dex"></div></section>
+<p class="sub">入手したキャラの情報やスキル、所持数を確認できるで。初回入手報酬もここから受け取れる。</p><div class="dex-tools"><input id="dexSearch" type="search" placeholder="キャラクター名・スキルで検索" aria-label="キャラクター検索"><select id="dexFilter" aria-label="図鑑の絞り込み"><option value="all">すべて表示</option><option value="owned">入手済み</option><option value="unknown">未入手</option><option value="R">R</option><option value="SR">SR</option><option value="SSR">SSR</option><option value="fav">お気に入り</option></select></div><p id="dexSummary" class="dex-summary"></p><div id="dex"></div><div id="dexDetail" class="dex-detail" hidden><div class="dex-detail-panel" role="dialog" aria-modal="true" aria-labelledby="dexDetailName"><div id="dexDetailArt" class="dex-detail-art"></div><h3 id="dexDetailName"></h3><p id="dexDetailRarity" class="lab"></p><p id="dexDetailSkill" class="dex-detail-skill"></p><p id="dexDetailCount" class="lab"></p><button id="dexDetailClose" type="button">閉じる</button></div></div></section>
 <div id="game" hidden>
 <div class="top"><button id="bk">← マップへ</button><span id="cname"></span></div>
 <div id="characterIntro" hidden aria-live="polite">
@@ -700,7 +700,7 @@ const card=(k,cnt,nw,dl)=>'<div class="cd '+CH[k].r+'"'+(dl!=null?' style="anima
 const RW={R:20,SR:50,SSR:100};
 let devMode=false;try{devMode=localStorage.getItem('cb_dev_mode')==='1';}catch(e){}
 let G={coin:0,inv:{},seen:{},cl:{},daily:'',ticket11:0,login:{day:0,lastDate:'',claimedDate:''}};try{G=Object.assign(G,JSON.parse(localStorage.getItem('cb_g')||'{}'));}catch(e){}
-G.ticket11=Number(G.ticket11)||0;G.login=Object.assign({day:0,lastDate:'',claimedDate:''},G.login||{});
+G.ticket11=Number(G.ticket11)||0;G.login=Object.assign({day:0,lastDate:'',claimedDate:''},G.login||{});G.fav=Object.assign({},G.fav||{});
 const saveG=()=>{try{localStorage.setItem('cb_g',JSON.stringify(G));}catch(e){}};
 function localDateKey(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function processLoginBonus(){const today=localDateKey(),yesterdayDate=new Date();yesterdayDate.setDate(yesterdayDate.getDate()-1);const yesterday=localDateKey(yesterdayDate);if(G.login.lastDate!==today){G.login.day=G.login.lastDate===yesterday?(G.login.day%7)+1:1;G.login.lastDate=today;G.login.claimedDate='';saveG();}}
@@ -769,11 +769,19 @@ function gcDraw(){
   const k=pickupKey(),b=$('pickupBanner');
   if(b)b.innerHTML='<div class="pickup-art">'+art(k)+'</div><div class="pickup-copy"><strong>★ DAILY PICK UP ★</strong><b>'+CH[k].n+' がピックアップ中！</b><small>SSR当選時、50％でこのキャラが登場<br>開催期間：本日限定（毎日更新）</small></div>';
 }
+let dexFilter='all',dexQuery='';
+function openDexDetail(k){const c=CH[k];if(!c||!G.seen[k])return;$('dexDetailArt').innerHTML=art(k);$('dexDetailName').textContent=c.n;$('dexDetailRarity').textContent=c.r+' キャラクター';$('dexDetailSkill').textContent='スキル：'+c.d;$('dexDetailCount').textContent='所持数：'+(G.inv[k]||0)+'体';$('dexDetail').hidden=false;}
+$('dexDetailClose').onclick=()=>$('dexDetail').hidden=true;
+$('dexDetail').addEventListener('click',e=>{if(e.target===$('dexDetail'))$('dexDetail').hidden=true;});
+$('dexSearch').addEventListener('input',e=>{dexQuery=e.target.value.trim().toLocaleLowerCase();dxDraw();});
+$('dexFilter').addEventListener('change',e=>{dexFilter=e.target.value;dxDraw();});
 function dxDraw(){const d=$('dex');d.innerHTML='';const g=document.createElement('div');g.className='cards dexg';
-  Object.keys(CH).forEach(k=>{const w=document.createElement('div');w.className='dw';
-    if(G.seen[k]){w.innerHTML=card(k,G.inv[k]||0);if(!G.cl[k]){const b=document.createElement('button');b.textContent='報酬 +'+RW[CH[k].r]+'コイン';b.onclick=()=>{G.cl[k]=1;G.coin+=RW[CH[k].r];saveG();dxDraw();};w.appendChild(b);}}
+  const ids=Object.keys(CH),owned=ids.filter(k=>!!G.seen[k]).length;
+  $('dexSummary').textContent='図鑑登録 '+owned+' / '+ids.length+' 種類　・　所持キャラ '+ids.reduce((n,k)=>n+(Number(G.inv[k])||0),0)+' 体';
+  ids.filter(k=>{const c=CH[k],has=!!G.seen[k],q=dexQuery;const matchFilter=dexFilter==='all'||(dexFilter==='owned'&&has)||(dexFilter==='unknown'&&!has)||(['R','SR','SSR'].includes(dexFilter)&&c.r===dexFilter)||(dexFilter==='fav'&&!!G.fav[k]);const matchQuery=!q||(c.n+' '+c.d+' '+c.r).toLocaleLowerCase().includes(q);return matchFilter&&matchQuery;}).forEach(k=>{const w=document.createElement('div');w.className='dw';
+    if(G.seen[k]){w.innerHTML=card(k,G.inv[k]||0);const actions=document.createElement('div');actions.className='dex-actions';const detail=document.createElement('button');detail.type='button';detail.textContent='詳細';detail.onclick=()=>openDexDetail(k);const fav=document.createElement('button');fav.type='button';fav.textContent=G.fav[k]?'★ お気に入り':'☆ お気に入り';fav.setAttribute('aria-pressed',String(!!G.fav[k]));fav.onclick=()=>{G.fav[k]=!G.fav[k];saveG();dxDraw();};actions.append(detail,fav);w.appendChild(actions);if(!G.cl[k]){const b=document.createElement('button');b.textContent='報酬 +'+RW[c.r]+'コイン';b.onclick=()=>{G.cl[k]=1;G.coin+=RW[c.r];saveG();dxDraw();};w.appendChild(b);}}
     else w.innerHTML='<div class="cd unk"><i class="rar">'+CH[k].r+'</i><b style="margin-top:30px">？？？</b><span>未入手</span></div>';
-    g.appendChild(w);});d.appendChild(g);$('coin').textContent=devMode?'∞':G.coin;}
+    g.appendChild(w);});if(!g.children.length){const empty=document.createElement('p');empty.className='lab';empty.textContent='条件に合うキャラクターが見つからへんかったで。';d.appendChild(empty);}else d.appendChild(g);$('coin').textContent=devMode?'∞':G.coin;}
 function updateDevPanel(){const b=$('devToggle');if(!b)return;b.textContent=devMode?'ON':'OFF';b.setAttribute('aria-pressed',String(devMode));$('devState').textContent=devMode?'無制限中':'通常';$('coin').textContent=devMode?'∞':G.coin;}
 $('devToggle').onclick=()=>{devMode=!devMode;try{localStorage.setItem('cb_dev_mode',devMode?'1':'0');}catch(e){}updateDevPanel();gcDraw();if(!$('shop').hidden)shopDraw();};
 function setNav(active){
