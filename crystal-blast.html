@@ -75,12 +75,14 @@ html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-web
 #tr{position:absolute;inset:0;width:100%;height:100%}
 #trail{fill:none;stroke:rgba(255,235,180,.8);stroke-width:3;stroke-dasharray:8 8;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .alab{position:absolute;left:12px;font-family:"Shippori Mincho",serif;font-weight:800;letter-spacing:.2em;color:rgba(255,255,255,.8);font-size:1.1rem}
-.node{position:absolute;transform:translate(-50%,-50%);width:clamp(40px,11vw,52px);aspect-ratio:1;border-radius:50%;padding:0;border:3px solid #fff;color:#1d1606;font-family:"Shippori Mincho",serif;font-size:1.1rem;display:grid;place-items:center;background:var(--accent);box-shadow:0 4px 10px rgba(0,0,0,.45);cursor:pointer}
+.node{position:absolute;transform:translate(-50%,-50%);width:clamp(40px,11vw,52px);aspect-ratio:1;border-radius:50%;padding:0;border:3px solid #fff8d8;color:#1d1606;font-family:"Shippori Mincho",serif;font-size:1.1rem;display:grid;place-items:center;background:radial-gradient(circle at 32% 25%,#fff8d8 0 8%,transparent 10%),linear-gradient(145deg,#fff0a8,var(--accent) 60%,#a77b36);box-shadow:0 0 0 4px rgba(255,239,184,.18),0 5px 13px rgba(0,0,0,.5),inset 0 2px 5px rgba(255,255,255,.6);cursor:pointer;z-index:2}
+.node::after{content:"";position:absolute;inset:-7px;border:1px solid rgba(255,244,199,.52);border-radius:50%;pointer-events:none}
+.node:disabled{filter:saturate(.55)}
 .node b{font-weight:800}
 .node i{position:absolute;top:100%;left:50%;transform:translateX(-50%);font-style:normal;font-size:.75rem;color:#ffd75e;text-shadow:0 1px 2px #000;white-space:nowrap}
-.node.lock{background:#59626d;color:#aab3bd;border-color:#8a949f;cursor:default;opacity:.85}
-.node.clr{background:#7fd6a8}
-.node.boss{width:clamp(54px,15vw,68px);background:#e4535f;color:#fff;font-size:1.5rem}
+.node.lock{background:linear-gradient(145deg,#89949b,#45515b 65%,#27343b);color:#d3dbe0;border-color:#c4cbd0;cursor:default;opacity:.92;box-shadow:0 0 0 3px rgba(20,30,36,.25),0 4px 10px rgba(0,0,0,.4)}
+.node.clr{background:radial-gradient(circle at 30% 25%,#f4fff7 0 8%,transparent 10%),linear-gradient(145deg,#d8ffe5,#72d7a0 60%,#23885a);color:#123d2a;border-color:#effff3}
+.node.boss{width:clamp(58px,16vw,72px);background:radial-gradient(circle at 32% 25%,#fff1d0 0 8%,transparent 10%),linear-gradient(145deg,#ff9b72,#bd334c 62%,#681d3a);color:#fff;font-size:1.5rem;border:3px solid #ffe1a6;box-shadow:0 0 0 5px rgba(255,190,120,.2),0 0 22px rgba(255,110,92,.5),0 6px 16px rgba(0,0,0,.55)}
 .node.now{animation:pl 1.2s infinite}
 @keyframes pl{50%{box-shadow:0 0 0 10px rgba(255,255,255,.35)}}
 #info{position:fixed;inset:0;display:grid;place-items:center;background:rgba(8,16,13,.6);z-index:50;padding:16px}
@@ -189,16 +191,34 @@ li .ic{vertical-align:middle;margin-right:3px}
 .g.c7{clip-path:polygon(30% 3%,70% 3%,97% 30%,97% 70%,70% 97%,30% 97%,3% 70%,3% 30%)}
 .g.sp{clip-path:none}
 
-#devPanel{margin:10px 0;background:rgba(12,22,19,.72);border:1px solid #8c9d95;border-radius:12px;padding:10px 12px;color:#eef4f1}
-#devPanel .dev-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-#devPanel small{display:block;color:#c6d6ce;margin-top:4px}
+#devPanel{display:flex;align-items:center;gap:8px;margin:5px 0 2px;padding:5px 8px;min-height:34px;background:rgba(12,22,19,.78);border:1px solid rgba(140,157,149,.45);border-radius:9px;color:#eef4f1;font-size:.76rem}
+#devPanel .dev-head{display:contents}
+#devPanel b{white-space:nowrap;font-size:.74rem}
+#devPanel small{display:none}
+#devToggle{margin-left:auto;min-height:26px;padding:2px 10px;font-size:.7rem;border-radius:7px}
 #devToggle[aria-pressed=true]{background:#b9f2cf;border-color:#b9f2cf;color:#123326}
-#devState{font-weight:700;color:#ffd75e}
-#areaNav{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin:12px 0 8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:center}
-#areaNav strong{font-family:"Shippori Mincho",serif;font-size:1.1rem;white-space:nowrap}
+#devState{font-size:.68rem;color:#c5d5cc;white-space:nowrap}
+#devPanel:has(#devToggle[aria-pressed=true]){border-color:#b9f2cf;background:rgba(20,55,42,.9)}
+#devPanel:has(#devToggle[aria-pressed=true]) #devState{color:#ffe08a}
+#areaNav{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin:8px 0 6px;background:linear-gradient(125deg,rgba(23,39,32,.96),rgba(39,64,52,.94));border:1px solid rgba(226,205,145,.55);border-radius:12px;padding:8px 10px;text-align:center;box-shadow:0 5px 16px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.12);color:#f7f0d8}
+#areaNav strong{font-family:"Shippori Mincho",serif;font-size:1.1rem;white-space:nowrap;color:#ffe8a6;text-shadow:0 2px 8px rgba(255,215,120,.25)}
+#areaNav span{color:#d9e5d8!important}
+#areaNav button{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.24);color:#f7f0d8}
+#areaNav button:disabled{opacity:.28}
 #areaNav span{grid-column:1/-1;color:var(--sub);font-size:.82rem}
 #areaNav button{padding:6px 9px;font-size:.85rem}
-#world{height:880px!important;max-height:72vh;min-height:560px;overflow:auto;background-attachment:local}
+#world{height:880px!important;max-height:72vh;min-height:560px;overflow:auto;background-attachment:local;isolation:isolate;border:5px solid #17251f;box-shadow:inset 0 0 0 2px rgba(255,255,255,.2),0 12px 28px rgba(0,0,0,.38);background-image:radial-gradient(ellipse at 18% 12%,rgba(255,255,255,.22),transparent 30%),radial-gradient(ellipse at 86% 38%,rgba(12,30,24,.22),transparent 34%),repeating-linear-gradient(145deg,rgba(255,255,255,.035) 0 2px,transparent 2px 16px),linear-gradient(180deg,color-mix(in srgb,var(--area-color,#527c56),#fff 13%),var(--area-color,#527c56) 48%,color-mix(in srgb,var(--area-color,#527c56),#000 22%))}
+#world::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.28;background:radial-gradient(ellipse at 50% 12%,transparent 0 16%,rgba(255,255,255,.25) 16.3% 16.6%,transparent 17%),radial-gradient(ellipse at 50% 12%,transparent 0 28%,rgba(255,255,255,.16) 28.3% 28.6%,transparent 29%),linear-gradient(90deg,transparent 49.7%,rgba(255,255,255,.12) 50%,transparent 50.3%)}
+#world::after{content:"✦　　✧　　　　 ✦　　　✧";position:absolute;left:8%;right:8%;top:25px;text-align:center;letter-spacing:1.6em;color:rgba(255,255,255,.48);font-size:1rem;pointer-events:none;z-index:0}
+#tr,#mapScenery,#nodes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#tr{z-index:1;overflow:visible}
+#trail{stroke:rgba(255,239,184,.95);stroke-width:4;stroke-dasharray:2 7;filter:drop-shadow(0 0 4px rgba(255,221,133,.9));stroke-linecap:round;vector-effect:non-scaling-stroke}
+#mapScenery{z-index:0}
+.map-landmark{position:absolute;display:flex;flex-direction:column;align-items:center;gap:2px;transform:translate(-50%,-50%);filter:drop-shadow(0 3px 3px rgba(0,0,0,.35));opacity:.9}
+.map-landmark i{font-style:normal;font-size:clamp(24px,5vw,38px)}
+.map-landmark b{font-size:.62rem;letter-spacing:.08em;color:#fff;text-shadow:0 2px 4px #17251f;background:rgba(13,25,20,.38);padding:2px 6px;border-radius:10px;white-space:nowrap}
+#nodes{z-index:2;pointer-events:none}
+#nodes .node{pointer-events:auto}
 #tr{height:880px}
 
 /* 常設ボトムメニュー */
@@ -303,8 +323,8 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 <div class="top"><span>エリア選択　コイン <b id="coin">0</b></span></div>
 <p class="sub">エリアを攻略して、新しい世界を切り開こう。ボスを倒すと次のエリアが解放される。</p>
 <div id="areaNav"><button id="areaPrev">← 前のエリア</button><strong id="areaName">草原</strong><button id="areaNext">次のエリア →</button><span id="areaState">エリア 1 / 10</span></div>
-<div id="world"><svg id="tr" viewBox="0 0 100 880" preserveAspectRatio="none" aria-hidden="true"><polyline id="trail"/></svg><div id="nodes"></div></div>
-<div id="devPanel"><div class="dev-head"><b>🛠 開発者モード</b><button id="devToggle" type="button" aria-pressed="false">OFF</button></div><small id="devDescription">ONにすると、ガチャ回数・コイン消費の制限がなくなる。通常プレイのセーブデータはそのまま。</small><span id="devState">現在：OFF</span></div><p style="text-align:right"><button id="unl">全コースを解放する（お試し用）</button></p>
+<div id="world"><div id="mapScenery" aria-hidden="true"></div><svg id="tr" viewBox="0 0 100 880" preserveAspectRatio="none" aria-hidden="true"><polyline id="trail"/></svg><div id="nodes"></div></div>
+<div id="devPanel" title="ONにするとガチャ回数とコイン消費が無制限になる"><div class="dev-head"><b>🛠 開発者</b><button id="devToggle" type="button" aria-pressed="false">OFF</button></div><span id="devState">OFF</span></div><p style="text-align:right"><button id="unl">全コースを解放する（お試し用）</button></p>
 <div id="info" hidden><div><h2 id="in"></h2><p id="ia" class="lab"></p><ul id="ig"></ul><button id="go" class="primary">出発！</button> <button id="icl">閉じる</button></div></div>
 </section>
 <div id="cs" hidden><div><h2 id="cst"></h2><p id="csa" class="lab"></p><div id="csl" class="cards dexg"></div><p style="margin:12px 0 0"><button id="csx">閉じる</button></p></div></div>
@@ -731,9 +751,11 @@ function showMap(){unlockDlcByProgress();$('gc').hidden=true;$('dx').hidden=true
   $('areaPrev').onclick=()=>{if(areaView>0){areaView--;showMap();}};
   $('areaNext').onclick=()=>{if(G.dlc){areaView=10;showMap();}else if(areaOpen(areaView+1)){areaView++;showMap();}};
   W.style.aspectRatio='auto';W.style.height=H+'px';W.style.maxHeight='72vh';$('tr').setAttribute('viewBox','0 0 100 '+H);
-  W.style.background='linear-gradient('+AR[a][1]+','+AR[a][1]+')';
+  W.style.setProperty('--area-color',AR[a][1]);W.style.background='';
   const pts=Array.from({length:10},(_,j)=>[50,Y(j)]);
-  $('trail').setAttribute('points',pts.map(p=>p.join(',')).join(' '));nd.innerHTML='';let nowEl=null;
+  const pointString=pts.map(p=>p.join(',')).join(' ');$('trail').setAttribute('points',pointString);
+  const scenerySets=[['🌳','🌲','🪨','🌿','🌳','🪵'],['🌲','🍄','🌳','🦋','🌲','🌿'],['🪨','💎','🕯️','🪨','💠','🪨'],['🌵','🏜️','🦂','🌴','🌵','🪨'],['❄️','🏔️','🌲','🧊','❄️','🏔️'],['🐚','🌊','⛵','🪸','🐬','🌴'],['🌋','🔥','🪨','♨️','🌋','💥'],['☁️','🏰','🕊️','⭐','☁️','🏰'],['🏰','🗝️','🦇','🕯️','🏰','💀'],['🌌','🔮','🪐','✨','🌑','💫'],['💜','🔮','🕳️','🪄','💜','✨']];
+  const scenery=(scenerySets[a]||scenerySets[10]);$('mapScenery').innerHTML=scenery.map((v,n)=>'<span class="map-landmark" style="left:'+(n%2?83:17)+'%;top:'+(100+n*145)+'px"><i>'+v+'</i></span>').join('');nd.innerHTML='';let nowEl=null;
   for(let j=0;j<10;j++){const i=base+j,c=CS[i],op=isOpen(i),bs=j===9,b=document.createElement('button');
     b.className='node'+(bs?' boss':'')+(prog[i]?' clr':'')+(op?'':' lock')+(op&&!prog[i]&&nowEl===null?' now':'');
     b.style.left=pts[j][0]+'%';b.style.top=pts[j][1]+'px';b.disabled=!op;b.setAttribute('aria-label','コース'+(i+1)+' '+c.n);
