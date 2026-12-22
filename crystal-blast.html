@@ -641,8 +641,11 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c302b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="パズル"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
 <style>
-#cbAnnouncementAdmin{margin-top:10px;padding:10px;border:1px solid #d5b77c;border-radius:10px;background:var(--panel);color:var(--ink)}
+#cbAnnouncementAdmin{position:fixed;inset:0;z-index:1500;display:grid;place-items:center;overflow:auto;padding:12px;box-sizing:border-box;background:#000b;color:var(--ink)}
+#cbAnnouncementAdmin[hidden]{display:none!important}
+#cbAnnouncementAdmin>div{width:min(760px,100%);max-height:90dvh;overflow:auto;box-sizing:border-box;padding:14px;border:1px solid #d5b77c;border-radius:14px;background:var(--panel);box-shadow:0 16px 50px #0008}
 #cbAnnouncementAdmin h3{margin:2px 0 8px;font-size:1rem}
+#cbAdminLauncher{position:fixed;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:1400;min-height:40px;padding:7px 12px;border:1px solid #d5b77c;border-radius:999px;background:#203b32;color:#fff4d7;font-size:.78rem;box-shadow:0 4px 16px #0005}
 #cbAnnouncementAdmin #cbAnnouncementEditor[hidden],#cbAnnouncementAdmin #cbAnnouncementLogin[hidden]{display:none!important}
 #cbAnnouncementAdmin .cb-admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}
 #cbAnnouncementAdmin label{display:flex;min-width:0;flex-direction:column;gap:4px;font-size:.8rem}
@@ -659,7 +662,7 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 #cbAnnouncementAdmin #cbAdminEventSection[hidden],#cbAnnouncementAdmin #cbAdminNewsSection[hidden]{display:none!important}
 #cbAnnouncementAdmin #cbAdminEventStatus{padding:8px;border:1px solid var(--line);border-radius:8px}
 #cbAnnouncementAdmin #cbAdminTabEvent[aria-pressed="true"],#cbAnnouncementAdmin #cbAdminTabNews[aria-pressed="true"]{border-color:#d5b77c;background:#4d654f;color:#fff}
-@media(max-width:760px){#cbAnnouncementAdmin .cb-admin-grid{grid-template-columns:minmax(0,1fr)}#cbAnnouncementAdmin .cb-wide{grid-column:1}#cbAnnouncementAdmin .cb-admin-list{max-height:150px}}
+@media(max-width:760px){#cbAnnouncementAdmin>div{max-height:92dvh;padding:10px}#cbAnnouncementAdmin .cb-admin-grid{grid-template-columns:minmax(0,1fr)}#cbAnnouncementAdmin .cb-wide{grid-column:1}#cbAnnouncementAdmin .cb-admin-list{max-height:150px}#cbAdminLauncher{right:9px;bottom:calc(72px + env(safe-area-inset-bottom));min-height:42px}}
 .announcement-entry .announcement-category{display:inline-block;margin:4px 6px 4px 0;padding:2px 8px;border-radius:20px;background:rgba(233,168,32,.18);font-size:.72rem;font-weight:700}
 .announcement-entry p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
@@ -1023,7 +1026,7 @@ async function waitReveal(ms){const end=Date.now()+ms;while(!skip&&Date.now()<en
 async function gacha(kind){
  if(gbusy)return;
  const today=new Date().toDateString(),isEvent=kind==='e1'||kind==='e10',dailyAvailable=devMode||G.daily!==today;
- if(isEvent&&(!G.newYearEventEnabled||!newYearEventActive())){toast('イベント開催期間外です。');return;}
+ if(isEvent&&!newYearEventActive()){toast('イベント開催期間外です。');return;}
  const isTen=kind==='ten'||kind==='freeTen'||kind==='e10',isFree=!isEvent&&kind==='freeTen'&&dailyAvailable;
  const useTicket=!isEvent&&(isTen?(!isFree&&(G.ticket10||0)>0):(G.ticket1||0)>0);
  const n=isTen?10:1,cost=isTen?100:10,pickup=pickupKey();
@@ -1332,7 +1335,7 @@ $('menuClose').onclick=closeGameMenu;$('menuItems').onclick=()=>{closeGameMenu()
 function showMap(){startMusic('map');ensureDailyMissions();unlockDlcByProgress();updateAnnouncementDot();$('worldAtlas').hidden=true;$('gc').hidden=true;$('gachaReveal').hidden=true;$('dx').hidden=true;$('shop').hidden=true;$('coin').textContent=devMode?'∞':G.coin;over=true;$('game').hidden=true;$('map').hidden=false;$('bottomNav').hidden=false;setNav('navMap');$('ov').classList.remove('on');
   const W=$('world'),nd=$('nodes'),a=Math.max(0,Math.min(areaView,G.dlc?10:latestArea())),base=a*10,mobile=window.matchMedia('(max-width:600px)').matches,SP=72,H=10*SP+160,Y=j=>H-80-j*SP;
   areaView=a;$('areaName').textContent=AR[a][0];$('areaState').textContent='エリア '+(a+1)+' / 10　｜　'+(prog[base+9]?'★ エリアクリア':'攻略中');$('areaStory').textContent=AREA_STORIES[a]||'さらなる冒険が待っている。';
-  const eventEntry=$('newYearStageEntry');if(eventEntry)eventEntry.hidden=!(G.newYearEventEnabled&&newYearEventActive());
+  const eventEntry=$('newYearStageEntry');if(eventEntry)eventEntry.hidden=!newYearEventActive();
   $('areaPrev').disabled=a===0;$('areaNext').disabled=a>=9||!areaOpen(a+1);
   $('areaNext').textContent='次のエリア';
   $('dlcOpen').disabled=!(G.dlc||all);$('dlcOpen').textContent=(G.dlc||all)?'🌌 激むずDLCへ':'🔒 激むずDLC（ショップで解放）';
