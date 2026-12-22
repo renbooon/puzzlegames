@@ -156,12 +156,12 @@ html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-web
 #gstage.on{height:300px}
 #gstage{position:relative;overflow:hidden}
 #gstage.on{min-height:260px;padding:12px}
-#gstage .reveal-wrap{width:min(100%,270px);height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;animation:revealIn .45s cubic-bezier(.2,.8,.2,1) both}
+#gstage .reveal-wrap{box-sizing:border-box;width:min(100%,270px);max-width:100%;min-width:0;height:100%;margin-inline:auto;padding-inline:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;animation:revealIn .45s cubic-bezier(.2,.8,.2,1) both}
 #gstage .reveal-rarity{font-family:"Shippori Mincho",serif;font-weight:800;font-size:1.25rem;letter-spacing:.22em;padding:2px 16px;border-radius:20px;background:rgba(0,0,0,.45);color:#fff}
-#gstage .reveal-art{width:clamp(112px,34vw,168px);height:clamp(112px,34vw,168px);display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95),rgba(255,255,255,.22) 58%,transparent 72%);filter:drop-shadow(0 8px 18px rgba(0,0,0,.35))}
-#gstage .reveal-art svg{width:100%;height:100%;overflow:visible}
-#gstage .reveal-name{font-family:"Shippori Mincho",serif;font-size:1.55rem;font-weight:800;color:#fff;text-shadow:0 2px 6px #000}
-#gstage .reveal-desc{font-size:.82rem;color:#fff;text-shadow:0 1px 4px #000}
+#gstage .reveal-art{box-sizing:border-box;flex:0 0 auto;width:min(clamp(112px,34vw,168px),72%);height:auto;aspect-ratio:1;min-width:0;max-width:100%;margin-inline:auto;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95),rgba(255,255,255,.22) 58%,transparent 72%);filter:drop-shadow(0 8px 18px rgba(0,0,0,.35))}
+#gstage .reveal-art svg{display:block;width:100%;height:100%;max-width:100%;max-height:100%;overflow:hidden}
+#gstage .reveal-name{max-width:100%;overflow-wrap:anywhere;font-family:"Shippori Mincho",serif;font-size:1.55rem;font-weight:800;color:#fff;text-shadow:0 2px 6px #000}
+#gstage .reveal-desc{max-width:100%;overflow-wrap:anywhere;font-size:.82rem;color:#fff;text-shadow:0 1px 4px #000}
 #gstage .reveal-hint{font-size:.72rem;color:#fff;opacity:.8}
 #gstage.R{background:radial-gradient(circle,#a8854f 0,rgba(35,40,45,.96) 72%)}
 #gstage.SR{background:radial-gradient(circle,#a875ef 0,rgba(35,25,55,.97) 72%)}
@@ -403,7 +403,7 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
   #gc .hud{padding:6px;gap:5px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
   #gc .hud button{min-width:0;min-height:48px;padding:4px 3px;font-size:.7rem;line-height:1.25;flex:auto}
   #gstage{margin:3px 0}
-  #gstage.on{height:92px}
+  #gstage.on{height:clamp(250px,42dvh,340px);min-height:250px}
   .cap{width:62px;height:62px}
   #gres{flex:1;min-height:0;overflow:hidden;align-content:start;gap:5px}
   #gres .cd{width:clamp(56px,17vw,82px);padding:14px 3px 5px}
@@ -887,10 +887,10 @@ async function gacha(kind){
   else if(best==='SR'){st.classList.remove('light-blue');st.classList.add('light-purple');hint.textContent='紫色の光が広がる！';label.textContent='SR以上確定！';gachaSfx('upgrade');}
   else if(best==='R'){hint.textContent='青い光が輝く…！';label.textContent='召喚！';gachaSfx('tap');}
   else{hint.textContent='金色の光があふれる！';label.textContent='SSR確定！';gachaSfx('break');}
-  const tap=$('crystalTap');tap.disabled=true;tap.classList.add('released');st.classList.add('charging');setTimeout(resolve,420);
+  const tap=$('crystalTap');tap.disabled=true;tap.classList.add('released');st.classList.add('charging');setTimeout(resolve,1050);
  };});
  crystalTapResolver=null;
- for(let i=0;i<res.length;i++){if(skip)break;const k=res[i],rar=CH[k].r;st.className='on '+rar;st.innerHTML='<div class="reveal-wrap"><div class="reveal-rarity">'+rar+(k===pickup?' ・ PICK UP':'')+'</div><div class="reveal-art">'+art(k)+'</div><div class="reveal-name">'+CH[k].n+(nw[i]?'　NEW':'')+'</div><div class="reveal-desc">'+CH[k].d+'</div><div class="reveal-progress"><i style="width:'+((i+1)/res.length*100)+'%"></i></div><div class="reveal-hint">'+(i+1)+' / '+res.length+'</div></div>';gachaSfx('reveal',rar);await waitReveal(rar==='SSR'?1250:rar==='SR'?1050:780);}
+ for(let i=0;i<res.length;i++){if(skip)break;const k=res[i],rar=CH[k].r;st.className='on '+rar;st.innerHTML='<div class="reveal-wrap"><div class="reveal-rarity">'+rar+(k===pickup?' ・ PICK UP':'')+'</div><div class="reveal-art">'+art(k)+'</div><div class="reveal-name">'+CH[k].n+(nw[i]?'　NEW':'')+'</div><div class="reveal-desc">'+CH[k].d+'</div><div class="reveal-progress"><i style="width:'+((i+1)/res.length*100)+'%"></i></div><div class="reveal-hint">'+(i+1)+' / '+res.length+'</div></div>';gachaSfx('reveal',rar);await waitReveal(rar==='SSR'?1850:rar==='SR'?1550:1250);}
  st.className='';st.innerHTML='';$('gres').innerHTML=res.map((k,i)=>card(k,null,nw[i],skip?0:i*.18)).join('');$('gachaBack').hidden=false;gbusy=false;
 }
 function gcDraw(){
