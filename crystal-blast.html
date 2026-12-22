@@ -73,6 +73,7 @@ html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-web
 .score-boost-status{display:block;margin-top:3px;padding:1px 6px;border-radius:8px;background:linear-gradient(90deg,#ffcf52,#ff8fcf);color:#2b1733;font-size:.68rem;font-weight:800;white-space:nowrap}
 .permanent-gacha-head{display:flex;flex-direction:column;gap:2px;margin:12px 0 8px;padding:12px 14px;border:1px solid #d5b35b;border-radius:12px;background:linear-gradient(110deg,#263b39,#4a3c2b);color:#fff}.permanent-gacha-head b{font-family:'Shippori Mincho',serif;font-size:1.1rem;color:#ffe28a}.permanent-gacha-head span{font-size:.78rem;color:#e4e8e2}.gacha-actions{align-items:stretch}.gacha-actions button{flex:1 1 160px;min-height:48px}.event-gacha-slot{display:flex;flex-direction:column;gap:4px;margin-top:14px;padding:12px;border:1px dashed #9b82bd;border-radius:12px;background:rgba(55,38,76,.48);color:#f2eaff}.event-gacha-slot b{color:#d9b8ff}.event-gacha-slot span{font-size:.8rem;line-height:1.5}
 .shop-confirm{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:16px;background:rgba(5,12,10,.76);backdrop-filter:blur(4px)}.shop-confirm[hidden]{display:none}.shop-confirm-panel{width:min(100%,380px);padding:20px;border:2px solid var(--accent);border-radius:16px;background:var(--panel);box-shadow:0 18px 48px rgba(0,0,0,.45)}.shop-confirm-panel h2{margin:0 0 8px;font-family:'Shippori Mincho',serif}.shop-confirm-panel p{margin:0 0 18px;line-height:1.6}.shop-confirm-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}.shop-confirm-actions button{min-width:112px}
+.sound-control{display:flex;justify-content:flex-end;margin:-4px 0 8px}.sound-control button{min-height:30px;padding:3px 10px;font-size:.76rem;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.35);color:#eef4f1}
 .crystal-scene{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:100%;height:100%;color:#fff;text-align:center}.crystal-tap{position:relative;z-index:3;width:150px;height:150px;min-height:150px;padding:0;border:2px solid rgba(255,255,255,.8);border-radius:34px;background:radial-gradient(circle at 35% 25%,#fff,rgba(255,255,255,.2) 32%,rgba(100,130,255,.35) 70%,rgba(25,25,60,.8));box-shadow:0 0 35px var(--summon),inset 0 0 25px rgba(255,255,255,.35);animation:crystalPulse 1.3s ease-in-out infinite}.crystal-gem{display:block;font-size:5rem;line-height:1.2;filter:drop-shadow(0 5px 12px rgba(255,255,255,.65));transition:transform .18s,filter .18s}.crystal-tap.hit1 .crystal-gem{transform:rotate(-12deg) scale(.94)}.crystal-tap.hit2 .crystal-gem{transform:rotate(12deg) scale(1.08);filter:drop-shadow(0 0 22px #fff)}.crystal-tap.shatter{animation:crystalBreak .34s forwards}.crystal-tap.shatter .crystal-gem{transform:scale(1.6) rotate(35deg);opacity:0}.crystal-hint{font-weight:800;letter-spacing:.08em;text-shadow:0 2px 5px #000}.crystal-count{display:flex;gap:12px;font-size:1.3rem;color:#fff;opacity:.9}.crystal-count i{font-style:normal;opacity:.4}.crystal-count i.done{opacity:1;color:#ffe27a;text-shadow:0 0 12px #fff}.promotion-label{min-height:24px;color:#ffe27a;font-weight:900;text-shadow:0 0 12px #ffb8f0}.summon.promotion{box-shadow:inset 0 0 80px rgba(255,225,120,.28)}.summon.promotion::after{content:'レアリティ昇格！';position:absolute;z-index:5;top:10%;left:0;right:0;text-align:center;font-size:1.1rem;font-weight:900;color:#ffe27a;text-shadow:0 2px 8px #000;animation:promotionFlash .7s ease-out both}@keyframes crystalPulse{50%{transform:translateY(-5px) scale(1.035)}}@keyframes crystalBreak{to{transform:scale(1.4) rotate(15deg);opacity:0}}@keyframes promotionFlash{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
 .top{display:flex;align-items:center;gap:10px;margin-bottom:8px;color:#eef4f1;font-family:"Shippori Mincho",serif;font-weight:700}
 #ov button{margin:4px}
@@ -431,6 +432,7 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 <body>
 <main>
 <h1>クリスタル・ブラスト</h1>
+<div class="sound-control"><button id="soundToggle" type="button" aria-pressed="true">🔊 音 ON</button></div>
 <nav id="bottomNav" aria-label="メインメニュー">
   <button id="navMap" class="nav-item active" aria-current="page"><span>🗺️</span><b>冒険</b></button>
   <button id="navGacha" class="nav-item"><span>✨</span><b>ガチャ</b></button>
@@ -496,9 +498,17 @@ let grid,cur=0,moves,goal,score,busy,over,sel=null,ds=null,chain=0,ac,webs=new M
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)),K=(r,c)=>r*C+c,inb=(r,c)=>r>=0&&r<R&&c>=0&&c<C,rnd=()=>Math.random()*NCOL|0;
 function addScore(n){score+=Math.round(n*(Date.now()<scoreBoostUntil?2:1));}
 const at=k=>grid[k/C|0][k%C];
-function beep(f){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.0001,t+.18);o.connect(g);g.connect(ac.destination);o.start();o.stop(t+.2);}catch(e){}}
+let soundEnabled=true,musicScene='map',musicTimer=null,musicStep=0;try{const pref=localStorage.getItem('cb_sound_enabled');if(pref!==null)soundEnabled=pref==='1';}catch(e){}
+function tone(f,d=.22,v=.025,type='sine',delay=0){if(!soundEnabled)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')return;const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,v),t+.035);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+.04);}catch(e){}}
+function beep(f){tone(f,.18,.045,'triangle');}
+function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null;}}
+function startMusic(scene){musicScene=scene;if(!soundEnabled){stopMusic();return;}try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running'){ac.resume().then(()=>{if(soundEnabled)startMusic(scene);}).catch(()=>{});return;}}catch(e){return;}if(musicTimer&&musicScene===scene)return;stopMusic();musicStep=0;const map={tempo:430,melody:[523,659,784,659,587,698,880,698,523,659,784,988,880,784,659,587],bass:[131,165,196,147],wave:'triangle',volume:.018};const game={tempo:650,melody:[392,440,523,440,349,392,466,392,330,392,440,392,349,392,440,523],bass:[110,131,147,98],wave:'sine',volume:.012};const cfg=scene==='game'?game:map;const tick=()=>{const i=musicStep%cfg.melody.length;tone(cfg.melody[i],scene==='game'?.52:.34,cfg.volume,cfg.wave);if(musicStep%4===0){const b=cfg.bass[(musicStep/4|0)%cfg.bass.length];tone(b,.9,cfg.volume*.7,'sine');if(scene!=='game')tone(cfg.melody[i]*2,.25,cfg.volume*.35,'sine',.08);}musicStep++;};tick();musicTimer=setInterval(tick,cfg.tempo);}
+function gachaSfx(kind,rarity='R'){if(kind==='tap'){tone(430,.12,.055,'triangle');tone(720,.1,.025,'sine',.04);return;}if(kind==='upgrade'){[660,880,1175,1568].forEach((n,i)=>tone(n,.28,.05,'triangle',i*.075));return;}if(kind==='break'){[740,988,1318,1760,2093].forEach((n,i)=>tone(n,.38,.055,'sine',i*.055));return;}const base=rarity==='SSR'?1046:rarity==='SR'?784:523;[base,base*1.25,base*1.5].forEach((n,i)=>tone(n,.32,.045,'triangle',i*.07));}
+function updateSoundButton(){const b=$('soundToggle');if(!b)return;b.textContent=soundEnabled?'🔊 音 ON':'🔇 音 OFF';b.setAttribute('aria-pressed',String(soundEnabled));}
+$('soundToggle').onclick=()=>{soundEnabled=!soundEnabled;try{localStorage.setItem('cb_sound_enabled',soundEnabled?'1':'0');}catch(e){}updateSoundButton();if(soundEnabled){unlock();startMusic(musicScene||'map');}else stopMusic();};
+document.addEventListener('pointerdown',()=>{if(soundEnabled){unlock();startMusic(musicScene||'map');}},{once:true});
 function tally(sp){const g=sp=='b'?'b':sp=='m'?'m':'rk';if(goal[g]>0)goal[g]--;}
-function unlock(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();}catch(e){}}
+function unlock(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(soundEnabled&&ac.state!=='running')ac.resume().then(()=>{if(soundEnabled)startMusic(musicScene||'map');}).catch(()=>{});}catch(e){}}
 function paint(t){const g=t.el.firstChild;g.style.cssText='';
   if(t.k=='y'){g.className='g chick';g.textContent='🐥';return;}
   if(t.k=='c'){g.className='g crate h'+t.hp+(t.lc!==undefined?' lk':'')+(t.spd?' spd':'');if(t.lc!==undefined)g.style.setProperty('--c',COLS[t.lc]);g.textContent=t.spd?'🕷':'';return;}
@@ -718,16 +728,16 @@ async function gacha(kind){if(gbusy)return;const today=new Date().toDateString()
   const res=Array.from({length:n},()=>roll(pickup));
   if(actualKind==='11'&&!res.some(k=>CH[k].r!=='R')){const l=Object.keys(CH).filter(k=>CH[k].r==='SR'&&!CH[k].eventLimited);res[10]=l[Math.random()*l.length|0];}
   const nw=res.map(k=>!G.seen[k]);res.forEach(k=>{G.inv[k]=(G.inv[k]||0)+1;G.seen[k]=1;});saveG();
-  gbusy=true;skip=false;$('gc').hidden=true;$('gachaReveal').hidden=false;$('bottomNav').hidden=true;window.scrollTo(0,0);
+  gbusy=true;skip=false;$('gc').hidden=true;$('gachaReveal').hidden=false;$('bottomNav').hidden=true;startMusic('map');window.scrollTo(0,0);
   const st=$('gstage'),best=res.some(k=>CH[k].r==='SSR')?'SSR':res.some(k=>CH[k].r==='SR')?'SR':'R';$('gres').innerHTML='';$('gachaBack').hidden=true;gcDraw();st.className='on summon '+best;
   st.innerHTML='<div class="summon-rings"><i></i><i></i><i></i></div><div class="crystal-scene"><button id="crystalTap" class="crystal-tap" type="button" aria-label="クリスタルをタップして割る"><span class="crystal-gem">💎</span></button><b class="crystal-hint" id="crystalHint">クリスタルを3回タップして解放！</b><div class="promotion-label" id="promotionLabel"></div><div class="crystal-count" id="crystalCount"><i>◇</i><i>◇</i><i>◇</i></div></div>';
   beep(best==='SSR'?660:best==='SR'?420:260);
-  let taps=0;await new Promise(resolve=>{crystalTapResolver=resolve;const tap=$('crystalTap');tap.onclick=()=>{if(skip||taps>=3)return;taps++;$('crystalCount').querySelectorAll('i')[taps-1].classList.add('done');tap.classList.add('hit'+taps);if(taps===1){$('crystalHint').textContent='ひびが入った…！もう一度！';beep(380);}else if(taps===2){$('crystalHint').textContent='魔力があふれ出す…！';$('promotionLabel').textContent=best==='SSR'?'SRからSSRへ昇格！':best==='SR'?'RからSRへ昇格！':'あと1回で解放！';if(best!=='R')st.classList.add('promotion');beep(best==='SSR'?1046:best==='SR'?784:520);}else{$('crystalHint').textContent='クリスタル解放！';tap.classList.add('shatter');beep(best==='SSR'?1320:best==='SR'?1046:660);setTimeout(resolve,340);}};});
+  let taps=0;await new Promise(resolve=>{crystalTapResolver=resolve;const tap=$('crystalTap');tap.onclick=()=>{if(skip||taps>=3)return;taps++;$('crystalCount').querySelectorAll('i')[taps-1].classList.add('done');tap.classList.add('hit'+taps);if(taps===1){$('crystalHint').textContent='ひびが入った…！もう一度！';gachaSfx('tap');}else if(taps===2){$('crystalHint').textContent='魔力があふれ出す…！';$('promotionLabel').textContent=best==='SSR'?'SRからSSRへ昇格！':best==='SR'?'RからSRへ昇格！':'あと1回で解放！';if(best!=='R')st.classList.add('promotion');gachaSfx('upgrade');}else{$('crystalHint').textContent='クリスタル解放！';tap.classList.add('shatter');gachaSfx('break');setTimeout(resolve,340);}};});
   crystalTapResolver=null;
   for(let i=0;i<res.length;i++){
     if(skip)break;const k=res[i],rar=CH[k].r;st.className='on '+rar;
     st.innerHTML='<div class="reveal-wrap"><div class="reveal-rarity">'+rar+(k===pickup?' ・ PICK UP':'')+'</div><div class="reveal-art">'+art(k)+'</div><div class="reveal-name">'+CH[k].n+(nw[i]?'　NEW':'')+'</div><div class="reveal-desc">'+CH[k].d+'</div><div class="reveal-progress"><i style="width:'+((i+1)/res.length*100)+'%"></i></div><div class="reveal-hint">'+(i+1)+' / '+res.length+'</div></div>';
-    beep(rar==='SSR'?1046:rar==='SR'?784:520);await waitReveal(rar==='SSR'?1250:rar==='SR'?1050:780);
+    gachaSfx('reveal',rar);await waitReveal(rar==='SSR'?1250:rar==='SR'?1050:780);
   }
   st.className='';st.innerHTML='';$('gres').innerHTML=res.map((k,i)=>card(k,null,nw[i],skip?0:i*.18)).join('');$('gachaBack').hidden=false;gbusy=false;}
 function gcDraw(){
@@ -750,13 +760,13 @@ function setNav(active){
   });
 }
 function showGacha(){
-  if(gbusy)return;
+  if(gbusy)return;startMusic('map');
   $('map').hidden=true;$('dx').hidden=true;$('shop').hidden=true;$('game').hidden=true;$('gachaReveal').hidden=true;
   $('gc').hidden=false;$('bottomNav').hidden=false;setNav('navGacha');
   $('gres').innerHTML='';$('gstage').className='';gcDraw();window.scrollTo(0,0);
 }
 function showDex(){
-  $('map').hidden=true;$('gc').hidden=true;$('gachaReveal').hidden=true;$('shop').hidden=true;$('game').hidden=true;
+  startMusic('map');$('map').hidden=true;$('gc').hidden=true;$('gachaReveal').hidden=true;$('shop').hidden=true;$('game').hidden=true;
   $('dx').hidden=false;$('bottomNav').hidden=false;setNav('navDex');dxDraw();window.scrollTo(0,0);
 }
 function dlcConditionMet(){return Array.from({length:100},(_,i)=>!!prog[i]).every(Boolean);}
@@ -786,7 +796,7 @@ function shopDraw(){
   });
 }
 function showShop(){
-  $('map').hidden=true;$('gc').hidden=true;$('gachaReveal').hidden=true;$('dx').hidden=true;$('game').hidden=true;
+  startMusic('map');$('map').hidden=true;$('gc').hidden=true;$('gachaReveal').hidden=true;$('dx').hidden=true;$('game').hidden=true;
   $('shop').hidden=false;$('bottomNav').hidden=false;setNav('navShop');shopDraw();window.scrollTo(0,0);
 }
 $('navMap').onclick=()=>showMap();
@@ -922,7 +932,7 @@ function showCharacterIntro(){
  introTimer=setTimeout(()=>{box.hidden=true;introTimer=null;},3200);
 }
 $('introClose').onclick=()=>{if(introTimer){clearTimeout(introTimer);introTimer=null;}$('characterIntro').hidden=true;};
-function go(i){cur=i;$('map').hidden=true;$('gc').hidden=true;$('dx').hidden=true;$('shop').hidden=true;$('game').hidden=false;$('bottomNav').hidden=true;const game=$('game');game.classList.remove('area-enter');void game.offsetWidth;game.classList.add('area-enter');init();showCharacterIntro();window.scrollTo(0,0);}
+function go(i){startMusic('game');cur=i;$('map').hidden=true;$('gc').hidden=true;$('dx').hidden=true;$('shop').hidden=true;$('game').hidden=false;$('bottomNav').hidden=true;const game=$('game');game.classList.remove('area-enter');void game.offsetWidth;game.classList.add('area-enter');init();showCharacterIntro();window.scrollTo(0,0);}
 function showAtlas(){
   const pins=$('atlasPins'),icons=['🌾','🌲','💎','🏜️','🏔️','🌊','🌋','☁️','🏰','🌌'],positions=[[18,15],[43,11],[70,18],[83,36],[64,49],[34,43],[17,61],[42,75],[72,82],[88,65]];
   pins.innerHTML='';
@@ -938,7 +948,7 @@ function showAtlas(){
   $('worldAtlas').hidden=false;
 }
 $('atlasOpen').onclick=showAtlas;$('atlasClose').onclick=()=>$('worldAtlas').hidden=true;
-function showMap(){unlockDlcByProgress();$('worldAtlas').hidden=true;$('gc').hidden=true;$('gachaReveal').hidden=true;$('dx').hidden=true;$('shop').hidden=true;$('coin').textContent=devMode?'∞':G.coin;over=true;$('game').hidden=true;$('map').hidden=false;$('bottomNav').hidden=false;setNav('navMap');$('ov').classList.remove('on');
+function showMap(){startMusic('map');unlockDlcByProgress();$('worldAtlas').hidden=true;$('gc').hidden=true;$('gachaReveal').hidden=true;$('dx').hidden=true;$('shop').hidden=true;$('coin').textContent=devMode?'∞':G.coin;over=true;$('game').hidden=true;$('map').hidden=false;$('bottomNav').hidden=false;setNav('navMap');$('ov').classList.remove('on');
   const W=$('world'),nd=$('nodes'),a=Math.max(0,Math.min(areaView,G.dlc?10:latestArea())),base=a*10,mobile=window.matchMedia('(max-width:600px)').matches,SP=72,H=10*SP+160,Y=j=>H-80-j*SP;
   areaView=a;$('areaName').textContent=AR[a][0];$('areaState').textContent='エリア '+(a+1)+' / '+AR.length+'　｜　'+(prog[base+9]?'★ エリアクリア':'攻略中');
   $('areaPrev').disabled=a===0;$('areaNext').disabled=a>=9||!areaOpen(a+1);
@@ -963,7 +973,7 @@ function showMap(){unlockDlcByProgress();$('worldAtlas').hidden=true;$('gc').hid
 $('ob').onclick=()=>onOb();$('ob2').onclick=()=>showMap();$('rs').onclick=()=>init();$('bk').onclick=()=>showMap();
 $('go').onclick=()=>{$('info').hidden=true;pickCompanion(k=>{comp=k;go(pick);});};$('icl').onclick=()=>{$('info').hidden=true;};
 $('unl').onclick=()=>{all=!all;$('unl').textContent=all?'解放を元に戻す':'全コースを解放する（お試し用）';areaView=all?9:latestArea();showMap();};
-updateDevPanel();showMap();
+updateDevPanel();updateSoundButton();showMap();
 })();
 </script>
 <script>if(location.protocol==='file:')document.querySelectorAll('a[href="index.html"]').forEach(function(a){a.parentNode.hidden=true;});</script>
