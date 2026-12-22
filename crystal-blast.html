@@ -124,7 +124,30 @@ html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-web
 @keyframes cardIn{from{opacity:0;transform:rotateY(90deg) scale(.6)}to{opacity:1;transform:none}}
 @keyframes sh{from{background-position:150% 0}to{background-position:-50% 0}}
 #gstage{height:0;overflow:hidden;display:grid;place-items:center;border-radius:14px;margin:10px 0;background:rgba(0,0,0,.25);transition:height .3s}
-#gstage.on{height:190px}
+#gstage.on{height:300px}
+#gstage{position:relative;overflow:hidden}
+#gstage.on{min-height:260px;padding:12px}
+#gstage .reveal-wrap{width:min(100%,270px);height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;animation:revealIn .45s cubic-bezier(.2,.8,.2,1) both}
+#gstage .reveal-rarity{font-family:"Shippori Mincho",serif;font-weight:800;font-size:1.25rem;letter-spacing:.22em;padding:2px 16px;border-radius:20px;background:rgba(0,0,0,.45);color:#fff}
+#gstage .reveal-art{width:clamp(112px,34vw,168px);height:clamp(112px,34vw,168px);display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95),rgba(255,255,255,.22) 58%,transparent 72%);filter:drop-shadow(0 8px 18px rgba(0,0,0,.35))}
+#gstage .reveal-art svg{width:100%;height:100%;overflow:visible}
+#gstage .reveal-name{font-family:"Shippori Mincho",serif;font-size:1.55rem;font-weight:800;color:#fff;text-shadow:0 2px 6px #000}
+#gstage .reveal-desc{font-size:.82rem;color:#fff;text-shadow:0 1px 4px #000}
+#gstage .reveal-hint{font-size:.72rem;color:#fff;opacity:.8}
+#gstage.R{background:radial-gradient(circle,#a8854f 0,rgba(35,40,45,.96) 72%)}
+#gstage.SR{background:radial-gradient(circle,#a875ef 0,rgba(35,25,55,.97) 72%)}
+#gstage.SSR{background:radial-gradient(circle,#f7c84c 0,#d76eb8 38%,rgba(24,24,55,.98) 78%)}
+#gstage.SSR .reveal-art{animation:rareGlow 1s ease-in-out infinite alternate}
+@keyframes revealIn{from{opacity:0;transform:translateY(18px) scale(.75)}to{opacity:1;transform:none}}
+@keyframes rareGlow{to{filter:drop-shadow(0 0 24px #ffe27a) brightness(1.12)}}
+.pickup-banner{display:flex;align-items:center;gap:12px;margin:8px 0;padding:9px 12px;border:2px solid #ffd75e;border-radius:13px;background:linear-gradient(110deg,rgba(100,60,150,.88),rgba(30,45,70,.95));color:#fff;box-shadow:0 5px 16px rgba(0,0,0,.22)}
+.pickup-banner .pickup-art{width:68px;height:68px;flex:0 0 68px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,#fff8d8,rgba(255,215,94,.2) 70%)}
+.pickup-banner .pickup-art svg{width:64px;height:64px}
+.pickup-banner .pickup-copy{min-width:0;flex:1}
+.pickup-banner strong{display:block;color:#ffe28a;font-size:.9rem}
+.pickup-banner b{display:block;font-size:1.08rem}
+.pickup-banner small{display:block;line-height:1.35;color:#f2eaff}
+@media(max-width:600px){#gstage.on{height:clamp(230px,38dvh,300px)}.pickup-banner{gap:8px;padding:7px 9px}.pickup-banner .pickup-art{width:56px;height:56px;flex-basis:56px}.pickup-banner .pickup-art svg{width:54px;height:54px}}
 .cap{width:96px;height:96px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#cfd8e6 60%,#8fa0b8);box-shadow:0 8px 20px rgba(0,0,0,.4);animation:shk .5s ease-in-out infinite}
 .SR .cap{background:radial-gradient(circle at 35% 30%,#fff,#c9a8ff 55%,#7a4bd6);box-shadow:0 0 30px #b98cf5}
 .SSR .cap{background:conic-gradient(#ffd75e,#ff8fcf,#8fd0ff,#9dffc0,#ffd75e);box-shadow:0 0 40px #ffd75e}
@@ -281,8 +304,9 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 </section>
 <div id="cs" hidden><div><h2 id="cst"></h2><p id="csa" class="lab"></p><div id="csl" class="cards dexg"></div><p style="margin:12px 0 0"><button id="csx">閉じる</button></p></div></div>
 <section id="gc" hidden><div class="top"><span>ガチャ　コイン <b id="coin2">0</b></span></div>
+<div id="pickupBanner" class="pickup-banner"></div>
 <div class="hud"><button id="g0" class="primary">今日の無料10連</button><button id="g1">1連（10コイン）</button><button id="g11">11連（100コイン・SR以上1体確定）</button></div>
-<p class="sub">確率：R 85％・SR 10％・SSR 5％。R＝ロケット・爆弾をつくる／SR＝ミラーボールをつくる／SSR＝色を変える。キャラは1回使うと消えます。コインはスコア50点で1コイン貯まります。</p>
+<p class="sub">提供割合：R 85％・SR 10％・SSR 5％。ピックアップSSRは全体の2.5％（SSR当選時の50％）。キャラは1回使うと消えます。コインはスコア50点で1コイン貯まります。</p>
 <div id="gstage"></div><div id="gres" class="cards"></div></section>
 <section id="shop" hidden><div class="top"><span>ショップ　コイン <b id="shopCoin">0</b></span></div><p class="sub">キャラクターや追加コンテンツを入手できます。</p><div id="dlcCard" class="dlc-card"></div><div id="shopGrid" class="shop-grid"></div></section>
 <section id="dx" hidden><div class="top"><span>キャラ図鑑</span></div>
@@ -514,22 +538,43 @@ function colorMenu(k){const to=CH[k].to,cs=[...new Set(grid.flat().filter(t=>t&&
   cs.forEach(c=>{const b=document.createElement('button');b.className='sw';b.innerHTML='<span class="ic"><span class="g c'+c+'"></span></span>'+CN[c];b.onclick=()=>{$('cs').hidden=true;useChar(k,c);};L.appendChild(b);});
   const bk=document.createElement('button');bk.textContent='閉じる';bk.onclick=()=>{$('cs').hidden=true;};L.appendChild(bk);$('cs').hidden=false;}
 function merge3(){const cs=[...new Set(grid.flat().filter(t=>t&&t.k=='g').map(t=>t.col))].sort(()=>Math.random()-.5).slice(0,3);grid.flat().forEach(t=>{if(t&&t.k=='g'&&!cs.includes(t.col)){t.col=cs[Math.random()*cs.length|0];paint(t);}});}
-function roll(){const x=Math.random()*100,r=x<5?'SSR':x<15?'SR':'R',l=Object.keys(CH).filter(k=>CH[k].r==r);return l[Math.random()*l.length|0];}
+function pickupKey(){
+  const ids=Object.keys(CH).filter(k=>CH[k].r=='SSR'),d=new Date(),stamp=d.getFullYear()*372+(d.getMonth()+1)*31+d.getDate();
+  return ids[stamp%ids.length];
+}
+function roll(pick){
+  const x=Math.random()*100,r=x<5?'SSR':x<15?'SR':'R',l=Object.keys(CH).filter(k=>CH[k].r==r);
+  if(r=='SSR'&&Math.random()<.5)return pick;
+  return l[Math.random()*l.length|0];
+}
 let gbusy=false,skip=false;
-async function gacha(kind){if(gbusy)return;const today=new Date().toDateString(),n=kind=='1'?1:kind=='11'?11:10,cost=kind=='1'?10:kind=='11'?100:0;
+async function gacha(kind){if(gbusy)return;const today=new Date().toDateString(),n=kind=='1'?1:kind=='11'?11:10,cost=kind=='1'?10:kind=='11'?100:0,pickup=pickupKey();
   if(kind=='d'){if(G.daily==today){$('gres').innerHTML='<p class="sub">今日の無料10連は引きました。また明日！</p>';return;}G.daily=today;}
   else{if(G.coin<cost){$('gres').innerHTML='<p class="sub">コインが足りません（必要 '+cost+'）</p>';return;}G.coin-=cost;}
-  const res=Array.from({length:n},roll);
+  const res=Array.from({length:n},()=>roll(pickup));
   if(kind=='11'&&!res.some(k=>CH[k].r!='R')){const l=Object.keys(CH).filter(k=>CH[k].r=='SR');res[10]=l[Math.random()*l.length|0];}
   const nw=res.map(k=>!G.seen[k]);res.forEach(k=>{G.inv[k]=(G.inv[k]||0)+1;G.seen[k]=1;});saveG();
-  gbusy=true;skip=false;const best=res.some(k=>CH[k].r=='SSR')?'SSR':res.some(k=>CH[k].r=='SR')?'SR':'R',st=$('gstage');
-  $('gres').innerHTML='';st.className='on '+best;st.innerHTML='<div class="cap"></div>';st.onclick=()=>{skip=true;};gcDraw();
-  beep(260);if(!skip)await sleep(1300);beep(440);st.classList.add('pop');if(!skip)await sleep(500);
-  st.className='';st.innerHTML='';if(best=='SSR'){$('gc').classList.add('fl');setTimeout(()=>$('gc').classList.remove('fl'),800);}
+  gbusy=true;skip=false;const st=$('gstage');
+  $('gres').innerHTML='';st.className='on';st.onclick=()=>{skip=true;};gcDraw();
+  beep(260);if(!skip)await sleep(650);
+  for(let i=0;i<res.length;i++){
+    if(skip)break;
+    const k=res[i],rar=CH[k].r;
+    st.className='on '+rar;
+    st.innerHTML='<div class="reveal-wrap"><div class="reveal-rarity">'+rar+(k==pickup?' ・ PICK UP':'')+'</div><div class="reveal-art">'+art(k)+'</div><div class="reveal-name">'+CH[k].n+(nw[i]?'　NEW':'')+'</div><div class="reveal-desc">'+CH[k].d+'</div><div class="reveal-hint">'+(i+1)+' / '+res.length+'　タップでスキップ</div></div>';
+    beep(rar=='SSR'?1046:rar=='SR'?784:520);
+    await sleep(1050);
+  }
+  st.className='';st.innerHTML='';st.onclick=null;
+  if(res.some(k=>CH[k].r=='SSR')){$('gc').classList.add('fl');setTimeout(()=>$('gc').classList.remove('fl'),800);}
   $('gres').innerHTML=res.map((k,i)=>card(k,null,nw[i],skip?0:i*.18)).join('');
-  res.forEach((k,i)=>setTimeout(()=>beep(CH[k].r=='SSR'?1046:CH[k].r=='SR'?784:520),skip?0:i*180));
   gbusy=false;}
-function gcDraw(){$('coin').textContent=$('coin2').textContent=G.coin;$('g0').disabled=G.daily==new Date().toDateString();}
+function gcDraw(){
+  $('coin').textContent=$('coin2').textContent=G.coin;
+  $('g0').disabled=G.daily==new Date().toDateString();
+  const k=pickupKey(),b=$('pickupBanner');
+  if(b)b.innerHTML='<div class="pickup-art">'+art(k)+'</div><div class="pickup-copy"><strong>★ DAILY PICK UP ★</strong><b>'+CH[k].n+' がピックアップ中！</b><small>SSR当選時、50％でこのキャラが登場<br>開催期間：本日限定（毎日更新）</small></div>';
+}
 function dxDraw(){const d=$('dex');d.innerHTML='';const g=document.createElement('div');g.className='cards dexg';
   Object.keys(CH).forEach(k=>{const w=document.createElement('div');w.className='dw';
     if(G.seen[k]){w.innerHTML=card(k,G.inv[k]||0);if(!G.cl[k]){const b=document.createElement('button');b.textContent='報酬 +'+RW[CH[k].r]+'コイン';b.onclick=()=>{G.cl[k]=1;G.coin+=RW[CH[k].r];saveG();dxDraw();};w.appendChild(b);}}
