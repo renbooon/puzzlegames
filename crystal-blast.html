@@ -46,6 +46,7 @@ background:conic-gradient(rgba(255,255,255,.06) 25%,transparent 0 50%,rgba(255,2
 .sel .g{transform:scale(1.14);filter:brightness(1.25)}
 .born .g{animation:born .4s}
 .special-arrive .g{animation:specialArrive .58s cubic-bezier(.16,.85,.25,1) both;transform-origin:center}
+.bonus-time-banner{position:absolute;z-index:24;left:50%;top:44%;transform:translate(-50%,-50%);width:min(92%,440px);padding:18px 14px;border:2px solid #ffe18a;border-radius:16px;background:linear-gradient(120deg,rgba(32,27,65,.96),rgba(106,57,28,.96));box-shadow:0 0 35px rgba(255,196,78,.6);color:#fff1ad;text-align:center;font-size:clamp(1.1rem,4vw,1.7rem);font-weight:900;letter-spacing:.04em;text-shadow:0 2px 8px #24152b;animation:bonusPop .55s cubic-bezier(.15,.8,.2,1) both;pointer-events:none}.bonus-time-banner[hidden]{display:none}@keyframes bonusPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.55) rotate(-4deg)}65%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 @keyframes specialArrive{0%{transform:scale(.12) rotate(-150deg);opacity:0;filter:brightness(2.2)}58%{transform:scale(1.28) rotate(18deg);opacity:1;filter:brightness(1.6)}82%{transform:scale(.88) rotate(-7deg)}100%{transform:scale(1) rotate(0);opacity:1;filter:brightness(1)}}
 @keyframes born{0%{transform:scale(.3)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
 .beam{position:absolute;z-index:5;pointer-events:none;background:linear-gradient(180deg,transparent,#fff 50%,transparent);animation:bm .45s forwards}
@@ -480,12 +481,13 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 </div>
 <div class="wrap">
   <div id="bd"></div>
+  <div id="bonusTimeBanner" class="bonus-time-banner" hidden></div>
   <div id="toast"></div>
   <div id="ov"><div><h2 id="ot"></h2><p id="om"></p><button class="primary" id="ob"></button><button id="ob2">マップへ</button></div></div>
 </div>
 <div class="dock"><button id="cm" class="cm" hidden aria-label="キャラのスキルを使う"></button><span class="cmt" id="cmt"></span><button id="ht">ヒント</button><button id="rs">このレベルをやり直す</button></div>
 <details class="how" open><summary>遊び方</summary><ul><li>隣のブロックを入れ替え（スワイプ、または2回タップ）、同じ色を3つ以上そろえて消します。</li><li>どのコースでも、ロケットか爆弾を3個つくるたびに、手数が1回ふえます（画面上の⚡で確認できます）。</li>
-<li>木箱は、隣で消すか、爆発やロケットに巻き込むと壊れます。画面上の目標をタップすると、くわしい条件が見られます。</li><li>出発前に連れていけるキャラは1人です。画面の左下のマークのまわりに、スコアに応じてスキルがたまり、満タンでタップするとスキルを使えます（1コースに1回）。</li>
+<li>木箱は、隣で消すか、爆発やロケットに巻き込むと壊れます。画面上の目標をタップすると、くわしい条件が見られます。</li><li>出発前に連れていけるキャラは1人です。スキルゲージはRが400点、SRが700点、SSRが1000点で満タンになります。発動後は必要スコア分が消費され、再び満タンになれば何度でも使えます（ステラの手数追加だけ1コース1回）。</li>
 <li>7秒ほど操作がないと、動かすと良さそうなブロックが光って揺れます。「ヒント」ボタンでも見られます。</li></ul><p><b>特殊ブロックのつくり方（同じ色をそろえる）</b></p><div class="lg"><span class="pt" style="grid-template-columns:repeat(1,11px)"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></span><span class="ar">→</span><span class="ic"><span class="g c3 sp sh">⟷</span></span><span class="tx"><b>縦に4つ</b>：横ロケット。横一列を消す</span></div><div class="lg"><span class="pt" style="grid-template-columns:repeat(4,11px)"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></span><span class="ar">→</span><span class="ic"><span class="g c3 sp sv">⇕</span></span><span class="tx"><b>横に4つ</b>：縦ロケット。縦一列を消す</span></div><div class="lg"><span class="pt" style="grid-template-columns:repeat(3,11px)"><i></i><i class="f"></i><i></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i class="f"></i><i></i></span><span class="pt" style="grid-template-columns:repeat(2,11px)"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></span><span class="ar">→</span><span class="ic"><span class="g c3 sp sb">✸</span></span><span class="tx"><b>十字（T字・L字・＋）か2×2の四角</b>：爆弾。まわり3×3を消す</span></div><div class="lg"><span class="pt" style="grid-template-columns:repeat(5,11px)"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></span><span class="ar">→</span><span class="ic"><span class="g c3 sp sm">✦</span></span><span class="tx"><b>縦か横に5つ以上</b>：ミラーボール。そろえた色をすべて消す</span></div><p><b>組み合わせ（特殊ブロックどうしを入れ替える）</b></p><div class="lg"><span class="ic"><span class="g c3 sp sh">⟷</span></span><span class="ic"><span class="g c3 sp sv">⇕</span></span><span class="tx">ロケット＋ロケット：縦横1列ずつ消す（十字ロケット）</span></div><div class="lg"><span class="ic"><span class="g c3 sp sb">✸</span></span><span class="ar">＋</span><span class="ic"><span class="g c3 sp sb">✸</span></span><span class="ar">→</span><span class="tx">5×5を消す</span></div><div class="lg"><span class="ic"><span class="g c3 sp sh">⟷</span></span><span class="ic"><span class="g c3 sp sv">⇕</span></span><span class="ar">＋</span><span class="ic"><span class="g c3 sp sb">✸</span></span><span class="ar">→</span><span class="tx">縦横3列ずつ消す</span></div><div class="lg"><span class="ic"><span class="g c3 sp sm">✦</span></span><span class="ar">＋</span><span class="ic"><span class="g c3 sp sh">⟷</span></span><span class="ic"><span class="g c3 sp sb">✸</span></span><span class="ar">→</span><span class="tx">その色がすべてロケット／爆弾になって発動</span></div><div class="lg"><span class="ic"><span class="g c3 sp sm">✦</span></span><span class="ar">＋</span><span class="ic"><span class="g c3 sp sm">✦</span></span><span class="ar">→</span><span class="tx">盤面ぜんぶ消す</span></div><p>特殊ブロックは、タップするだけでも発動します。</p></details>
 </div>
 <p style="text-align:center;margin:18px 0 6px"><a href="index.html" style="color:#dbe7e2;font-size:.9rem">メニューへ戻る</a></p>
@@ -497,7 +499,7 @@ const GL={h:'⟷',v:'⇕',b:'✸',m:'✦'},COLS=['#e4535f','#4a8cf0','#35b27a','
 const EV=[3,1];
 const NEED={R:400,SR:700,SSR:1000};
 const SPI=s=>'<span class="ic"><span class="g c3 sp s'+s+'">'+GL[s]+'</span></span>';
-let grid,cur=0,moves,goal,score,busy,over,sel=null,ds=null,chain=0,ac,webs=new Map(),made=0,NCOL=5,comp=null,skillSpentScore=0,onceUsed=false,scoreBoostUntil=0;
+let grid,cur=0,moves,goal,score,busy,over,sel=null,ds=null,chain=0,ac,webs=new Map(),made=0,NCOL=5,comp=null,skillSpentScore=0,onceUsed=false,scoreBoostUntil=0,chainBoostUntil=0,bonusPlayed=false;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)),K=(r,c)=>r*C+c,inb=(r,c)=>r>=0&&r<R&&c>=0&&c<C,rnd=()=>Math.random()*NCOL|0;
 function addScore(n){score+=Math.round(n*(Date.now()<scoreBoostUntil?2:1));}
 const at=k=>grid[k/C|0][k%C];
@@ -567,7 +569,7 @@ async function fall(){const fresh=[];
   if(got){hud();await sleep(260);await fall();}}
 async function settle(sw){chain=0;
   for(;;){const m=findMatches();if(!m.runs.length)break;chain++;if(goal.ch&&chain>=goal.ch)goal.chOK=true;const cr=plan(m.runs,sw);sw=null;
-    await clearCells([...m.cells],{adj:[...m.cells],creates:cr});addScore(chain*20);hud();await fall();}}
+    await clearCells([...m.cells],{adj:[...m.cells],creates:cr});addScore(chain*20*(Date.now()<chainBoostUntil?2:1));hud();await fall();}}
 function swg(r,c,y,x){const t=grid[r][c];grid[r][c]=grid[y][x];grid[y][x]=t;}
 function swapT(r,c,y,x){swg(r,c,y,x);place(grid[r][c],r,c);place(grid[y][x],y,x);}
 async function special(A,B,a,b){
@@ -602,8 +604,9 @@ function hud(){cmUpdate();$('lv').textContent=cur+1;$('mv').textContent=moves;$(
   $('goals').innerHTML=h;}
 const done=()=>goal.crate<=0&&Object.values(goal.cols).every(n=>n<=0)&&(!goal.sc||score>=goal.sc)&&goal.rk<=0&&goal.b<=0&&goal.m<=0&&(!goal.ch||goal.chOK)&&goal.y<=0;
 function overlay(t,m,b,fn){$('ot').textContent=t;$('om').textContent=m;$('ob').textContent=b;onOb=fn;$('ov').classList.add('on');over=true;}
+async function runBonusTime(){if(bonusPlayed||moves<=0)return;bonusPlayed=true;const left=Math.max(0,moves),keys=[];if(!left)return;const banner=$('bonusTimeBanner');banner.hidden=false;banner.textContent='✨ ボーナスタイム！ 残り'+left+'手分の特殊ブロックが出現！';beep(880);await sleep(850);for(let i=0;i<left;i++){const madeKeys=spawn(Math.random()<.55?'r':'b',1);if(madeKeys.length)keys.push(...madeKeys);}if(keys.length){banner.textContent='🚀 ボーナスタイム！ ロケット＆爆弾を一斉発動！';await sleep(550);await clearCells(keys,{blast:true});await fall();await settle(null);}await sleep(650);banner.hidden=true;}
 async function finish(){
-  if(done()){beep(784);const cs=CS[cur],s=1+(moves>=cs.mv*.15)+(moves>=cs.mv*.3),nx=cur+1<CS.length,boss=cur%10===9;save(cur,s);const newDlc=unlockDlcByProgress(),bossNext=boss&&nx&&cur<100;overlay(bossNext?'エリアクリア！':'クリア！','★'.repeat(s)+'☆'.repeat(3-s)+'　スコア '+score+'（コイン +'+earn()+'）'+(bossNext?'　次のエリアが解放された！':newDlc?'　通常コース全制覇！激むずDLCが無料解放された！':''),bossNext?'次のエリアへ':nx?'次のコースへ':'マップへ',()=>{if(bossNext){areaView=Math.floor((cur+1)/10);showMap();}else if(nx){pickCompanion(k=>{comp=k;go(cur+1);});}else showMap();});busy=false;return;}
+  if(done()){await runBonusTime();beep(784);const cs=CS[cur],s=1+(moves>=cs.mv*.15)+(moves>=cs.mv*.3),nx=cur+1<CS.length,boss=cur%10===9;save(cur,s);const newDlc=unlockDlcByProgress(),bossNext=boss&&nx&&cur<100;overlay(bossNext?'エリアクリア！':'クリア！','★'.repeat(s)+'☆'.repeat(3-s)+'　スコア '+score+'（コイン +'+earn()+'）'+(bossNext?'　次のエリアが解放された！':newDlc?'　通常コース全制覇！激むずDLCが無料解放された！':''),bossNext?'次のエリアへ':nx?'次のコースへ':'マップへ',()=>{if(bossNext){areaView=Math.floor((cur+1)/10);showMap();}else if(nx){pickCompanion(k=>{comp=k;go(cur+1);});}else showMap();});busy=false;return;}
   if(moves<=0){overlay('残念…','手数がなくなりました。（コイン +'+earn()+'）','もう一度あそぶ',init);busy=false;return;}
   if(!hasMove()){toast('手詰まりなので並べ替えます');reshuffle();}
   busy=false;}
@@ -651,7 +654,10 @@ const CH={
  eme:{n:'エメ',r:'SSR',s:'gem',pick:1,to:2,d:'選んだ色を、すべて緑に変える',f:a=>recolorTo(a,2)},
  top:{n:'トパ',r:'SSR',s:'gem',pick:1,to:3,d:'選んだ色を、すべて黄に変える',f:a=>recolorTo(a,3)},
  ame:{n:'アメ',r:'SSR',s:'gem',pick:1,to:4,d:'選んだ色を、すべて紫に変える',f:a=>recolorTo(a,4)},
- roz:{n:'ロゼ',r:'SSR',s:'gem',pick:1,to:5,d:'選んだ色を、すべてピンクに変える',f:a=>recolorTo(a,5)}};
+ roz:{n:'ロゼ',r:'SSR',s:'gem',pick:1,to:5,d:'選んだ色を、すべてピンクに変える',f:a=>recolorTo(a,5)},
+ noa:{n:'ノア',r:'SR',s:'star',d:'通常ブロックの色をシャッフル（特殊ブロック・障害物は維持）',f:()=>{reshuffle();toast('盤面をシャッフル！');}},
+ gar:{n:'ガルド',r:'SSR',s:'bomb',d:'通常の木箱すべてに追加ダメージ1',f:damageAllCrates},
+ riz:{n:'リズ',r:'SR',s:'orb',d:'15秒間、連鎖ボーナススコア2倍',f:()=>{chainBoostUntil=Date.now()+15000;toast('15秒間、連鎖ボーナス2倍！');beep(988);}}};
 const ART={
  bomb:'<circle cx="50" cy="58" r="31" fill="#2d3340"/><ellipse cx="40" cy="46" rx="9" ry="6" fill="rgba(255,255,255,.25)"/><path d="M58 30q8-14 20-9" stroke="#c9a46a" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="79" cy="20" r="7" fill="#ffb02e"/><circle cx="79" cy="20" r="3" fill="#fff3c4"/>',
  rocket:'<path d="M50 8q24 20 19 58H31q-5-38 19-58z" fill="#eef1f6" stroke="#8fa0b8" stroke-width="2"/><path d="M31 62l-15 17 21-4zM69 62l15 17-21-4z" fill="#e4535f"/><path d="M42 70h16l-8 20z" fill="#ffb02e"/><circle cx="50" cy="34" r="7" fill="#4a8cf0"/>',
@@ -698,9 +704,10 @@ function updateLoginBonusButton(){const b=$('loginBonusBtn');if(!b)return;const 
 function showLoginBonus(){const day=Math.max(1,Math.min(7,G.login.day||1)),claimed=G.login.claimedDate===localDateKey();$('loginBonusStatus').textContent=claimed?'今日の報酬は受け取り済みやで。明日もログインしてな！':'今日の報酬：'+(day===7?'11連チケット':LOGIN_REWARDS[day-1]+'コイン');$('loginRewardGrid').innerHTML=LOGIN_REWARDS.map((r,i)=>'<div class="login-reward '+(i+1===day?'current':'')+(i+1<day||(i+1===day&&claimed)?' done':'')+'"><b>DAY '+(i+1)+'</b><span>'+(i===6?'🎟️ '+r:'🪙 '+r)+'</span>'+(i+1===day?'<small>'+(claimed?'受取済み':'今日')+'</small>':'')+'</div>').join('');$('loginBonusClaim').disabled=claimed;$('loginBonusClaim').textContent=claimed?'受取済み':'受け取る';$('loginBonusModal').hidden=false;}
 function claimLoginBonus(){const today=localDateKey();if(G.login.claimedDate===today)return;const day=Math.max(1,Math.min(7,G.login.day||1));if(day===7)G.ticket11=(G.ticket11||0)+1;else G.coin+=LOGIN_REWARDS[day-1];G.login.claimedDate=today;saveG();$('coin').textContent=devMode?'∞':G.coin;gcDraw();updateLoginBonusButton();showLoginBonus();toast(day===7?'11連チケットを獲得！':LOGIN_REWARDS[day-1]+'コインを獲得！');}
 function earn(){const c=Math.floor(score/50);G.coin+=c;saveG();return c;}
-function spawn(sp,n){const candidates=grid.flat().filter(t=>t&&t.k=='g'&&!t.sp);for(let i=candidates.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[candidates[i],candidates[j]]=[candidates[j],candidates[i]];}candidates.slice(0,n).forEach((t,i)=>{t.sp=sp=='r'?(Math.random()<.5?'h':'v'):sp;paint(t);t.el.classList.remove('special-arrive');void t.el.offsetWidth;t.el.classList.add('special-arrive');setTimeout(()=>t.el.classList.remove('special-arrive'),620);});}
+function spawn(sp,n){const candidates=grid.flat().filter(t=>t&&t.k=='g'&&!t.sp);for(let i=candidates.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[candidates[i],candidates[j]]=[candidates[j],candidates[i]];}const chosen=candidates.slice(0,Math.max(0,n));chosen.forEach(t=>{t.sp=sp=='r'?(Math.random()<.5?'h':'v'):sp;paint(t);t.el.classList.remove('special-arrive');void t.el.offsetWidth;t.el.classList.add('special-arrive');setTimeout(()=>t.el.classList.remove('special-arrive'),620);});return chosen.map(t=>grid.flat().indexOf(t));}
+async function damageAllCrates(){const targets=grid.flat().map((t,i)=>t&&t.k==='c'&&t.lc===undefined?i:-1).filter(i=>i>=0);if(!targets.length){toast('追加ダメージを与えられる木箱がない！');return;}await clearCells(targets);await fall();toast('木箱に追加ダメージ！');}
 function recolor(){const cs=[...new Set(grid.flat().filter(t=>t&&t.k=='g').map(t=>t.col))],a=cs[Math.random()*cs.length|0];let b;do{b=rnd();}while(b==a);grid.flat().forEach(t=>{if(t&&t.k=='g'&&t.col==a){t.col=b;paint(t);}});}
-async function useChar(k,arg){if(busy||over||comp!==k)return;busy=true;const need=NEED[CH[k].r];skillSpentScore+=need;if(CH[k].once)onceUsed=true;CH[k].f(arg);hud();await sleep(350);await settle(null);await finish();}
+async function useChar(k,arg){if(busy||over||comp!==k)return;busy=true;const need=NEED[CH[k].r];skillSpentScore+=need;if(CH[k].once)onceUsed=true;await CH[k].f(arg);hud();await sleep(350);await settle(null);await finish();}
 function pickCompanion(cb){const ids=Object.keys(CH).filter(k=>G.inv[k]>0),L=$('csl');
   $('cst').textContent='連れていくキャラを選ぶ';$('csa').textContent='1コースにつき1人選べます。ゲージが満タンになるたびにスキルを使用できます（手数追加スキルのみ1回）';L.className='cards dexg';
   L.innerHTML=ids.length?'':'<p class="lab">持っているキャラがいません。マップの「ガチャ」で入手できます。</p>';
@@ -711,7 +718,7 @@ function skillReady(){if(!comp)return false;const c=CH[comp],need=NEED[c.r];retu
 function cmUpdate(){const b=$('cm');b.hidden=!comp;if(!comp){$('cmt').textContent='';return;}
   const c=CH[comp],need=NEED[c.r],charge=Math.max(0,score-skillSpentScore),p=c.once&&onceUsed?0:Math.min(1,charge/need),ready=skillReady();b.style.setProperty('--p',p*100+'%');b.classList.toggle('rdy',ready);b.classList.toggle('used',!!(c.once&&onceUsed));
   $('cmt').textContent=c.once&&onceUsed?c.n+'：このコースでは使用済み':ready?c.n+'：タップでスキル発動！':c.n+'：スキル '+Math.floor(p*100)+'％（あと'+Math.max(0,need-charge)+'点）';
-  const badge=$('scoreBoostStatus'),remain=Math.max(0,scoreBoostUntil-Date.now());if(badge){badge.hidden=remain<=0;badge.textContent='スコア×2 '+Math.ceil(remain/1000)+'秒';}}
+  const badge=$('scoreBoostStatus'),remain=Math.max(0,scoreBoostUntil-Date.now()),chainRemain=Math.max(0,chainBoostUntil-Date.now());if(badge){badge.hidden=remain<=0&&chainRemain<=0;badge.textContent=(remain>0?'スコア×2 '+Math.ceil(remain/1000)+'秒':'')+(remain>0&&chainRemain>0?' ・ ':'')+(chainRemain>0?'連鎖×2 '+Math.ceil(chainRemain/1000)+'秒':'');}}
 $('cm').onclick=()=>{if(!comp||busy||over)return;const need=NEED[CH[comp].r],charge=score-skillSpentScore;if(!skillReady()){toast('あと'+Math.max(0,need-charge)+'点でスキルが使えます');return;}if(CH[comp].pick){colorMenu(comp);return;}useChar(comp);};
 $('goalDetailBtn').onclick=()=>info(cur,1);$('csx').onclick=()=>{$('cs').hidden=true;};
 function recolorTo(a,b){grid.flat().forEach(t=>{if(t&&t.k=='g'&&t.col==a){t.col=b;paint(t);}});}
@@ -838,7 +845,7 @@ bd.addEventListener('pointerup',()=>{unlock();if(!ds)return;const k=K(ds.r,ds.c)
   if(d==1)attempt(sel,k);else{clearSel();sel=k;t.el.classList.add('sel');}});
 function init(){
   bd.querySelectorAll('.t,.wall').forEach(e=>e.remove());webs.clear();made=0;$('ov').classList.remove('on');
-  NCOL=CS[cur].nc||5;grid=Array.from({length:R},()=>Array(C).fill(null));sel=null;ds=null;over=false;busy=false;score=0;skillSpentScore=0;onceUsed=false;scoreBoostUntil=0;clearHint();last=Date.now();
+  NCOL=CS[cur].nc||5;grid=Array.from({length:R},()=>Array(C).fill(null));sel=null;ds=null;over=false;busy=false;score=0;skillSpentScore=0;onceUsed=false;scoreBoostUntil=0;chainBoostUntil=0;bonusPlayed=false;clearHint();last=Date.now();
   for(let r=0;r<R;r++)for(let c=0;c<C;c++){let col;do{col=rnd();}while((c>1&&grid[r][c-1].col==col&&grid[r][c-2].col==col)||(r>1&&grid[r-1][c].col==col&&grid[r-2][c].col==col));
     const t=mk({k:'g',col});place(t,r,c);grid[r][c]=t;}
   const cs=CS[cur],n=cs.c,ks=[];bd.dataset.area=String(cs.a);for(let r=2;r<R;r++)for(let c=0;c<C;c++)ks.push(K(r,c));
