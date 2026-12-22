@@ -864,6 +864,12 @@ CS.push(
   {n:'深淵・試練 IX',a:10,mv:30,c:16,nc:6,h2:5,h3:3,col:[[2,14],[5,11]],lk:2,sd:1,wb:2,sc:4300,mb:1},
   {n:'深淵の覇者',a:10,mv:32,c:16,nc:6,h2:5,h3:3,col:[[3,14],[5,12]],lk:2,sd:1,wb:2,wd:2,y:2,sc:4600,rk:2,b:1,mb:1,ch:3}
 );
+// 全体の難易度を少しだけ引き上げる（最初の10コースは導入として維持）
+for(let i=10;i<100;i++){
+  const c=CS[i];c.mv=Math.max(18,c.mv-1);
+  if(i>=30&&(i%5===4||i%10===9))c.c+=1;
+}
+CS.slice(100).forEach((c,i)=>{c.mv=Math.max(24,c.mv-1);if(c.sc)c.sc=Math.round(c.sc*1.05);});
 const CN=['赤','青','緑','黄','紫','ピンク','水色','橙'],AN=AR.map(x=>x[0]),LV=['入門','初級','初級','中級','中級','上級','上級','超上級','超上級','極'];
 let onOb=init,prog={},all=false,pick=0,areaView=0;
 try{prog=JSON.parse(localStorage.getItem('cb_prog')||'{}')||{};}catch(e){}
