@@ -898,7 +898,6 @@ function renderAchievements(){
  $('achievementList').querySelectorAll('[data-title]').forEach(b=>b.onclick=()=>{G.equippedTitle=b.dataset.title;saveG();renderAchievements();});
 }
 function showAchievements(){renderAchievements();$('achievementModal').hidden=false;}
-}
 function showMissions(){ensureDailyMissions();renderMissions();$('missionModal').hidden=false;}
 function recordMetaClear(stars){
 
