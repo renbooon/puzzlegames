@@ -711,7 +711,7 @@ async function useChar(k,arg){if(busy||over||comp!==k)return;busy=true;const nee
 function pickCompanion(cb){const ids=Object.keys(CH).filter(k=>G.inv[k]>0),L=$('csl');
   $('cst').textContent='連れていくキャラを選ぶ';$('csa').textContent='1コースにつき1人選べます。ゲージが満タンになるたびにスキルを使用できます（手数追加スキルのみ1回）';L.className='cards dexg';
   L.innerHTML=ids.length?'':'<p class="lab">持っているキャラがいません。マップの「ガチャ」で入手できます。</p>';
-  ids.forEach(k=>{const w=document.createElement('button');w.className='cwrap';w.innerHTML=card(k,G.inv[k])+'<span class="lab">スキル：スコア'+NEED[CH[k].r]+'点</span>';w.onclick=()=>{$('cs').hidden=true;cb(k);};L.appendChild(w);});
+  ids.forEach(k=>{const w=document.createElement('button');w.className='cwrap';w.innerHTML=card(k,G.inv[k])+'<span class="lab">スキル：スコア'+NEED[CH[k].r]+'点</span>';w.onclick=()=>{if((G.inv[k]||0)<=0){toast('このキャラはもう使い切ったで');return;}G.inv[k]--;saveG();$('cs').hidden=true;cb(k);};L.appendChild(w);});
   const nb=document.createElement('button');nb.textContent='連れて行かない';nb.style.cssText='margin-top:8px;flex-basis:100%;max-width:200px';nb.onclick=()=>{$('cs').hidden=true;cb(null);};L.appendChild(nb);
   $('cs').hidden=false;}
 function skillReady(){if(!comp)return false;const c=CH[comp],need=NEED[c.r];return !(c.once&&onceUsed)&&score-skillSpentScore>=need;}
@@ -858,7 +858,7 @@ function init(){
   for(let i=0;i<(sd?cs.wb||0:0);i++)addWall('s');for(let i=0;i<(cs.wd||0);i++)addWall('w');
   goal={y:cs.y||0,crate:n+(cs.lk||0)+(cs.sd||0),cols:{},sc:cs.sc||0,rk:cs.rk||0,b:cs.b||0,m:cs.mb||0,ch:cs.ch||0,chOK:false};(cs.col||[]).forEach(([a,b])=>{goal.cols[a]=b;});moves=cs.mv;
   $('cname').textContent=(cur+1)+'. '+cs.n;
-  if(comp&&!(G.inv[comp]>0))comp=null;$('cm').innerHTML=comp?art(comp):'';
+  $('cm').innerHTML=comp?art(comp):'';
   if(!hasMove())reshuffle();hud();}
 const AR=[['草原','#78a85a'],['森','#2f6a49'],['洞窟','#4a4f5c'],['砂漠','#b8955a'],['雪山','#7fa3bf'],['海辺','#3a7ca5'],['火山','#7a3b2e'],['空の城','#6a5fa8'],['魔王城','#41365b'],['深淵','#1d1830']],
 SUF=['の入口','の小道','の広場','の橋','の迷路','の丘','の泉','の塔','の回廊','の主'];
