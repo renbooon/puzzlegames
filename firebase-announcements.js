@@ -92,7 +92,6 @@ function ensureAdminUI() {
   root.id = "cbAnnouncementAdmin";
   root.innerHTML = `
     <h3>📢 お知らせ管理（Firebase共有）</h3>
-    <div class="cb-actions"><button type="button" id="cbMigrateNewYear">正月イベントのお知らせ3件を移行</button></div>
     <p class="cb-status" id="cbAnnouncementAuthState">管理者ログインが必要です。</p>
     <div class="cb-login-row" id="cbAnnouncementLogin">
       <label>管理者メールアドレス<input id="cbAnnouncementEmail" type="email" autocomplete="username" placeholder="登録したメールアドレス"></label>
@@ -100,6 +99,7 @@ function ensureAdminUI() {
       <div class="cb-actions"><button type="button" class="primary" id="cbAnnouncementLoginButton">管理者ログイン</button></div>
     </div>
     <div id="cbAnnouncementEditor" hidden>
+      <div class="cb-actions"><button type="button" id="cbMigrateNewYear">正月イベントのお知らせ3件を移行</button></div>
       <div class="cb-admin-grid">
         <label class="cb-wide">タイトル<input id="cbAnnouncementTitle" maxlength="80" placeholder="例：新エリア追加のお知らせ"></label>
         <label>カテゴリ<select id="cbAnnouncementCategory"><option>コース追加</option><option>キャラ追加</option><option>イベント</option><option>アップデート</option><option>その他</option></select></label>
@@ -170,6 +170,7 @@ function ensureAdminUI() {
         });
         created++;
       }
+      await refreshPublicAnnouncements();
       showStatus(`正月イベントのお知らせを移行しました（新規 ${created}件／登録済み ${skipped}件）。`);
     } catch (e) {
       console.error("Crystal Blast New Year announcement migration:",e);
