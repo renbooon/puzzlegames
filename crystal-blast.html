@@ -640,6 +640,26 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 }
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c302b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="パズル"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
+<style>
+#cbAnnouncementAdmin{margin-top:10px;padding:10px;border:1px solid #d5b77c;border-radius:10px;background:#0002;color:var(--ink)}
+#cbAnnouncementAdmin h3{margin:2px 0 8px;color:var(--ink);font-size:1rem}
+#cbAnnouncementAdmin .cb-admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#cbAnnouncementAdmin label{display:flex;flex-direction:column;gap:3px;font-size:.75rem;color:var(--ink)}
+#cbAnnouncementAdmin input,#cbAnnouncementAdmin select,#cbAnnouncementAdmin textarea{width:100%;min-width:0;padding:8px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--ink);font:inherit;font-size:.85rem}
+#cbAnnouncementAdmin textarea{min-height:82px;resize:vertical}
+#cbAnnouncementAdmin .cb-wide{grid-column:1/-1}
+#cbAnnouncementAdmin .cb-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+#cbAnnouncementAdmin .cb-actions button{flex:1;min-width:110px}
+#cbAnnouncementAdmin .cb-admin-list{display:grid;gap:6px;margin-top:10px}
+#cbAnnouncementAdmin .cb-admin-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-size:.78rem}
+#cbAnnouncementAdmin .cb-admin-item span{min-width:0;overflow-wrap:anywhere}
+#cbAnnouncementAdmin .cb-admin-item button{min-height:30px;padding:3px 8px;font-size:.72rem}
+#cbAnnouncementAdmin .cb-status{font-size:.75rem;color:var(--sub);margin:6px 0}
+#cbAnnouncementAdmin .cb-login-row{display:grid;gap:7px}
+@media(max-width:420px){#cbAnnouncementAdmin .cb-admin-grid{grid-template-columns:1fr}#cbAnnouncementAdmin .cb-wide{grid-column:auto}}
+.announcement-entry .announcement-category{display:inline-block;margin:4px 6px 4px 0;padding:2px 8px;border-radius:20px;background:rgba(233,168,32,.18);font-size:.72rem;font-weight:700}
+.announcement-entry p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
 </head>
 <body>
 <main>
@@ -1301,8 +1321,8 @@ function buildAnnouncements(){const dates=getAnnouncementDates(),today=localDate
 ];return schedule.filter(n=>n.date<=today).map(n=>({...n,date:n.date.replace(/^(\d{4})-(\d{2})-(\d{2})$/,'$1年$2月$3日')}));}
 let ANNOUNCEMENTS=buildAnnouncements();
 function readAnnouncementIds(){try{return JSON.parse(localStorage.getItem('cb_read_announcements')||'[]');}catch(e){return [];}}
-function updateAnnouncementDot(){ANNOUNCEMENTS=buildAnnouncements();const read=readAnnouncementIds(),unread=ANNOUNCEMENTS.filter(n=>!read.includes(n.id)).length,dot=$('announcementDot');dot.hidden=unread===0;dot.textContent=unread>9?'9+':'●';}
-function renderAnnouncements(){ANNOUNCEMENTS=buildAnnouncements();const list=$('announcementList');if(!ANNOUNCEMENTS.length){list.innerHTML='<p>現在、お知らせはありません。</p>';return;}list.innerHTML=ANNOUNCEMENTS.map(n=>'<article class="announcement-entry"><small>'+n.date+'</small><b>'+n.title+'</b>'+n.body+'</article>').join('');}
+function updateAnnouncementDot(){ANNOUNCEMENTS=[...(window.CB_REMOTE_ANNOUNCEMENTS||[]),...buildAnnouncements()];const read=readAnnouncementIds(),unread=ANNOUNCEMENTS.filter(n=>!read.includes(n.id)).length,dot=$('announcementDot');dot.hidden=unread===0;dot.textContent=unread>9?'9+':'●';}
+function renderAnnouncements(){ANNOUNCEMENTS=[...(window.CB_REMOTE_ANNOUNCEMENTS||[]),...buildAnnouncements()];const list=$('announcementList');if(!ANNOUNCEMENTS.length){list.innerHTML='<p>現在、お知らせはありません。</p>';return;}list.innerHTML=ANNOUNCEMENTS.map(n=>'<article class="announcement-entry"><small>'+n.date+'</small><b>'+n.title+'</b>'+n.body+'</article>').join('');}
  // fixedメニューをmainのoverflow制約から切り離し、全画面で開けるようにする
 document.body.appendChild($('gameMenu'));
 let menuCloseTimer=null;function positionGameMenu(){const menu=$('gameMenu'),anchor=$('navMenu').getBoundingClientRect(),w=Math.min(260,window.innerWidth-24),left=Math.max(12,Math.min(anchor.left,window.innerWidth-w-12)),bottom=Math.max(12,window.innerHeight-anchor.top+8);menu.style.left=left+'px';menu.style.right='auto';menu.style.top='auto';menu.style.bottom=bottom+'px';menu.style.transformOrigin='25% 100%';menu.style.maxHeight='calc(100dvh - 110px - env(safe-area-inset-bottom,0px))';}
@@ -1356,9 +1376,11 @@ $('newYearEnable').onclick=()=>{if(!devMode)return;G.newYearEventEnabled=true;if
 $('newYearDisable').onclick=()=>{if(!devMode)return;G.newYearEventEnabled=false;saveG();updateDevPanel();if(!$('map').hidden)showMap();if(!$('gachaEventPage').hidden){$('eventGachaSlot').innerHTML='';$('eventGachaPlaceholder').hidden=false;}toast('正月イベントを終了しました。');};
 $('newYearStageEntry').onclick=()=>info(110);
 $('announcementScheduleSave').onclick=()=>{if(!devMode)return;const dates=[1,2,3].map(i=>$('announcementDate'+i).value);if(dates.some(d=>!d)||dates[0]>dates[1]||dates[1]>dates[2]){toast('公開日を順番どおりに設定してください。');return;}G.announcementDates={0:dates[0],1:dates[1],2:dates[2]};saveG();ANNOUNCEMENTS=buildAnnouncements();updateAnnouncementDot();toast('お知らせの公開日程を保存しました。');};
+window.addEventListener('cb-announcements-updated',()=>{updateAnnouncementDot();if(!$('announcementModal').hidden)renderAnnouncements();});
 processLoginBonus();updateDevPanel();updateSoundButton();showMap();checkForNewAnnouncements();
 })();
 </script>
+<script type="module" src="firebase-announcements.js"></script>
 <script>if(location.protocol==='file:')document.querySelectorAll('a[href="index.html"]').forEach(function(a){a.parentNode.hidden=true;});</script>
 <script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
