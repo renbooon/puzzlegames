@@ -165,16 +165,23 @@ li .ic{vertical-align:middle;margin-right:3px}
 .g.c6{clip-path:polygon(35% 3%,65% 3%,65% 35%,97% 35%,97% 65%,65% 65%,65% 97%,35% 97%,35% 65%,3% 65%,3% 35%,35% 35%)}
 .g.c7{clip-path:polygon(30% 3%,70% 3%,97% 30%,97% 70%,70% 97%,30% 97%,3% 70%,3% 30%)}
 .g.sp{clip-path:none}
+
+#areaNav{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin:12px 0 8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:center}
+#areaNav strong{font-family:"Shippori Mincho",serif;font-size:1.1rem;white-space:nowrap}
+#areaNav span{grid-column:1/-1;color:var(--sub);font-size:.82rem}
+#areaNav button{padding:6px 9px;font-size:.85rem}
+#world{height:880px!important;max-height:72vh;min-height:560px;overflow:auto;background-attachment:local}
+#tr{height:880px}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c302b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="パズル"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
 </head>
 <body>
 <main>
 <h1>クリスタル・ブラスト</h1>
-<section id="map"><p class="sub">コースを選んでください。クリアすると次のコースが開きます。</p>
+<section id="map"><p class="sub">エリアを攻略して、新しい世界を切り開こう。ボスを倒すと次のエリアが解放される。</p>
 <p style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button id="gb" class="primary">ガチャ</button><button id="db">図鑑</button><span class="sub" style="margin:0">コイン <b id="coin">0</b></span></p>
-<div id="world"><span class="alab" style="top:1%">魔王城</span><span class="alab" style="top:29%">洞窟</span><span class="alab" style="top:52%">森</span><span class="alab" style="top:75%">草原</span>
-<svg id="tr" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline id="trail"/></svg><div id="nodes"></div></div>
+<div id="areaNav"><button id="areaPrev">← 前のエリア</button><strong id="areaName">草原</strong><button id="areaNext">次のエリア →</button><span id="areaState">エリア 1 / 10</span></div>
+<div id="world"><svg id="tr" viewBox="0 0 100 880" preserveAspectRatio="none" aria-hidden="true"><polyline id="trail"/></svg><div id="nodes"></div></div>
 <p style="text-align:right"><button id="unl">全コースを解放する（お試し用）</button></p>
 <div id="info" hidden><div><h2 id="in"></h2><p id="ia" class="lab"></p><ul id="ig"></ul><button id="go" class="primary">出発！</button> <button id="icl">閉じる</button></div></div>
 </section>
@@ -309,7 +316,7 @@ function hud(){cmUpdate();$('lv').textContent=cur+1;$('mv').textContent=moves;$(
 const done=()=>goal.crate<=0&&Object.values(goal.cols).every(n=>n<=0)&&(!goal.sc||score>=goal.sc)&&goal.rk<=0&&goal.b<=0&&goal.m<=0&&(!goal.ch||goal.chOK)&&goal.y<=0;
 function overlay(t,m,b,fn){$('ot').textContent=t;$('om').textContent=m;$('ob').textContent=b;onOb=fn;$('ov').classList.add('on');over=true;}
 async function finish(){
-  if(done()){beep(784);const cs=CS[cur],s=1+(moves>=cs.mv*.15)+(moves>=cs.mv*.3),nx=cur+1<CS.length;save(cur,s);overlay('クリア！','★'.repeat(s)+'☆'.repeat(3-s)+'　スコア '+score+'（コイン +'+earn()+'）',nx?'次のコースへ':'マップへ',()=>nx?pickCompanion(k=>{comp=k;go(cur+1);}):showMap());busy=false;return;}
+  if(done()){beep(784);const cs=CS[cur],s=1+(moves>=cs.mv*.15)+(moves>=cs.mv*.3),nx=cur+1<CS.length,boss=cur%10===9;save(cur,s);overlay(boss&&nx?'エリアクリア！':'クリア！','★'.repeat(s)+'☆'.repeat(3-s)+'　スコア '+score+'（コイン +'+earn()+'）'+(boss&&nx?'　次のエリアが解放された！':''),boss&&nx?'次のエリアへ':nx?'次のコースへ':'マップへ',()=>{if(boss&&nx){areaView=Math.floor((cur+1)/10);showMap();}else if(nx){pickCompanion(k=>{comp=k;go(cur+1);});}else showMap();});busy=false;return;}
   if(moves<=0){overlay('残念…','手数がなくなりました。（コイン +'+earn()+'）','もう一度あそぶ',init);busy=false;return;}
   if(!hasMove()){toast('手詰まりなので並べ替えます');reshuffle();}
   busy=false;}
@@ -493,10 +500,12 @@ const CS=Array.from({length:100},(_,i)=>{const a=i/10|0,j=i%10,d=i/99,boss=j==9;
   if(boss){o.col=[[i%o.nc,12+Math.round(d*14)]];o.lk=2+(a>>1);o.sc=1500+Math.round(d*3000);if(i>=12){o.sd=1;o.wb=3;o.wd=2;}if(i>=9)o.y=1+(a>>2);}
   return o;});
 const CN=['赤','青','緑','黄','紫','ピンク','水色','橙'],AN=AR.map(x=>x[0]),LV=['入門','初級','初級','中級','中級','上級','上級','超上級','超上級','極'];
-let onOb=init,prog={},all=false,pick=0;
+let onOb=init,prog={},all=false,pick=0,areaView=0;
 try{prog=JSON.parse(localStorage.getItem('cb_prog')||'{}')||{};}catch(e){}
 function save(i,s){prog[i]=Math.max(prog[i]||0,s);try{localStorage.setItem('cb_prog',JSON.stringify(prog));}catch(e){}}
 const isOpen=i=>all||i==0||prog[i-1]>0;
+const areaOpen=a=>all||a===0||!!prog[a*10-1];
+function latestArea(){let a=0;for(let n=1;n<AR.length;n++){if(areaOpen(n))a=n;else break;}return a;}
 function goalsText(c){const t=['木箱を'+c.c+'個壊す'+((c.h2||c.h3)?'（'+(c.h2?'2回で壊れる箱'+c.h2+'個':'')+(c.h2&&c.h3?'・':'')+(c.h3?'鉄箱'+c.h3+'個（3回）':'')+'を含む）':'')];
   (c.col||[]).forEach(([a,n])=>t.push(CN[a]+'のブロックを'+n+'個集める'));
   if(c.y)t.push('ひよこ'+c.y+'羽を一番下まで運ぶ（下のブロックを消して落とす）');
@@ -510,22 +519,25 @@ function goalsText(c){const t=['木箱を'+c.c+'個壊す'+((c.h2||c.h3)?'（'+(
 function info(i,ig){pick=i;$('go').hidden=!!ig;const c=CS[i];$('in').textContent=(i+1)+'. '+c.n;$('ia').textContent=AN[c.a]+'・'+LV[c.a]+'　手数 '+c.mv;$('ig').innerHTML=goalsText(c).map(t=>'<li>'+t+'</li>').join('');$('info').hidden=false;}
 function go(i){cur=i;$('map').hidden=true;$('game').hidden=false;init();window.scrollTo(0,0);}
 function showMap(){$('gc').hidden=true;$('dx').hidden=true;$('coin').textContent=G.coin;over=true;$('game').hidden=true;$('map').hidden=false;$('ov').classList.remove('on');
-  const W=$('world'),nd=$('nodes'),N=CS.length,SP=72,H=N*SP+160,Y=i=>H-80-i*SP,nowI=CS.findIndex((c,i)=>isOpen(i)&&!prog[i]);let nowEl=null;
-  W.style.aspectRatio='auto';W.style.height=H+'px';$('tr').setAttribute('viewBox','0 0 100 '+H);
-  const st=[],lab=[];for(let a=9;a>=0;a--){const t=Y(a*10+9)-36,bt=Y(a*10)+36;st.push(AR[a][1]+' '+(a==9?0:t+20)+'px',AR[a][1]+' '+(a==0?H:bt-20)+'px');lab.push('<span class="alab" style="top:'+(t+8)+'px">'+AR[a][0]+'</span>');}
-  W.style.background='linear-gradient(to bottom,'+st.join(',')+')';
-  W.querySelectorAll('.alab').forEach(e=>e.remove());W.insertAdjacentHTML('afterbegin',lab.join(''));
-  const pts=CS.map((c,i)=>[Math.round((50+34*Math.sin(i*.85))*10)/10,Y(i)]);
-  $('trail').setAttribute('points',pts.map(p=>p.join(',')).join(' '));nd.innerHTML='';
-  CS.forEach((c,i)=>{const b=document.createElement('button'),op=isOpen(i),bs=i%10==9;
-    b.className='node'+(bs?' boss':'')+(prog[i]?' clr':'')+(op?'':' lock')+(i==nowI?' now':'');
-    b.style.left=pts[i][0]+'%';b.style.top=pts[i][1]+'px';b.disabled=!op;b.setAttribute('aria-label','コース'+(i+1)+' '+c.n);
-    b.innerHTML='<b>'+(bs?'♛':i+1)+'</b><i>'+(prog[i]?'★'.repeat(prog[i]):'')+'</i>';
-    b.onclick=()=>info(i);nd.appendChild(b);if(i==nowI)nowEl=b;});
-  setTimeout(()=>{(nowEl||nd.lastChild).scrollIntoView({block:'center'});},50);}
+  const W=$('world'),nd=$('nodes'),a=Math.max(0,Math.min(areaView,latestArea())),base=a*10,SP=72,H=10*SP+160,Y=j=>H-80-j*SP;
+  areaView=a;$('areaName').textContent=AR[a][0];$('areaState').textContent='エリア '+(a+1)+' / '+AR.length+'　｜　'+(prog[base+9]?'★ エリアクリア':'攻略中');
+  $('areaPrev').disabled=a===0;$('areaNext').disabled=!areaOpen(a+1);
+  $('areaPrev').onclick=()=>{if(areaView>0){areaView--;showMap();}};
+  $('areaNext').onclick=()=>{if(areaOpen(areaView+1)){areaView++;showMap();}};
+  W.style.aspectRatio='auto';W.style.height=H+'px';W.style.maxHeight='72vh';$('tr').setAttribute('viewBox','0 0 100 '+H);
+  W.style.background='linear-gradient('+AR[a][1]+','+AR[a][1]+')';
+  const pts=Array.from({length:10},(_,j)=>[Math.round((50+34*Math.sin((base+j)*.85))*10)/10,Y(j)]);
+  $('trail').setAttribute('points',pts.map(p=>p.join(',')).join(' '));nd.innerHTML='';let nowEl=null;
+  for(let j=0;j<10;j++){const i=base+j,c=CS[i],op=isOpen(i),bs=j===9,b=document.createElement('button');
+    b.className='node'+(bs?' boss':'')+(prog[i]?' clr':'')+(op?'':' lock')+(op&&!prog[i]&&nowEl===null?' now':'');
+    b.style.left=pts[j][0]+'%';b.style.top=pts[j][1]+'px';b.disabled=!op;b.setAttribute('aria-label','コース'+(i+1)+' '+c.n);
+    b.innerHTML='<b>'+(bs?'♛':j+1)+'</b><i>'+(prog[i]?'★'.repeat(prog[i]):'')+'</i>';
+    b.onclick=()=>info(i);nd.appendChild(b);if(op&&!prog[i]&&nowEl===null)nowEl=b;
+  }
+  setTimeout(()=>{(nowEl||nd.firstChild).scrollIntoView({block:'center'});},50);}
 $('ob').onclick=()=>onOb();$('ob2').onclick=()=>showMap();$('rs').onclick=()=>init();$('bk').onclick=()=>showMap();
 $('go').onclick=()=>{$('info').hidden=true;pickCompanion(k=>{comp=k;go(pick);});};$('icl').onclick=()=>{$('info').hidden=true;};
-$('unl').onclick=()=>{all=!all;$('unl').textContent=all?'解放を元に戻す':'全コースを解放する（お試し用）';showMap();};
+$('unl').onclick=()=>{all=!all;$('unl').textContent=all?'解放を元に戻す':'全コースを解放する（お試し用）';areaView=all?9:latestArea();showMap();};
 showMap();
 })();
 </script>
