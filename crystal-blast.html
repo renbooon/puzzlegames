@@ -175,7 +175,7 @@ li .ic{vertical-align:middle;margin-right:3px}
 
 /* 常設ボトムメニュー */
 body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
-#bottomNav{position:fixed;z-index:1000;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,560px);display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:9px 14px calc(9px + env(safe-area-inset-bottom,0px));background:rgba(15,27,24,.96);border-top:1px solid #49635a;box-shadow:0 -8px 24px rgba(0,0,0,.28);backdrop-filter:blur(12px)}
+#bottomNav{position:fixed;z-index:1000;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,560px);display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:9px 14px calc(9px + env(safe-area-inset-bottom,0px));background:rgba(15,27,24,.96);border-top:1px solid #49635a;box-shadow:0 -8px 24px rgba(0,0,0,.28);backdrop-filter:blur(12px)}
 .nav-item{min-height:54px;border:1px solid #42594f;border-radius:13px;background:#20352e;color:#dcebe3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px}
 .nav-item span{font-size:1.25rem;line-height:1.2}
 .nav-item b{font-size:.78rem}
@@ -231,6 +231,29 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
   #game .wrap{margin:5px auto 0}
 }
 
+
+/* キャラショップ */
+.shop-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-content:start}
+.shop-item{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 4px;border:2px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);text-align:center}
+.shop-item.R{border-color:#a8854f}.shop-item.SR{border-color:#b98cf5}.shop-item.SSR{border-color:#e5b83e}
+.shop-art{height:54px;display:grid;place-items:center}.shop-art svg{width:54px;height:54px}
+.shop-name{font-size:.82rem;line-height:1.2}.shop-rarity{font-size:.62rem;color:var(--sub)}
+.shop-price{font-size:.72rem}.shop-item button{width:100%;min-height:30px;padding:3px;font-size:.72rem}
+.shop-item button:disabled{opacity:.45}
+@media(max-width:600px){
+  #bottomNav{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding-left:7px;padding-right:7px}
+  .nav-item{min-height:46px}
+  .nav-item span{font-size:1rem}.nav-item b{font-size:.66rem}
+  #shop{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:5px}
+  #shop[hidden]{display:none}
+  .shop-grid{flex:1;min-height:0;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:5px}
+  .shop-item{padding:3px 2px;gap:1px;border-radius:8px}
+  .shop-art{height:clamp(32px,7vh,54px)}
+  .shop-art svg{width:clamp(34px,9vw,52px);height:clamp(34px,9vw,52px)}
+  .shop-name{font-size:.68rem}.shop-rarity{font-size:.52rem}
+  .shop-price{font-size:.62rem}
+  .shop-item button{min-height:25px;font-size:.62rem;padding:1px}
+}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1c302b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="パズル"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
 </head>
@@ -240,6 +263,7 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 <nav id="bottomNav" aria-label="メインメニュー">
   <button id="navMap" class="nav-item active" aria-current="page"><span>🗺️</span><b>冒険</b></button>
   <button id="navGacha" class="nav-item"><span>✨</span><b>ガチャ</b></button>
+  <button id="navShop" class="nav-item"><span>🛍️</span><b>ショップ</b></button>
   <button id="navDex" class="nav-item"><span>📖</span><b>図鑑</b></button>
 </nav>
 <section id="map" hidden>
@@ -255,6 +279,7 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 <div class="hud"><button id="g0" class="primary">今日の無料10連</button><button id="g1">1連（10コイン）</button><button id="g11">11連（100コイン・SR以上1体確定）</button></div>
 <p class="sub">確率：R 85％・SR 10％・SSR 5％。R＝ロケット・爆弾をつくる／SR＝ミラーボールをつくる／SSR＝色を変える。キャラは1回使うと消えます。コインはスコア50点で1コイン貯まります。</p>
 <div id="gstage"></div><div id="gres" class="cards"></div></section>
+<section id="shop" hidden><div class="top"><span>キャラショップ　コイン <b id="shopCoin">0</b></span></div><p class="sub">コインで好きなキャラを確実に入手できます。購入したキャラは図鑑にも登録されます。</p><div id="shopGrid" class="shop-grid"></div></section>
 <section id="dx" hidden><div class="top"><span>キャラ図鑑</span></div>
 <p class="sub">入手したキャラが登録されます。初めて入手したキャラは、報酬のコインを1回だけ受け取れます。</p><div id="dex"></div></section>
 <div id="game" hidden>
@@ -506,23 +531,42 @@ function dxDraw(){const d=$('dex');d.innerHTML='';const g=document.createElement
     else w.innerHTML='<div class="cd unk"><i class="rar">'+CH[k].r+'</i><b style="margin-top:30px">？？？</b><span>未入手</span></div>';
     g.appendChild(w);});d.appendChild(g);$('coin').textContent=G.coin;}
 function setNav(active){
-  ['navMap','navGacha','navDex'].forEach(id=>{
+  ['navMap','navGacha','navShop','navDex'].forEach(id=>{
     const b=$(id),on=id===active;b.classList.toggle('active',on);
     if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
   });
 }
 function showGacha(){
   if(gbusy)return;
-  $('map').hidden=true;$('dx').hidden=true;$('game').hidden=true;
+  $('map').hidden=true;$('dx').hidden=true;$('shop').hidden=true;$('game').hidden=true;
   $('gc').hidden=false;$('bottomNav').hidden=false;setNav('navGacha');
   $('gres').innerHTML='';$('gstage').className='';gcDraw();window.scrollTo(0,0);
 }
 function showDex(){
-  $('map').hidden=true;$('gc').hidden=true;$('game').hidden=true;
+  $('map').hidden=true;$('gc').hidden=true;$('shop').hidden=true;$('game').hidden=true;
   $('dx').hidden=false;$('bottomNav').hidden=false;setNav('navDex');dxDraw();window.scrollTo(0,0);
+}
+function shopDraw(){
+  const grid=$('shopGrid');grid.innerHTML='';$('shopCoin').textContent=G.coin;
+  const prices={R:80,SR:500,SSR:1800};
+  Object.keys(CH).forEach(k=>{
+    const c=CH[k],price=prices[c.r],owned=G.inv[k]||0,el=document.createElement('div');
+    el.className='shop-item '+c.r;
+    el.innerHTML='<div class="shop-art">'+art(k)+'</div><b class="shop-name">'+c.n+'</b><span class="shop-rarity">'+c.r+' ・ 所持 '+owned+'</span><b class="shop-price">🪙 '+price+'</b><button type="button" '+(G.coin<price?'disabled':'')+'>購入</button>';
+    el.querySelector('button').onclick=()=>{
+      if(G.coin<price)return;
+      G.coin-=price;G.inv[k]=(G.inv[k]||0)+1;G.seen[k]=1;saveG();shopDraw();
+    };
+    grid.appendChild(el);
+  });
+}
+function showShop(){
+  $('map').hidden=true;$('gc').hidden=true;$('dx').hidden=true;$('game').hidden=true;
+  $('shop').hidden=false;$('bottomNav').hidden=false;setNav('navShop');shopDraw();window.scrollTo(0,0);
 }
 $('navMap').onclick=()=>showMap();
 $('navGacha').onclick=showGacha;
+$('navShop').onclick=showShop;
 $('navDex').onclick=showDex;
 $('g0').onclick=()=>gacha('d');$('g1').onclick=()=>gacha('1');$('g11').onclick=()=>gacha('11');
 function clearSel(){if(sel!==null){const t=at(sel);if(t)t.el.classList.remove('sel');sel=null;}}
@@ -599,8 +643,8 @@ function goalsText(c){const t=['木箱を'+c.c+'個壊す'+((c.h2||c.h3)?'（'+(
   if(c.nc>5)t.push('ブロックは'+c.nc+'色');
   if(c.sc)t.push('スコア'+c.sc+'以上');if(c.rk)t.push(SPI('h')+SPI('v')+' ロケットを'+c.rk+'回発動させる');if(c.b)t.push(SPI('b')+' 爆弾を'+c.b+'回発動させる');if(c.mb)t.push(SPI('m')+' ミラーボールを'+c.mb+'回発動させる');if(c.ch)t.push('1手で'+c.ch+'連鎖させる');return t;}
 function info(i,ig){pick=i;$('go').hidden=!!ig;const c=CS[i];$('in').textContent=(i+1)+'. '+c.n;$('ia').textContent=AN[c.a]+'・'+LV[c.a]+'　手数 '+c.mv;$('ig').innerHTML=goalsText(c).map(t=>'<li>'+t+'</li>').join('');$('info').hidden=false;}
-function go(i){cur=i;$('map').hidden=true;$('gc').hidden=true;$('dx').hidden=true;$('game').hidden=false;$('bottomNav').hidden=true;init();window.scrollTo(0,0);}
-function showMap(){$('gc').hidden=true;$('dx').hidden=true;$('coin').textContent=G.coin;over=true;$('game').hidden=true;$('map').hidden=false;$('bottomNav').hidden=false;setNav('navMap');$('ov').classList.remove('on');
+function go(i){cur=i;$('map').hidden=true;$('gc').hidden=true;$('dx').hidden=true;$('shop').hidden=true;$('game').hidden=false;$('bottomNav').hidden=true;init();window.scrollTo(0,0);}
+function showMap(){$('gc').hidden=true;$('dx').hidden=true;$('shop').hidden=true;$('coin').textContent=G.coin;over=true;$('game').hidden=true;$('map').hidden=false;$('bottomNav').hidden=false;setNav('navMap');$('ov').classList.remove('on');
   const W=$('world'),nd=$('nodes'),a=Math.max(0,Math.min(areaView,latestArea())),base=a*10,mobile=window.matchMedia('(max-width:600px)').matches,SP=mobile?1:72,H=mobile?Math.max(260,Math.min(420,window.innerHeight-360)):10*SP+160,Y=j=>mobile?H-34-Math.floor(j/2)*((H-68)/4):H-80-j*SP;
   areaView=a;$('areaName').textContent=AR[a][0];$('areaState').textContent='エリア '+(a+1)+' / '+AR.length+'　｜　'+(prog[base+9]?'★ エリアクリア':'攻略中');
   $('areaPrev').disabled=a===0;$('areaNext').disabled=!areaOpen(a+1);
