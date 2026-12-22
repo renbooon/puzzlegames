@@ -559,7 +559,7 @@ async function clearCells(keys,o={}){
   del.forEach(k=>at(k).el.classList.add('pop'));
   beep(320+Math.min(chain,8)*60);
   await sleep(260);
-  del.forEach(k=>{const r=k/C|0,c=k%C,t=grid[r][c];if(!t)return;if(t.k==='g'&&(t.ice||0)>0){t.ice--;goal.ice=Math.max(0,(goal.ice||0)-1);addScore(5);paint(t);return;}t.el.remove();grid[r][c]=null;addScore(10);if(t.k=='c'){goal.crate--;if(t.spd)killWebs();}else if(goal.cols[t.col]!==undefined)goal.cols[t.col]--;});
+  del.forEach(k=>{const r=k/C|0,c=k%C,t=grid[r][c];if(!t)return;if(t.k==='g'&&(t.ice||0)>0){t.el.classList.remove('pop');t.ice--;goal.ice=Math.max(0,(goal.ice||0)-1);addScore(5);paint(t);return;}t.el.remove();grid[r][c]=null;addScore(10);if(t.k=='c'){goal.crate--;if(t.spd)killWebs();}else if(goal.cols[t.col]!==undefined)goal.cols[t.col]--;});
   (o.creates||[]).forEach(x=>{const t=at(x.k);if(t){t.sp=x.sp;paint(t);t.el.classList.add('born');if(x.sp!='m')madeInc();}});
   hud();}
 async function fall(){const fresh=[];
