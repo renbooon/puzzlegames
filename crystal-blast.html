@@ -85,6 +85,30 @@ html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-web
 .g.crate.h3{background:repeating-linear-gradient(90deg,#6b7480 0 9px,#59626d 9px 10px);box-shadow:inset 0 0 0 3px #d5dce5}
 .sub{color:#dbe7e2;margin:0 0 8px}
 .dlc-nav-button{display:block;width:100%;margin:8px 0 12px;padding:10px 14px;border:1px solid #a78ad8;border-radius:10px;background:linear-gradient(110deg,#302044,#49366b);color:#f5eaff;font-weight:800;letter-spacing:.04em}.dlc-nav-button:disabled{opacity:.58;filter:saturate(.55);cursor:not-allowed}.dlc-nav-button:not(:disabled){box-shadow:0 0 16px rgba(175,130,255,.25)}
+/* 改善：コース選択を見やすく、目標詳細を読みやすく */
+.dlc-nav-button{display:inline-flex;width:auto;max-width:100%;align-self:flex-start;margin:4px 0 8px;padding:6px 10px;border:1px solid rgba(190,174,220,.45);border-radius:8px;background:rgba(35,30,48,.55);color:#e2d9ef;font-size:.76rem;font-weight:700;letter-spacing:0;box-shadow:none!important}
+#info{z-index:4200}
+#info>div{max-height:min(82dvh,680px);overflow:auto;padding:18px 20px}
+#ig{display:grid;grid-template-columns:1fr;gap:7px;padding:0;margin:12px 0 14px;list-style:none}
+#ig li{position:relative;padding:9px 11px 9px 34px;border:1px solid var(--line);border-radius:9px;background:rgba(0,0,0,.055);font-size:.88rem;line-height:1.5}
+#ig li::before{content:'✓';position:absolute;left:10px;top:8px;display:grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:.72rem;font-weight:900}
+.mobile-course-grid{display:none}
+.mobile-course-button{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:7px;min-width:0;min-height:44px;padding:5px 8px;text-align:left;border-radius:9px;background:rgba(235,244,238,.94);color:#20342c;border:1px solid #9db8a7}
+.mobile-course-button.cleared{border-color:#d7b95d;background:#fff4cf}
+.mobile-course-button.locked{opacity:.58;background:#d9dedb}
+.mobile-course-number{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#294a3d;color:#fff;font-weight:900;font-size:.82rem}
+.mobile-course-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.78rem;font-weight:800}
+.mobile-course-mark{font-size:.68rem;font-weight:900;color:#426a53;white-space:nowrap}
+.mobile-course-button.locked .mobile-course-mark{color:#59635e}
+@media(max-width:600px){
+  #map{overflow-y:auto;overscroll-behavior:contain}
+  #mobileCourseGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:4px 0 7px}
+  #world{display:none}
+  #areaStory{order:0;margin:1px 0 4px}
+  #atlasOpen{margin:2px 0 4px;padding:7px 9px;font-size:.78rem}
+  .dlc-nav-button{margin:0 0 4px}
+}
+@media(min-width:601px){#mobileCourseGrid{display:none!important}}
 #world{position:relative;aspect-ratio:10/17;border-radius:16px;overflow:hidden;border:8px solid #0f1815;box-shadow:0 14px 30px rgba(0,0,0,.45);background:linear-gradient(#41365b 0,#41365b 26%,#4a4f5c 31%,#4a4f5c 49%,#2f6a49 54%,#2f6a49 72%,#78a85a 77%)}
 #tr{position:absolute;inset:0;width:100%;height:100%}
 #trail{fill:none;stroke:rgba(255,235,180,.8);stroke-width:3;stroke-dasharray:8 8;stroke-linecap:round;vector-effect:non-scaling-stroke}
@@ -686,6 +710,7 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 <p class="sub">エリアを攻略して、新しい世界を切り開こう。ボスを倒すと次のエリアが解放される。</p>
 <div id="areaNav"><button id="areaPrev">← 前のエリア</button><strong id="areaName">草原</strong><button id="areaNext">次のエリア →</button><span id="areaState">エリア 1 / 10</span></div>
 <p id="areaStory" class="area-story">不思議な光を放つ星晶を発見。光は森の奥へと続いている。</p>
+<div id="mobileCourseGrid" class="mobile-course-grid" aria-label="コース選択"></div>
 <button id="atlasOpen" type="button">🗺️ 世界地図からエリアを選ぶ</button>
 <button id="dlcOpen" class="dlc-nav-button" type="button" disabled>🔒 激むずDLC（ショップで解放）</button>
 
@@ -1327,6 +1352,8 @@ function updateAnnouncementDot(){ANNOUNCEMENTS=[...(window.CB_REMOTE_ANNOUNCEMEN
 function renderAnnouncements(){ANNOUNCEMENTS=[...(window.CB_REMOTE_ANNOUNCEMENTS||[]),...buildAnnouncements()];const list=$('announcementList');if(!ANNOUNCEMENTS.length){list.innerHTML='<p>現在、お知らせはありません。</p>';return;}list.innerHTML=ANNOUNCEMENTS.map(n=>'<article class="announcement-entry"><small>'+n.date+'</small><b>'+n.title+'</b>'+n.body+'</article>').join('');}
  // fixedメニューをmainのoverflow制約から切り離し、全画面で開けるようにする
 document.body.appendChild($('gameMenu'));
+document.body.appendChild($('bottomNav'));
+document.body.appendChild($('info'));
 let menuCloseTimer=null;function positionGameMenu(){const menu=$('gameMenu'),anchor=$('navMenu').getBoundingClientRect(),w=Math.min(260,window.innerWidth-24),left=Math.max(12,Math.min(anchor.left,window.innerWidth-w-12)),bottom=Math.max(12,window.innerHeight-anchor.top+8);menu.style.left=left+'px';menu.style.right='auto';menu.style.top='auto';menu.style.bottom=bottom+'px';menu.style.transformOrigin='25% 100%';menu.style.maxHeight='calc(100dvh - 110px - env(safe-area-inset-bottom,0px))';}
 function closeGameMenu(){const menu=$('gameMenu');clearTimeout(menuCloseTimer);menu.classList.remove('is-open');$('navMenu').setAttribute('aria-expanded','false');menuCloseTimer=setTimeout(()=>{if(!menu.classList.contains('is-open'))menu.hidden=true;},240);}
 function openAnnouncements(){renderAnnouncements();const read=readAnnouncementIds();ANNOUNCEMENTS.forEach(n=>{if(!read.includes(n.id))read.push(n.id);});try{localStorage.setItem('cb_read_announcements',JSON.stringify(read));}catch(e){}updateAnnouncementDot();$('announcementModal').hidden=false;}
@@ -1342,6 +1369,16 @@ function showMap(){startMusic('map');ensureDailyMissions();unlockDlcByProgress()
   $('areaPrev').disabled=a===0;$('areaNext').disabled=a>=9||!areaOpen(a+1);
   $('areaNext').textContent='次のエリア';
   $('dlcOpen').disabled=!(G.dlc||all);$('dlcOpen').textContent=(G.dlc||all)?'🌌 激むずDLCへ':'🔒 激むずDLC（ショップで解放）';
+  const quickGrid=$('mobileCourseGrid');quickGrid.replaceChildren();
+  for(let j=0;j<10;j++){
+    const i=base+j,c=CS[i],op=isOpen(i),b=document.createElement('button');
+    b.type='button';b.className='mobile-course-button'+(prog[i]?' cleared':'')+(op?'':' locked');b.disabled=!op;
+    const mark=prog[i]?'★'.repeat(prog[i]):op?'PLAY':'🔒';
+    b.innerHTML='<span class="mobile-course-number">'+(j+1)+'</span><span class="mobile-course-name"></span><span class="mobile-course-mark">'+mark+'</span>';
+    b.querySelector('.mobile-course-name').textContent=c.n;
+    b.setAttribute('aria-label','コース'+(i+1)+' '+c.n+(op?'':' 未解放'));
+    b.onclick=()=>info(i);quickGrid.appendChild(b);
+  }
   $('areaPrev').onclick=()=>{if(areaView>0){areaView--;showMap();}};
   $('areaNext').onclick=()=>{if(areaView<9&&areaOpen(areaView+1)){areaView++;showMap();}};
   $('dlcOpen').onclick=()=>{if(G.dlc||all){areaView=10;showMap();}};
