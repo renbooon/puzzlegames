@@ -178,6 +178,7 @@ html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-web
 #gstage.R .reveal-art{animation:revealIn .45s both}
 #gstage.SR .reveal-art{animation:rareGlow 1s ease-in-out infinite alternate}
 #gstage.SSR .reveal-art{animation:ssrReveal .8s cubic-bezier(.2,.8,.2,1) both,rareGlow 1s ease-in-out infinite alternate}
+@keyframes chargeGlow{0%,100%{filter:brightness(.75);transform:scaleX(.72);transform-origin:left}50%{filter:brightness(1.8);transform:scaleX(1);transform-origin:left}}
 @keyframes summonRing{0%{transform:scale(.35) rotate(0);opacity:0}35%{opacity:.9}100%{transform:scale(1.35) rotate(120deg);opacity:0}}
 @keyframes summonPulse{to{transform:scale(1.18) rotate(12deg);filter:drop-shadow(0 0 30px var(--summon))}}
 @keyframes summonFloat{50%{transform:translateY(-5px)}}
@@ -185,7 +186,7 @@ html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-web
 @keyframes summonFlash{0%{filter:brightness(1)}35%{filter:brightness(2.3)}100%{filter:brightness(1)}}
 @keyframes particleDrift{to{transform:translateY(16px);opacity:.35}}
 @keyframes ssrReveal{0%{transform:scale(.35) rotate(-12deg);opacity:0}65%{transform:scale(1.12) rotate(4deg);opacity:1}100%{transform:scale(1) rotate(0)}}
-@media(prefers-reduced-motion:reduce){.summon-core,.summon-rings i,.summon-star,.summon-particles,#gstage.summon.charging,#gstage.SSR .reveal-art{animation:none}}
+@media(prefers-reduced-motion:reduce){.reveal-progress i{animation:none!important}.summon-core,.summon-rings i,.summon-star,.summon-particles,#gstage.summon.charging,#gstage.SSR .reveal-art{animation:none}}
 
 .lg{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
 .pt{display:inline-grid;gap:2px;padding:4px;background:rgba(0,0,0,.14);border-radius:6px}
@@ -242,6 +243,28 @@ li .ic{vertical-align:middle;margin-right:3px}
 #tr{z-index:1;overflow:visible}
 #trail{stroke:rgba(255,239,184,.95);stroke-width:4;stroke-dasharray:2 7;filter:drop-shadow(0 0 4px rgba(255,221,133,.9));stroke-linecap:round;vector-effect:non-scaling-stroke}
 #mapScenery{z-index:0}
+#world::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 25%,rgba(8,20,15,.18) 100%),linear-gradient(90deg,rgba(255,255,255,.035),transparent 18% 82%,rgba(0,0,0,.08));}
+#world::after{content:"✦　　✧　　　 ✦　　　✧　　✦";position:absolute;z-index:1;top:18px;left:0;width:100%;text-align:center;color:rgba(255,245,190,.55);letter-spacing:.7em;font-size:1.1rem;pointer-events:none;text-shadow:0 0 12px rgba(255,225,140,.5)}
+#atlasOpen{display:block;width:100%;margin:4px 0 8px;background:linear-gradient(115deg,#e9d49a,#f8e9bc 48%,#c9a96b);color:#33240b;border:1px solid #fff0c0;font-weight:800;letter-spacing:.08em;box-shadow:0 4px 12px rgba(0,0,0,.22)}
+#worldAtlas{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:14px;background:rgba(5,14,12,.82);backdrop-filter:blur(9px)}
+#worldAtlas[hidden]{display:none}
+.atlas-panel{position:relative;width:min(100%,540px);max-height:min(88dvh,760px);overflow:auto;border:2px solid #d9bd79;border-radius:20px;padding:14px;background:radial-gradient(ellipse at 50% 0%,rgba(111,153,113,.45),transparent 55%),linear-gradient(145deg,#172b27,#243d37 55%,#17251f);box-shadow:0 20px 60px rgba(0,0,0,.55),inset 0 0 0 3px rgba(255,239,190,.08);color:#f8f0d8}
+.atlas-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.atlas-head h2{margin:0;font-family:"Shippori Mincho",serif;letter-spacing:.12em;color:#ffe6a0}
+.atlas-head button{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.25)}
+.atlas-map{position:relative;min-height:510px;overflow:hidden;border:1px solid rgba(255,231,169,.35);border-radius:15px;background:radial-gradient(ellipse at 50% 45%,rgba(142,183,126,.2),transparent 60%),repeating-linear-gradient(28deg,transparent 0 34px,rgba(235,225,176,.045) 35px 36px),linear-gradient(145deg,#29483d,#1d3836 55%,#26352f)}
+.atlas-map::before{content:"";position:absolute;inset:5%;border:1px dashed rgba(245,224,164,.2);border-radius:48% 42% 50% 44%;transform:rotate(-12deg)}
+.atlas-route{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.atlas-route path{fill:none;stroke:rgba(244,211,130,.5);stroke-width:1.2;stroke-dasharray:2 2}
+.atlas-pin{position:absolute;transform:translate(-50%,-50%);width:88px;min-height:78px;padding:6px 3px;border:1px solid #f3dda2;border-radius:14px;background:linear-gradient(145deg,rgba(255,242,190,.98),rgba(189,149,82,.96));color:#302411;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-shadow:0 5px 12px rgba(0,0,0,.35),inset 0 1px 5px #fff8d9;z-index:2}
+.atlas-pin .atlas-icon{font-size:1.55rem;line-height:1.15}.atlas-pin b{font-size:.7rem;line-height:1.2}.atlas-pin small{font-size:.58rem;font-weight:700}
+.atlas-pin.done{background:linear-gradient(145deg,#d9ffe3,#6fbd8d);border-color:#eaffef}
+.atlas-pin.locked{filter:grayscale(.8);opacity:.58;background:linear-gradient(145deg,#7d8985,#3e504a);color:#f1f2ec;border-color:#9aa8a0}
+.atlas-pin:disabled{cursor:not-allowed}
+.atlas-legend{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;padding:8px 0 2px;font-size:.72rem;color:#e8e1c9}
+.atlas-legend span{display:flex;align-items:center;gap:4px}
+.atlas-legend i{width:9px;height:9px;border-radius:50%;background:#d7b56d}.atlas-legend .done i{background:#77d69a}.atlas-legend .locked i{background:#84918b}
+@media(max-width:420px){.atlas-panel{padding:10px}.atlas-map{min-height:470px}.atlas-pin{width:76px;min-height:70px}.atlas-pin .atlas-icon{font-size:1.35rem}.atlas-pin b{font-size:.64rem}}
 .map-landmark{position:absolute;display:flex;flex-direction:column;align-items:center;gap:2px;transform:translate(-50%,-50%);filter:drop-shadow(0 3px 3px rgba(0,0,0,.35));opacity:.9}
 .map-landmark i{font-style:normal;font-size:clamp(24px,5vw,38px)}
 .map-landmark b{font-size:.62rem;letter-spacing:.08em;color:#fff;text-shadow:0 2px 4px #17251f;background:rgba(13,25,20,.38);padding:2px 6px;border-radius:10px;white-space:nowrap}
@@ -351,6 +374,8 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 <div class="top"><span>エリア選択　コイン <b id="coin">0</b></span></div>
 <p class="sub">エリアを攻略して、新しい世界を切り開こう。ボスを倒すと次のエリアが解放される。</p>
 <div id="areaNav"><button id="areaPrev">← 前のエリア</button><strong id="areaName">草原</strong><button id="areaNext">次のエリア →</button><span id="areaState">エリア 1 / 10</span></div>
+<button id="atlasOpen" type="button">🗺️ 世界地図からエリアを選ぶ</button>
+<div id="worldAtlas" hidden><div class="atlas-panel"><div class="atlas-head"><h2>冒険者の世界地図</h2><button id="atlasClose" type="button">閉じる ✕</button></div><p style="margin:0 0 9px;color:#e2dfc9;font-size:.78rem">解放した地域を選ぶと、そのエリアのコースへ移動できる。</p><div class="atlas-map"><svg class="atlas-route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M18 15 Q42 8 53 22 T82 30 Q92 48 70 52 T50 70 Q25 84 18 90"/></svg><div id="atlasPins"></div></div><div class="atlas-legend"><span><i></i> 解放済み</span><span class="done"><i></i> クリア済み</span><span class="locked"><i></i> 未解放</span></div></div></div>
 <div id="world"><div id="mapScenery" aria-hidden="true"></div><svg id="tr" viewBox="0 0 100 880" preserveAspectRatio="none" aria-hidden="true"><polyline id="trail"/></svg><div id="nodes"></div></div>
 <div id="devPanel" title="ONにするとガチャ回数とコイン消費が無制限になる"><div class="dev-head"><b>🛠 開発者</b><button id="devToggle" type="button" aria-pressed="false">OFF</button></div><span id="devState">OFF</span></div><p style="text-align:right"><button id="unl">全コースを解放する（お試し用）</button></p>
 <div id="info" hidden><div><h2 id="in"></h2><p id="ia" class="lab"></p><ul id="ig"></ul><button id="go" class="primary">出発！</button> <button id="icl">閉じる</button></div></div>
@@ -610,8 +635,8 @@ async function gacha(kind){if(gbusy)return;const today=new Date().toDateString()
   const nw=res.map(k=>!G.seen[k]);res.forEach(k=>{G.inv[k]=(G.inv[k]||0)+1;G.seen[k]=1;});saveG();
   gbusy=true;skip=false;const st=$('gstage'),best=res.some(k=>CH[k].r=='SSR')?'SSR':res.some(k=>CH[k].r=='SR')?'SR':'R';
   $('gres').innerHTML='';st.className='on summon '+best;st.onclick=()=>{skip=true;};gcDraw();
-  st.innerHTML='<div class="summon-core"><div class="summon-rings"><i></i><i></i><i></i></div><div class="summon-star">✦</div><b class="summon-title">召喚準備中</b><small>クリスタルに光が集まっている…</small></div><div class="summon-particles">✧　·　✦　　·　✧　✦　·</div>';
-  beep(260);if(!skip)await sleep(850);
+  st.innerHTML='<div class="summon-core"><div class="summon-rings"><i></i><i></i><i></i></div><div class="summon-star">✦</div><b class="summon-title">'+(best=='SSR'?'伝説級の光が集まる…！':best=='SR'?'特別な輝きが見える…！':'召喚準備中')+'</b><small>'+(best=='SSR'?'クリスタルが金色に脈打っている…':best=='SR'?'いつもと違う魔力を感じる…':'クリスタルに光が集まっている…')+'</small><div class="summon-particles">✧　·　✦　　·　✧　✦　·</div><div class="reveal-progress"><i style="width:100%;animation:chargeGlow 1.1s ease-in-out infinite"></i></div></div>';
+  beep(best=='SSR'?660:best=='SR'?420:260);if(!skip)await sleep(best=='SSR'?1250:best=='SR'?1050:850);
   if(!skip){st.classList.add('charging');st.querySelector('.summon-title').textContent='クリスタル解放！';st.querySelector('.summon-core').classList.add('release');beep(best=='SSR'?1046:best=='SR'?784:520);await sleep(520);}
   for(let i=0;i<res.length;i++){
     if(skip)break;
@@ -790,7 +815,22 @@ function goalsText(c){const t=['木箱を'+c.c+'個壊す'+((c.h2||c.h3)?'（'+(
   if(c.sc)t.push('スコア'+c.sc+'以上');if(c.rk)t.push(SPI('h')+SPI('v')+' ロケットを'+c.rk+'回発動させる');if(c.b)t.push(SPI('b')+' 爆弾を'+c.b+'回発動させる');if(c.mb)t.push(SPI('m')+' ミラーボールを'+c.mb+'回発動させる');if(c.ch)t.push('1手で'+c.ch+'連鎖させる');return t;}
 function info(i,ig){pick=i;$('go').hidden=!!ig;const c=CS[i];$('in').textContent=(i+1)+'. '+c.n;$('ia').textContent=AN[c.a]+'・'+(LV[c.a]||'激むず')+'　手数 '+c.mv;$('ig').innerHTML=goalsText(c).map(t=>'<li>'+t+'</li>').join('');$('info').hidden=false;}
 function go(i){cur=i;$('map').hidden=true;$('gc').hidden=true;$('dx').hidden=true;$('shop').hidden=true;$('game').hidden=false;$('bottomNav').hidden=true;init();window.scrollTo(0,0);}
-function showMap(){unlockDlcByProgress();$('gc').hidden=true;$('dx').hidden=true;$('shop').hidden=true;$('coin').textContent=devMode?'∞':G.coin;over=true;$('game').hidden=true;$('map').hidden=false;$('bottomNav').hidden=false;setNav('navMap');$('ov').classList.remove('on');
+function showAtlas(){
+  const pins=$('atlasPins'),icons=['🌾','🌲','💎','🏜️','🏔️','🌊','🌋','☁️','🏰','🌌'],positions=[[18,15],[43,11],[70,18],[83,36],[64,49],[34,43],[17,61],[42,75],[72,82],[88,65]];
+  pins.innerHTML='';
+  for(let a=0;a<10;a++){
+    const opened=areaOpen(a),cleared=!!prog[a*10+9],b=document.createElement('button'),p=positions[a];
+    b.type='button';b.className='atlas-pin'+(cleared?' done':opened?'':' locked');b.disabled=!opened;
+    b.style.left=p[0]+'%';b.style.top=p[1]+'%';
+    b.innerHTML='<span class="atlas-icon">'+icons[a]+'</span><b>'+AN[a]+'</b><small>'+(cleared?'★ エリアクリア':opened?'解放済み':'🔒 未解放')+'</small>';
+    b.setAttribute('aria-label',AN[a]+(opened?'へ移動':'未解放'));
+    b.onclick=()=>{areaView=a;$('worldAtlas').hidden=true;showMap();};
+    pins.appendChild(b);
+  }
+  $('worldAtlas').hidden=false;
+}
+$('atlasOpen').onclick=showAtlas;$('atlasClose').onclick=()=>$('worldAtlas').hidden=true;
+function showMap(){unlockDlcByProgress();$('worldAtlas').hidden=true;$('gc').hidden=true;$('dx').hidden=true;$('shop').hidden=true;$('coin').textContent=devMode?'∞':G.coin;over=true;$('game').hidden=true;$('map').hidden=false;$('bottomNav').hidden=false;setNav('navMap');$('ov').classList.remove('on');
   const W=$('world'),nd=$('nodes'),a=Math.max(0,Math.min(areaView,G.dlc?10:latestArea())),base=a*10,mobile=window.matchMedia('(max-width:600px)').matches,SP=72,H=10*SP+160,Y=j=>H-80-j*SP;
   areaView=a;$('areaName').textContent=AR[a][0];$('areaState').textContent='エリア '+(a+1)+' / '+AR.length+'　｜　'+(prog[base+9]?'★ エリアクリア':'攻略中');
   $('areaPrev').disabled=a===0;$('areaNext').disabled=G.dlc?a===10:!areaOpen(a+1);
