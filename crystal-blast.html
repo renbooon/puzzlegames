@@ -722,14 +722,13 @@ async function gacha(kind){if(gbusy)return;const today=new Date().toDateString()
   st.innerHTML='<div class="summon-rings"><i></i><i></i><i></i></div><div class="crystal-scene"><button id="crystalTap" class="crystal-tap" type="button" aria-label="クリスタルをタップして割る"><span class="crystal-gem">💎</span></button><b class="crystal-hint" id="crystalHint">クリスタルを3回タップして解放！</b><div class="promotion-label" id="promotionLabel"></div><div class="crystal-count" id="crystalCount"><i>◇</i><i>◇</i><i>◇</i></div></div>';
   beep(best==='SSR'?660:best==='SR'?420:260);
   let taps=0;await new Promise(resolve=>{crystalTapResolver=resolve;const tap=$('crystalTap');tap.onclick=()=>{if(skip||taps>=3)return;taps++;$('crystalCount').querySelectorAll('i')[taps-1].classList.add('done');tap.classList.add('hit'+taps);if(taps===1){$('crystalHint').textContent='ひびが入った…！もう一度！';beep(380);}else if(taps===2){$('crystalHint').textContent='魔力があふれ出す…！';$('promotionLabel').textContent=best==='SSR'?'SRからSSRへ昇格！':best==='SR'?'RからSRへ昇格！':'あと1回で解放！';if(best!=='R')st.classList.add('promotion');beep(best==='SSR'?1046:best==='SR'?784:520);}else{$('crystalHint').textContent='クリスタル解放！';tap.classList.add('shatter');beep(best==='SSR'?1320:best==='SR'?1046:660);setTimeout(resolve,340);}};});
-  crystalTapResolver=null;skip=false;
+  crystalTapResolver=null;
   for(let i=0;i<res.length;i++){
     if(skip)break;const k=res[i],rar=CH[k].r;st.className='on '+rar;
     st.innerHTML='<div class="reveal-wrap"><div class="reveal-rarity">'+rar+(k===pickup?' ・ PICK UP':'')+'</div><div class="reveal-art">'+art(k)+'</div><div class="reveal-name">'+CH[k].n+(nw[i]?'　NEW':'')+'</div><div class="reveal-desc">'+CH[k].d+'</div><div class="reveal-progress"><i style="width:'+((i+1)/res.length*100)+'%"></i></div><div class="reveal-hint">'+(i+1)+' / '+res.length+'</div></div>';
     beep(rar==='SSR'?1046:rar==='SR'?784:520);await waitReveal(rar==='SSR'?1250:rar==='SR'?1050:780);
   }
-  st.className='';st.innerHTML='';$('gres').innerHTML=res.map((k,i)=>card(k,null,nw[i],skip?0:i*.18)).join('');$('gachaBack').hidden=false;gBusyReset();}
-function gBusyReset(){gBusyResetFlag=false;gBusyResetFlag;gbusy=false;}
+  st.className='';st.innerHTML='';$('gres').innerHTML=res.map((k,i)=>card(k,null,nw[i],skip?0:i*.18)).join('');$('gachaBack').hidden=false;gbusy=false;}
 function gcDraw(){
   $('coin').textContent=$('coin2').textContent=devMode?'∞':G.coin;
   const used=!devMode&&G.daily===new Date().toDateString();$('g0').textContent=used?'11連（100コイン・SR以上1体確定）':'1日1回無料10連';$('g0').onclick=()=>gacha(used?'11':'d');
