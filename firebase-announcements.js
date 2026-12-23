@@ -16,12 +16,15 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 const announcementsRef = collection(db, "announcements");
 const eventConfigRef = doc(db, "gameConfig", "events");
+const giftConfigRef = doc(db, "gameConfig", "gifts");
 const $ = id => document.getElementById(id);
 let publicUnsubscribe = null;
 let adminUnsubscribe = null;
 let editingId = null;
 let adminDocs = [];
 let publicDocs = [];
+let editingGiftId = null;
+let giftAdminData = [];
 
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch]));
@@ -101,7 +104,7 @@ function ensureAdminUI() {
       <div class="cb-actions"><button type="button" class="primary" id="cbAnnouncementLoginButton">管理者ログイン</button></div>
     </div>
     <div id="cbAnnouncementEditor" hidden>
-      <div class="cb-actions"><button type="button" id="cbAdminTabEvent" aria-pressed="true">🎉 イベント管理</button><button type="button" id="cbAdminTabNews" aria-pressed="false">📢 お知らせ管理</button></div>
+      <div class="cb-actions"><button type="button" id="cbAdminTabEvent" aria-pressed="true">🎉 イベント管理</button><button type="button" id="cbAdminTabNews" aria-pressed="false">📢 お知らせ管理</button><button type="button" id="cbAdminTabGifts" aria-pressed="false">🎁 プレゼント管理</button></div>
       <section id="cbAdminEventSection">
         <h4>イベント管理</h4>
         <p id="cbAdminEventStatus" class="cb-status">イベント設定を読み込んでいます。</p>
@@ -127,6 +130,15 @@ function ensureAdminUI() {
       </div>
       <div class="cb-actions"><button type="button" class="primary" id="cbAnnouncementSave">お知らせを追加</button><button type="button" id="cbAnnouncementReset">入力をクリア</button></div>
       <div id="cbAnnouncementAdminList" class="cb-admin-list"></div>
+      </section>
+      <section id="cbAdminGiftSection" hidden>
+        <h4>プレゼント管理</h4><p class="cb-status">全プレイヤー向けのプレゼントを作成できます。報酬は受け取ったブラウザごとに1回付与されます。</p>
+        <div class="cb-admin-grid">
+          <label class="cb-wide">タイトル<input id="cbGiftTitle" maxlength="80" placeholder="例：アップデート記念プレゼント"></label>
+          <label class="cb-wide">メッセージ<textarea id="cbGiftMessage" maxlength="500" placeholder="プレゼントの内容を入力"></textarea></label>
+          <label>コイン<input id="cbGiftCoin" type="number" min="0" step="1" value="0"></label><label>1連チケット<input id="cbGiftTicket1" type="number" min="0" step="1" value="0"></label><label>10連チケット<input id="cbGiftTicket10" type="number" min="0" step="1" value="0"></label><label>コイン2倍アイテム<input id="cbGiftCoin2x" type="number" min="0" step="1" value="0"></label><label>経験値2倍アイテム<input id="cbGiftExp2x" type="number" min="0" step="1" value="0"></label><label>キャラクターID（任意）<input id="cbGiftCharacterId" maxlength="32" placeholder="例：pom"></label><label>キャラクター個数<input id="cbGiftCharacterCount" type="number" min="0" step="1" value="0"></label><label>受取期限（任意）<input id="cbGiftExpiresAt" type="date"></label>
+          <label class="cb-wide"><span><input id="cbGiftEnabled" type="checkbox" style="width:auto" checked> 配布を有効にする</span></label>
+        </div><div class="cb-actions"><button type="button" class="primary" id="cbGiftSave">プレゼントを配布</button><button type="button" id="cbGiftReset">入力をクリア</button></div><div id="cbGiftAdminList" class="cb-admin-list"></div>
       </section>
       <div class="cb-actions"><button type="button" id="cbAnnouncementLogout">ログアウト</button></div>
     </div>
@@ -177,7 +189,11 @@ function ensureAdminUI() {
     }
   });
   $("cbAdminTabEvent").addEventListener("click",()=>{ $("cbAdminEventSection").hidden=false; $("cbAdminNewsSection").hidden=true; $("cbAdminTabEvent").setAttribute("aria-pressed","true"); $("cbAdminTabNews").setAttribute("aria-pressed","false"); });
-  $("cbAdminTabNews").addEventListener("click",()=>{ $("cbAdminEventSection").hidden=true; $("cbAdminNewsSection").hidden=false; $("cbAdminTabEvent").setAttribute("aria-pressed","false"); $("cbAdminTabNews").setAttribute("aria-pressed","true"); });
+  $("cbAdminTabNews").addEventListener("click",()=>showAdminSection("news"));
+  $("cbAdminTabEvent").addEventListener("click",()=>showAdminSection("event"));
+  $("cbAdminTabGifts").addEventListener("click",()=>showAdminSection("gifts"));
+  $("cbGiftSave").addEventListener("click",saveGiftAdmin);
+  $("cbGiftReset").addEventListener("click",resetGiftForm);
   $("cbAdminEventEnable").addEventListener("click",()=>saveEventConfig({enabled:true}));
   $("cbAdminEventDisable").addEventListener("click",()=>saveEventConfig({enabled:false}));
   $("cbAdminEventSave").addEventListener("click",()=>{ const start=$("cbAdminEventStart").value,end=$("cbAdminEventEnd").value; if(!start||!end||start>end){showStatus("開催日程を正しく入力してください。",true);return;} saveEventConfig({start,end}); });
@@ -199,6 +215,13 @@ function ensureAdminUI() {
   });
 }
 
+function showAdminSection(which){const event=which==="event",news=which==="news",gifts=which==="gifts";$("cbAdminEventSection").hidden=!event;$("cbAdminNewsSection").hidden=!news;$("cbAdminGiftSection").hidden=!gifts;$("cbAdminTabEvent").setAttribute("aria-pressed",String(event));$("cbAdminTabNews").setAttribute("aria-pressed",String(news));$("cbAdminTabGifts").setAttribute("aria-pressed",String(gifts));if(gifts)renderGiftAdminList();}
+function resetGiftForm(){editingGiftId=null;["Title","Message","CharacterId","ExpiresAt"].forEach(k=>{$("cbGift"+k).value="";});["Coin","Ticket1","Ticket10","Coin2x","Exp2x","CharacterCount"].forEach(k=>{$("cbGift"+k).value="0";});$("cbGiftEnabled").checked=true;$("cbGiftSave").textContent="プレゼントを配布";}
+function fillGiftForm(g){editingGiftId=g.id;$("cbGiftTitle").value=g.title||"";$("cbGiftMessage").value=g.message||"";const r=g.rewards||{};for(const [field,key] of [["Coin","coin"],["Ticket1","ticket1"],["Ticket10","ticket10"],["Coin2x","coin2x"],["Exp2x","exp2x"],["CharacterCount","characterCount"]])$("cbGift"+field).value=Number(r[key])||0;$("cbGiftCharacterId").value=r.characterId||"";$("cbGiftExpiresAt").value=g.expiresAt||"";$("cbGiftEnabled").checked=g.enabled!==false;$("cbGiftSave").textContent="変更を保存";showStatus("プレゼントを編集中です。");}
+function renderGiftAdminList(){const list=$("cbGiftAdminList");if(!list)return;list.replaceChildren();if(!giftAdminData.length){const p=document.createElement("p");p.className="cb-status";p.textContent="配布したプレゼントはありません。";list.append(p);return;}giftAdminData.forEach(g=>{const row=document.createElement("div");row.className="cb-admin-item";const label=document.createElement("span");label.textContent=(g.title||"プレゼント")+" ／ "+(g.enabled===false?"停止中":"配布中")+(g.expiresAt?" ／ 期限 "+g.expiresAt:"");const actions=document.createElement("div");const edit=document.createElement("button");edit.type="button";edit.textContent="編集";edit.addEventListener("click",()=>fillGiftForm(g));const remove=document.createElement("button");remove.type="button";remove.textContent="削除";remove.addEventListener("click",async()=>{if(!confirm("このプレゼントを削除しますか？"))return;giftAdminData=giftAdminData.filter(x=>x.id!==g.id);await persistGiftAdminData("プレゼントを削除しました。");});actions.append(edit,remove);row.append(label,actions);list.append(row);});}
+async function persistGiftAdminData(message){try{await setDoc(giftConfigRef,{items:giftAdminData,updatedAt:new Date().toISOString()},{merge:true});showStatus(message);resetGiftForm();renderGiftAdminList();}catch(e){console.error("Crystal Blast gifts save:",e);showStatus("プレゼントを保存できません。Firestoreルールを確認してください。",true);}}
+async function saveGiftAdmin(){const title=$("cbGiftTitle").value.trim(),message=$("cbGiftMessage").value.trim(),characterId=$("cbGiftCharacterId").value.trim(),characterCount=Math.max(0,Math.floor(Number($("cbGiftCharacterCount").value)||0));if(!title){showStatus("タイトルを入力してください。",true);return;}if(characterCount>0&&!characterId){showStatus("キャラクター個数を設定した場合はキャラクターIDも入力してください。",true);return;}const rewards={coin:Math.max(0,Math.floor(Number($("cbGiftCoin").value)||0)),ticket1:Math.max(0,Math.floor(Number($("cbGiftTicket1").value)||0)),ticket10:Math.max(0,Math.floor(Number($("cbGiftTicket10").value)||0)),coin2x:Math.max(0,Math.floor(Number($("cbGiftCoin2x").value)||0)),exp2x:Math.max(0,Math.floor(Number($("cbGiftExp2x").value)||0)),characterId,characterCount};if(!Object.entries(rewards).some(([k,v])=>k==="characterId"?!!v&&characterCount>0:k==="characterCount"?false:Number(v)>0)){showStatus("配布する報酬を1つ以上設定してください。",true);return;}const old=giftAdminData.find(x=>x.id===editingGiftId);const gift={id:editingGiftId||("gift_"+crypto.randomUUID()),title,message,rewards,expiresAt:$("cbGiftExpiresAt").value,enabled:$("cbGiftEnabled").checked,createdAt:old?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};if(editingGiftId)giftAdminData=giftAdminData.map(x=>x.id===editingGiftId?gift:x);else giftAdminData.unshift(gift);await persistGiftAdminData("プレゼントを保存しました。");}
+function startPublicGiftFeed(){onSnapshot(giftConfigRef,snapshot=>{const data=snapshot.exists()?snapshot.data():{};window.CB_REMOTE_GIFTS=Array.isArray(data.items)?data.items:[];window.dispatchEvent(new Event("cb-gifts-updated"));},error=>{console.error("Crystal Blast gifts feed:",error);window.CB_REMOTE_GIFTS=window.CB_REMOTE_GIFTS||[];window.dispatchEvent(new Event("cb-gifts-updated"));});}
 function renderEventAdmin(data) {
   const event = data || {};
   const start = event.start || "2027-01-01";
@@ -279,6 +302,7 @@ onSnapshot(eventConfigRef,snapshot=>{if(snapshot.exists()){const data=snapshot.d
 // 公開お知らせの取得は refreshPublicAnnouncements() で行う。
 // 未定義の startPublicFeed() を呼ぶと、ここで処理が停止して認証状態監視が登録されない。
 refreshPublicAnnouncements();
+startPublicGiftFeed();
 setInterval(refreshPublicAnnouncements,60000);
 onAuthStateChanged(auth,user => {
   const isAdmin = !!user && user.uid === ADMIN_UID;
@@ -286,5 +310,5 @@ onAuthStateChanged(auth,user => {
   $("cbAnnouncementAuthState").textContent = isAdmin ? "管理者・開発者としてログイン中" : user ? "このアカウントには管理権限がありません。" : "管理者ログインが必要です。";
   $("cbAnnouncementLogin").hidden = isAdmin;
   $("cbAnnouncementEditor").hidden = !isAdmin;
-  if (isAdmin) { startAdminFeed(); initializeEventConfig(); if (!$("cbAnnouncementPublishAt").value) resetForm(); } else stopAdminFeed();
+  if (isAdmin) { startAdminFeed(); initializeEventConfig(); if (!$("cbAnnouncementPublishAt").value) resetForm(); getDoc(giftConfigRef).then(s=>{const d=s.exists()?s.data():{};giftAdminData=Array.isArray(d.items)?d.items:[];renderGiftAdminList();}).catch(e=>showStatus("プレゼント一覧を読み込めません。Firestoreルールを確認してください。",true)); } else { stopAdminFeed();giftAdminData=[];renderGiftAdminList(); }
 });
