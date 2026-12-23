@@ -885,7 +885,7 @@ async function special(A,B,a,b){
   const r=b/C|0,c=b%C,S=new Set([a,b]),hv=x=>x=='h'||x=='v';
   if(!(A.sp&&B.sp)){const specialAt=A.sp?b:a;await clearCells([specialAt]);return;}
   if(A.sp=='m'&&B.sp=='m'){grid.flat().forEach((t,i)=>{if(t&&t.k=='g')S.add(i);});ring(r,c,3);}
-  else if(A.sp=='m'||B.sp=='m'){const m=A.sp=='m'?A:B,o=A.sp=='m'?B:A;grid.flat().forEach((t,i)=>{if(t&&t.k=='g'&&!t.sp&&t.col==o.col){S.add(i);fx(i,{sp:o.sp=='b'?'b':(Math.random()<.5?'h':'v')}).forEach(e=>S.add(e));}});}
+  else if(A.sp=='m'||B.sp=='m'){const m=A.sp=='m'?A:B,o=A.sp=='m'?B:A;const targets=[];grid.flat().forEach((t,i)=>{if(t&&t.k=='g'&&!t.sp&&t.col==o.col){S.add(i);targets.push(i);}});const candidates=grid.flatMap((t,i)=>t&&t.k=='g'&&!t.sp&&i!==a&&i!==b?[i]:[]);if(candidates.length){const spawn=candidates[Math.floor(Math.random()*candidates.length)];S.add(spawn);const spawnSp=o.sp=='b'?'b':(Math.random()<.5?'h':'v');tally(A.sp);tally(B.sp);await clearCells([...S],{done:new Set([a,b]),blast:true,creates:[{k:spawn,sp:spawnSp}]});return;}}
   else if(hv(A.sp)&&hv(B.sp)){for(let x=0;x<C;x++)S.add(K(r,x));for(let y=0;y<R;y++)S.add(K(y,c));beam(1,r);beam(0,c);}
   else if(A.sp=='b'&&B.sp=='b'){area(r,c,2).forEach(k=>S.add(k));ring(r,c,2);}
   else{for(let d=-1;d<=1;d++){if(inb(r+d,c)){for(let x=0;x<C;x++)S.add(K(r+d,x));beam(1,r+d);}if(inb(r,c+d)){for(let y=0;y<R;y++)S.add(K(y,c+d));beam(0,c+d);}}}
