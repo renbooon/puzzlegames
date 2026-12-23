@@ -108,16 +108,25 @@ function ensureAdminUI() {
       <section id="cbAdminEventSection">
         <h4>イベント管理</h4>
         <p id="cbAdminEventStatus" class="cb-status">イベント設定を読み込んでいます。</p>
+        <div id="cbAdminEventList" class="cb-admin-list"></div>
+        <h5 id="cbAdminEventFormTitle">イベントを新規登録</h5>
         <div class="cb-admin-grid">
+          <label class="cb-wide">イベント名<input id="cbAdminEventName" maxlength="80" placeholder="例：春告げの神社"></label>
+          <label class="cb-wide">イベント詳細<textarea id="cbAdminEventDescription" maxlength="2000" placeholder="イベントの内容を入力"></textarea></label>
+          <label>イベントアイテム名<input id="cbAdminEventCurrency" maxlength="30" value="門松" placeholder="例：門松"></label>
           <label>開催開始日<input id="cbAdminEventStart" type="date"></label>
           <label>開催終了日<input id="cbAdminEventEnd" type="date"></label>
+          <label><span><input id="cbAdminEventGacha" type="checkbox" style="width:auto"> イベントガチャ</span></label>
+          <label><span><input id="cbAdminEventStages" type="checkbox" style="width:auto"> イベントステージ</span></label>
+          <label><span><input id="cbAdminEventShop" type="checkbox" style="width:auto"> イベント交換所</span></label>
+          <label><span><input id="cbAdminEventMissions" type="checkbox" style="width:auto"> イベントミッション</span></label>
+          <label class="cb-wide"><span><input id="cbAdminEventEnabled" type="checkbox" style="width:auto"> 開催日程を有効にし、期間中に全プレイヤーへ公開する</span></label>
         </div>
         <div class="cb-actions">
-          <button type="button" class="primary" id="cbAdminEventEnable">イベントを開催する</button>
-          <button type="button" id="cbAdminEventDisable">イベントを終了する</button>
-          <button type="button" id="cbAdminEventSave">開催日程を保存</button>
+          <button type="button" class="primary" id="cbAdminEventSave">イベントを保存</button>
+          <button type="button" id="cbAdminEventReset">新規登録に戻す</button>
         </div>
-        <p class="cb-status">イベント内容・キャラクター・報酬などはゲームプログラム側で管理する。</p>
+        <p class="cb-status">イベントの基本情報と利用機能を管理する画面。既存イベントの進行状況・報酬データは別管理で保持する。</p>
       </section>
       <section id="cbAdminNewsSection" hidden>
       <h4>お知らせ管理</h4>
@@ -194,9 +203,8 @@ function ensureAdminUI() {
   $("cbAdminTabGifts").addEventListener("click",()=>showAdminSection("gifts"));
   $("cbGiftSave").addEventListener("click",saveGiftAdmin);
   $("cbGiftReset").addEventListener("click",resetGiftForm);
-  $("cbAdminEventEnable").addEventListener("click",()=>saveEventConfig({enabled:true}));
-  $("cbAdminEventDisable").addEventListener("click",()=>saveEventConfig({enabled:false}));
-  $("cbAdminEventSave").addEventListener("click",()=>{ const start=$("cbAdminEventStart").value,end=$("cbAdminEventEnd").value; if(!start||!end||start>end){showStatus("開催日程を正しく入力してください。",true);return;} saveEventConfig({start,end,enabled:true}); });
+  $("cbAdminEventSave").addEventListener("click",saveManagedEvent);
+  $("cbAdminEventReset").addEventListener("click",resetManagedEventForm);
   $("cbAnnouncementLogout").addEventListener("click", async () => { await signOut(auth); showStatus("ログアウトしました。"); });
   $("cbAnnouncementReset").addEventListener("click", resetForm);
   $("cbAnnouncementSave").addEventListener("click", async () => {
@@ -223,17 +231,97 @@ function renderGiftAdminList(){const list=$("cbGiftAdminList");if(!list)return;l
 async function persistGiftAdminData(message){try{await setDoc(giftConfigRef,{items:giftAdminData,updatedAt:new Date().toISOString()},{merge:true});showStatus(message);resetGiftForm();renderGiftAdminList();}catch(e){console.error("Crystal Blast gifts save:",e);showStatus("プレゼントを保存できません。Firestoreルールを確認してください。",true);}}
 async function saveGiftAdmin(){populateGiftCharacterOptions();const title=$("cbGiftTitle").value.trim(),message=$("cbGiftMessage").value.trim(),characterId=$("cbGiftCharacterId").value,characterCount=Math.max(0,Math.floor(Number($("cbGiftCharacterCount").value)||0));if(!title){showStatus("タイトルを入力してください。",true);return;}if(characterCount>0&&!characterId){showStatus("キャラクターを選択した場合は個数を入力してください。",true);return;}if(characterId&&characterCount<=0){showStatus("キャラクター個数を1以上に設定してください。",true);return;}const rewards={coin:Math.max(0,Math.floor(Number($("cbGiftCoin").value)||0)),ticket1:Math.min(3,Math.max(0,Math.floor(Number($("cbGiftTicket1").value)||0))),ticket10:Math.min(3,Math.max(0,Math.floor(Number($("cbGiftTicket10").value)||0))),coin2x:Math.min(3,Math.max(0,Math.floor(Number($("cbGiftCoin2x").value)||0))),exp2x:Math.min(3,Math.max(0,Math.floor(Number($("cbGiftExp2x").value)||0))),characterId,characterCount};if(!Object.entries(rewards).some(([k,v])=>k==="characterId"?!!v&&characterCount>0:k==="characterCount"?false:Number(v)>0)){showStatus("配布する報酬を1つ以上設定してください。",true);return;}const old=giftAdminData.find(x=>x.id===editingGiftId);const gift={id:editingGiftId||("gift_"+crypto.randomUUID()),title,message,rewards,expiresAt:$("cbGiftExpiresAt").value,enabled:$("cbGiftEnabled").checked,createdAt:old?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};if(editingGiftId)giftAdminData=giftAdminData.map(x=>x.id===editingGiftId?gift:x);else giftAdminData.unshift(gift);await persistGiftAdminData("プレゼントを保存しました。");}
 function startPublicGiftFeed(){onSnapshot(giftConfigRef,snapshot=>{const data=snapshot.exists()?snapshot.data():{};window.CB_REMOTE_GIFTS=Array.isArray(data.items)?data.items:[];window.dispatchEvent(new Event("cb-gifts-updated"));},error=>{console.error("Crystal Blast gifts feed:",error);window.CB_REMOTE_GIFTS=window.CB_REMOTE_GIFTS||[];window.dispatchEvent(new Event("cb-gifts-updated"));});}
+let managedEvents = [];
+let editingManagedEventId = null;
 function renderEventAdmin(data) {
-  const event = data || {};
-  const start = event.start || "2027-01-01";
-  const end = event.end || "2027-01-14";
-  const enabled = !!event.enabled;
-  $("cbAdminEventStart").value = start;
-  $("cbAdminEventEnd").value = end;
+  const root = data || {};
+  managedEvents = Array.isArray(root.events) ? root.events : [];
+  // 既存の正月イベント設定を共通管理データへ一度だけ移行する。
+  if (!managedEvents.some(item => item.id === "spring-shrine") && (root.start || root.end || root.enabled)) {
+    managedEvents = [{
+      id:"spring-shrine", name:"春告げの神社", description:"正月限定イベント。イベントコース、限定ガチャ、交換所、ミッションを開催。",
+      currencyName:"門松", start:root.start || "2027-01-01", end:root.end || "2027-01-14",
+      enabled:!!root.enabled, features:{gacha:true,stages:true,shop:true,missions:true}, legacyNewYear:true
+    }, ...managedEvents];
+    setDoc(eventConfigRef,{events:managedEvents,updatedAt:new Date().toISOString()},{merge:true}).catch(error=>console.error("Event migration:",error));
+  }
+  renderManagedEventList();
+  const legacy = managedEvents.find(item => item.id === "spring-shrine");
   const today = new Date().toLocaleDateString("sv-SE");
-  const active = enabled && start <= end && today >= start && today <= end;
-  const state = active ? "開催中（全プレイヤー参加可能）" : enabled && today < start ? "開催前（管理者のみ確認可能）" : enabled && today > end ? "開催終了" : "未開催（管理者のみ確認可能）";
-  $("cbAdminEventStatus").textContent = "正月限定イベント：" + state + " ／ " + start + " ～ " + end;
+  const active = legacy && legacy.enabled && legacy.start <= legacy.end && today >= legacy.start && today <= legacy.end;
+  $("cbAdminEventStatus").textContent = "登録イベント："+managedEvents.length+"件 ／ "+(active?"春告げの神社は開催中":"開催前・終了または未登録");
+}
+function renderManagedEventList() {
+  const list=$("cbAdminEventList"); if(!list)return;
+  list.replaceChildren();
+  if(!managedEvents.length){const p=document.createElement("p");p.className="cb-status";p.textContent="イベントはまだ登録されていません。";list.append(p);return;}
+  managedEvents.forEach(event=>{
+    const row=document.createElement("div");row.className="cb-admin-item";
+    const label=document.createElement("span");
+    const today=new Date().toLocaleDateString("sv-SE");
+    const active=!!event.enabled&&event.start<=event.end&&today>=event.start&&today<=event.end;
+    label.textContent=(event.name||"名称未設定")+" ／ "+(active?"開催中":event.enabled?"開催前・終了":"非公開")+" ／ "+(event.start||"未設定")+" ～ "+(event.end||"未設定");
+    const actions=document.createElement("div");
+    const edit=document.createElement("button");edit.type="button";edit.textContent="編集";edit.addEventListener("click",()=>fillManagedEventForm(event));
+    const remove=document.createElement("button");remove.type="button";remove.textContent="削除";remove.disabled=event.legacyNewYear===true;
+    remove.addEventListener("click",async()=>{if(remove.disabled||!confirm("このイベント設定を削除しますか？"))return;managedEvents=managedEvents.filter(item=>item.id!==event.id);await persistManagedEvents("イベント設定を削除しました。");});
+    actions.append(edit,remove);row.append(label,actions);list.append(row);
+  });
+}
+function fillManagedEventForm(event) {
+  editingManagedEventId=event.id;
+  $("cbAdminEventName").value=event.name||"";
+  $("cbAdminEventDescription").value=event.description||"";
+  $("cbAdminEventCurrency").value=event.currencyName||"";
+  $("cbAdminEventStart").value=event.start||"";
+  $("cbAdminEventEnd").value=event.end||"";
+  $("cbAdminEventEnabled").checked=!!event.enabled;
+  $("cbAdminEventGacha").checked=!!event.features?.gacha;
+  $("cbAdminEventStages").checked=!!event.features?.stages;
+  $("cbAdminEventShop").checked=!!event.features?.shop;
+  $("cbAdminEventMissions").checked=!!event.features?.missions;
+  $("cbAdminEventFormTitle").textContent="イベントを編集："+(event.name||"名称未設定");
+  $("cbAdminEventSave").textContent="変更を保存";
+}
+function resetManagedEventForm() {
+  editingManagedEventId=null;
+  $("cbAdminEventName").value="";
+  $("cbAdminEventDescription").value="";
+  $("cbAdminEventCurrency").value="門松";
+  $("cbAdminEventStart").value="";
+  $("cbAdminEventEnd").value="";
+  $("cbAdminEventEnabled").checked=false;
+  ["Gacha","Stages","Shop","Missions"].forEach(key=>$("cbAdminEvent"+key).checked=false);
+  $("cbAdminEventFormTitle").textContent="イベントを新規登録";
+  $("cbAdminEventSave").textContent="イベントを保存";
+}
+async function saveManagedEvent() {
+  const name=$("cbAdminEventName").value.trim(),start=$("cbAdminEventStart").value,end=$("cbAdminEventEnd").value;
+  if(!name||!start||!end||start>end){showStatus("イベント名と正しい開催日程を入力してください。",true);return;}
+  const event={
+    id:editingManagedEventId||("event-"+Date.now().toString(36)),
+    name,description:$("cbAdminEventDescription").value.trim(),currencyName:$("cbAdminEventCurrency").value.trim()||"イベントアイテム",
+    start,end,enabled:$("cbAdminEventEnabled").checked,
+    features:{gacha:$("cbAdminEventGacha").checked,stages:$("cbAdminEventStages").checked,shop:$("cbAdminEventShop").checked,missions:$("cbAdminEventMissions").checked},
+    updatedAt:new Date().toISOString()
+  };
+  const index=managedEvents.findIndex(item=>item.id===event.id);
+  if(index>=0)managedEvents[index]={...managedEvents[index],...event};else managedEvents.push(event);
+  await persistManagedEvents("イベント設定を保存しました。");
+  if(event.id==="spring-shrine"){
+    await saveEventConfig({start,end,enabled:event.enabled});
+  }
+}
+async function persistManagedEvents(message) {
+  try {
+    await setDoc(eventConfigRef,{events:managedEvents,updatedAt:new Date().toISOString()},{merge:true});
+    renderEventAdmin({events:managedEvents,...(managedEvents.find(item=>item.id==="spring-shrine")||{})});
+    window.dispatchEvent(new Event("cb-event-config-updated"));
+    showStatus(message);resetManagedEventForm();
+  } catch(error) {
+    console.error("Managed events save:",error);
+    showStatus("イベント設定を保存できません。Firestoreルールを確認してください。",true);
+  }
 }
 async function saveEventConfig(changes) {
   try {
