@@ -882,7 +882,7 @@ function swg(r,c,y,x){const t=grid[r][c];grid[r][c]=grid[y][x];grid[y][x]=t;}
 function swapT(r,c,y,x){swg(r,c,y,x);place(grid[r][c],r,c);place(grid[y][x],y,x);}
 async function special(A,B,a,b){
   const r=b/C|0,c=b%C,S=new Set([a,b]),hv=x=>x=='h'||x=='v';
-  if(!(A.sp&&B.sp)){const specialAt=A.sp?a:b;await clearCells([specialAt]);return;}
+  if(!(A.sp&&B.sp)){const specialAt=A.sp?b:a;await clearCells([specialAt]);return;}
   if(A.sp=='m'&&B.sp=='m'){grid.flat().forEach((t,i)=>{if(t&&t.k=='g')S.add(i);});ring(r,c,3);}
   else if(A.sp=='m'||B.sp=='m'){const m=A.sp=='m'?A:B,o=A.sp=='m'?B:A;grid.flat().forEach((t,i)=>{if(t&&t.k=='g'&&!t.sp&&t.col==m.col){S.add(i);fx(i,{sp:o.sp=='b'?'b':(Math.random()<.5?'h':'v')}).forEach(e=>S.add(e));}});}
   else if(hv(A.sp)&&hv(B.sp)){for(let x=0;x<C;x++)S.add(K(r,x));for(let y=0;y<R;y++)S.add(K(y,c));beam(1,r);beam(0,c);}
