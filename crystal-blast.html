@@ -1432,14 +1432,14 @@ for(let i=10;i<100;i++){
 }
 CS.slice(100).forEach((c,i)=>{c.mv=Math.max(24,c.mv-1);if(c.sc)c.sc=Math.round(c.sc*1.05);});
 // 新春イベント「春告げの神社」全8コース（通常エリアの進行とは独立）
-CS[110]={n:'春待ちの参道',a:10,mv:25,c:4,nc:6,flower:2,ice:2,col:[[5,8]],sc:1000};
-CS[111]={n:'雪解けの小道',a:10,mv:24,c:5,nc:6,flower:2,ice:5,col:[[2,9]],sc:1200};
-CS[112]={n:'花びらの庭園',a:10,mv:24,c:5,nc:6,flower:4,col:[[5,12]],sc:1400};
-CS[113]={n:'梅香る石段',a:10,mv:23,c:7,nc:6,h2:2,flower:3,col:[[0,10]],rk:1,sc:1600};
-CS[114]={n:'春風の橋',a:10,mv:23,c:7,nc:6,flower:3,wd:2,wb:1,col:[[5,10]],b:1,sc:1800};
-CS[115]={n:'桃色の竹林',a:10,mv:22,c:8,nc:6,h2:2,flower:4,ice:2,lk:1,col:[[5,12]],sc:1950};
-CS[116]={n:'満開の大鳥居',a:10,mv:22,c:9,nc:6,h2:2,flower:5,ice:3,col:[[5,12],[2,8]],rk:1,b:1,sc:2200};
-CS[117]={n:'初日の出の祭壇',a:10,mv:23,c:10,nc:6,h2:3,h3:1,flower:6,ice:4,wd:2,wb:2,col:[[5,14],[1,9]],rk:1,b:1,mb:1,sc:2500};
+CS[110]={n:'春待ちの参道',a:10,mv:26,c:4,nc:6,flower:2,ice:2,col:[[5,8]],sc:900};
+CS[111]={n:'雪解けの小道',a:10,mv:25,c:5,nc:6,flower:2,ice:4,col:[[2,9]],sc:1100};
+CS[112]={n:'花びらの庭園',a:10,mv:25,c:5,nc:6,flower:3,col:[[5,11]],sc:1300};
+CS[113]={n:'梅香る石段',a:10,mv:24,c:6,nc:6,h2:1,flower:3,col:[[0,9]],rk:1,sc:1500};
+CS[114]={n:'春風の橋',a:10,mv:24,c:6,nc:6,flower:3,wd:1,wb:1,col:[[5,9]],b:1,sc:1700};
+CS[115]={n:'桃色の竹林',a:10,mv:24,c:7,nc:6,h2:2,flower:4,ice:2,lk:1,col:[[5,11]],sc:1850};
+CS[116]={n:'満開の大鳥居',a:10,mv:24,c:8,nc:6,h2:2,flower:4,ice:3,col:[[5,10],[2,7]],rk:1,b:1,sc:2000};
+CS[117]={n:'初日の出の祭壇',a:10,mv:26,c:8,nc:6,h2:2,h3:1,flower:5,ice:3,wd:1,wb:1,col:[[5,12],[1,7]],rk:1,b:1,mb:1,sc:2200};
 const CN=['赤','青','緑','黄','紫','ピンク','水色','橙'],AN=AR.map(x=>x[0]),LV=['入門','初級','初級','中級','中級','上級','上級','超上級','超上級','極'];
 let onOb=init,prog={},all=false,pick=0,areaView=0,stageStats={};
 try{prog=JSON.parse(localStorage.getItem('cb_prog')||'{}')||{};}catch(e){}
