@@ -714,6 +714,21 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 @media(max-width:760px){#cbAnnouncementAdmin>div{max-height:92dvh;padding:10px}#cbAnnouncementAdmin .cb-admin-grid,#cbAnnouncementAdmin .cb-login-row{grid-template-columns:minmax(0,1fr)}#cbAnnouncementAdmin .cb-wide{grid-column:1}#cbAnnouncementAdmin .cb-admin-list{max-height:150px}#cbAdminLauncher{right:9px;bottom:calc(72px + env(safe-area-inset-bottom));min-height:42px}}
 .announcement-entry .announcement-category{display:inline-block;margin:4px 6px 4px 0;padding:2px 8px;border-radius:20px;background:rgba(233,168,32,.18);font-size:.72rem;font-weight:700}
 .announcement-entry p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+/* 新春イベント：春のつぼみギミック・8コース選択 */
+.g.spring-bud{clip-path:none;border-radius:42% 42% 48% 48%;border:2px solid #ffe0ee;background:radial-gradient(circle at 35% 25%,#fff8fc,#ff9bc8 48%,#d94d91);box-shadow:0 0 10px #ff9bc877;color:#fff;text-shadow:0 1px 3px #9a315f}
+.newyear-course-modal{position:fixed;inset:0;z-index:125;display:grid;place-items:center;padding:12px;background:rgba(5,12,10,.82);backdrop-filter:blur(5px)}
+.newyear-course-modal[hidden]{display:none}
+.newyear-course-panel{width:min(100%,520px);max-height:90dvh;overflow:auto;padding:16px;border:2px solid #e8c56b;border-radius:16px;background:var(--panel);box-shadow:0 18px 48px #0008}
+.newyear-course-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.newyear-course-head h2{margin:0;font-family:'Shippori Mincho',serif}
+.newyear-course-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.newyear-course-card{display:grid;grid-template-columns:32px minmax(0,1fr);gap:2px 8px;align-items:center;min-width:0;padding:9px;border:1px solid #d6b66b;border-radius:10px;background:linear-gradient(140deg,#fff8e8,#f7e8d7);color:#3a2a20;text-align:left}
+.newyear-course-card:disabled{opacity:.48;filter:grayscale(.65)}
+.newyear-course-card .course-no{grid-row:span 2;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#9a563e;color:#fff;font-weight:900}
+.newyear-course-card b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.82rem}
+.newyear-course-card small{font-size:.68rem;color:#715d4d}
+.newyear-course-progress{margin:7px 0 0;color:var(--sub);font-size:.78rem}
+@media(max-width:420px){.newyear-course-list{grid-template-columns:1fr}.newyear-course-card{min-height:54px}}
 </style>
 </head>
 <body>
@@ -742,7 +757,8 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 <div id="loginBonusModal" class="login-bonus-modal" hidden><div class="login-bonus-panel" role="dialog" aria-modal="true" aria-labelledby="loginBonusTitle"><h2 id="loginBonusTitle">7日間ログインボーナス</h2><p id="loginBonusStatus"></p><div id="loginRewardGrid" class="login-reward-grid"></div><div class="login-bonus-actions"><button id="loginBonusClose" type="button">閉じる</button><button id="loginBonusClaim" type="button" class="primary">受け取る</button></div></div></div>
 <div id="worldAtlas" hidden><div class="atlas-panel"><div class="atlas-head"><h2>冒険者の世界地図</h2><button id="atlasClose" type="button">閉じる ✕</button></div><p style="margin:0 0 9px;color:#e2dfc9;font-size:.78rem">解放した地域を選ぶと、そのエリアのコースへ移動できる。</p><div class="atlas-map"><div class="atlas-continent one"></div><div class="atlas-continent two"></div><span class="atlas-mountain" style="left:28%;top:25%">▲ ▲ ▲ ▲</span><span class="atlas-mountain" style="right:10%;top:53%">▲ ▲ ▲</span><span class="atlas-sea-label" style="left:5%;bottom:8%">WESTERN SEA</span><span class="atlas-sea-label" style="right:4%;top:9%">MIST OCEAN</span><svg class="atlas-route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M18 15 Q42 8 53 22 T82 30 Q92 48 70 52 T50 70 Q25 84 18 90"/></svg><div id="atlasPins"></div></div><div class="atlas-legend"><span><i></i> 解放済み</span><span class="done"><i></i> クリア済み</span><span class="locked"><i></i> 未解放</span></div></div></div>
 <div id="world"><div id="mapScenery" aria-hidden="true"></div><svg id="tr" viewBox="0 0 100 880" preserveAspectRatio="none" aria-hidden="true"><polyline id="trail"/></svg><div id="nodes"></div></div>
-<button id="newYearStageEntry" class="event-stage-entry" type="button" hidden>🎍 正月限定ステージ「初日の出の祭壇」へ</button>
+<button id="newYearStageEntry" class="event-stage-entry" type="button" hidden>🌸 新春イベント「春告げの神社」へ</button>
+<div id="newYearCourseModal" class="newyear-course-modal" hidden><div class="newyear-course-panel" role="dialog" aria-modal="true" aria-labelledby="newYearCourseTitle"><div class="newyear-course-head"><h2 id="newYearCourseTitle">🌸 春告げの神社</h2><button id="newYearCourseClose" type="button">閉じる ✕</button></div><p class="newyear-course-progress" id="newYearCourseProgress"></p><div class="newyear-course-list" id="newYearCourseList"></div></div></div>
 
 <div id="info" hidden><div><h2 id="in"></h2><p id="ia" class="lab"></p><p id="stageStats" class="lab"></p><ul id="ig"></ul><div id="bonusInfo" class="bonus-info"><b>✨ おまけ（全コース共通）</b><span id="bonusText"></span></div><button id="go" class="primary">出発！</button> <button id="icl">閉じる</button></div></div>
 </section>
@@ -806,6 +822,7 @@ document.addEventListener('pointerdown',()=>{if(soundEnabled){unlock();startMusi
 function tally(sp){const g=sp=='b'?'b':sp=='m'?'m':'rk';if(goal[g]>0)goal[g]--;}
 function unlock(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(soundEnabled&&ac.state!=='running')ac.resume().then(()=>{if(soundEnabled)startMusic(musicScene||'map');}).catch(()=>{});}catch(e){}}
 function paint(t){const g=t.el.firstChild;g.style.cssText='';t.el.classList.toggle('frozen',t.k==='g'&&(t.ice||0)>0);
+  if(t.k==='f'){g.className='g spring-bud';g.textContent=t.hp>1?'🌱':'🌸';return;}
   if(t.k=='y'){g.className='g chick';g.textContent='🐥';return;}
   if(t.k=='c'){g.className='g crate h'+t.hp+(t.lc!==undefined?' lk':'')+(t.spd?' spd':'');if(t.lc!==undefined)g.style.setProperty('--c',COLS[t.lc]);g.textContent=t.spd?'🕷':'';return;}
   g.className='g c'+t.col+(t.sp?' sp s'+t.sp:'');g.textContent=t.sp?GL[t.sp]:'';}
@@ -840,14 +857,14 @@ async function clearCells(keys,o={}){
   while(q.length){const k=q.pop(),t=at(k);if(t&&t.sp&&!done.has(k)){done.add(k);tally(t.sp);for(const e of fx(k,t)){bl.add(e);if(!set.has(e)){set.add(e);q.push(e);}}bl.add(k);}}
   (o.creates||[]).forEach(x=>set.delete(x.k));
   const hit=new Set(),del=[];
-  set.forEach(k=>{const t=at(k);if(!t)return;if(t.k=='c'){if(t.lc===undefined)hit.add(k);}else if(t.k=='g')del.push(k);});
-  (o.adj||[]).forEach(k=>{const r=k/C|0,c=k%C,mc=at(k).col;[[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{const y=r+a,x=c+b,w=inb(y,x)&&grid[y][x];if(w&&w.k=='c'&&(w.lc===undefined||w.lc===mc))hit.add(K(y,x));});});
+  set.forEach(k=>{const t=at(k);if(!t)return;if(t.k=='c'){if(t.lc===undefined)hit.add(k);}else if(t.k==='f')hit.add(k);else if(t.k=='g')del.push(k);});
+  (o.adj||[]).forEach(k=>{const r=k/C|0,c=k%C,mc=at(k).col;[[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>{const y=r+a,x=c+b,w=inb(y,x)&&grid[y][x];if(w&&w.k=='c'&&(w.lc===undefined||w.lc===mc))hit.add(K(y,x));else if(w&&w.k==='f')hit.add(K(y,x));});});
   webs.forEach((w,key)=>{if(w.t=='w'&&(bl.has(w.a)||bl.has(w.b))){w.el.remove();webs.delete(key);}});
   hit.forEach(k=>{const t=at(k);t.hp--;if(t.hp<=0)del.push(k);else paint(t);});
   del.forEach(k=>at(k).el.classList.add('pop'));
   beep(320+Math.min(chain,8)*60);
   await sleep(260);
-  del.forEach(k=>{const r=k/C|0,c=k%C,t=grid[r][c];if(!t)return;if(t.k==='g'&&(t.ice||0)>0){t.el.classList.remove('pop');t.ice--;goal.ice=Math.max(0,(goal.ice||0)-1);addScore(5);paint(t);return;}t.el.remove();grid[r][c]=null;addScore(10);if(t.k=='c'){goal.crate--;if(t.spd)killWebs();}else if(goal.cols[t.col]!==undefined)goal.cols[t.col]--;});
+  del.forEach(k=>{const r=k/C|0,c=k%C,t=grid[r][c];if(!t)return;if(t.k==='g'&&(t.ice||0)>0){t.el.classList.remove('pop');t.ice--;goal.ice=Math.max(0,(goal.ice||0)-1);addScore(5);paint(t);return;}t.el.remove();grid[r][c]=null;addScore(10);if(t.k=='c'){goal.crate--;if(t.spd)killWebs();}else if(t.k==='f'){goal.flower=Math.max(0,(goal.flower||0)-1);}else if(goal.cols[t.col]!==undefined)goal.cols[t.col]--;});
   (o.creates||[]).forEach(x=>{const t=at(x.k);if(t){t.sp=x.sp;paint(t);t.el.classList.add('born');if(x.sp!='m')madeInc();}});
   hud();}
 async function fall(){const fresh=[];
@@ -891,14 +908,15 @@ function hud(){cmUpdate();$('lv').textContent=cur+1;$('mv').textContent=moves;$(
   if(g.ch)h+=ch('🔗',g.chOK?'✓':g.ch,'連鎖');
   if(c.y)h+=ch('🐥',Math.max(0,g.y),'ひよこ');
   if(c.ice)h+=ch('❄️',Math.max(0,g.ice),'凍結クリスタル');
+  if(c.flower)h+=ch('🌸',Math.max(0,g.flower),'春待ちのつぼみ');
   h+=ch('⚡',made+'/'+EV[0],'手数ボーナス');
   $('goals').innerHTML=h;}
-const done=()=>goal.crate<=0&&Object.values(goal.cols).every(n=>n<=0)&&(!goal.sc||score>=goal.sc)&&goal.rk<=0&&goal.b<=0&&goal.m<=0&&(!goal.ch||goal.chOK)&&goal.y<=0&&(goal.ice||0)<=0;
+const done=()=>goal.crate<=0&&Object.values(goal.cols).every(n=>n<=0)&&(!goal.sc||score>=goal.sc)&&goal.rk<=0&&goal.b<=0&&goal.m<=0&&(!goal.ch||goal.chOK)&&goal.y<=0&&(goal.ice||0)<=0&&(goal.flower||0)<=0;
 function overlay(t,m,b,fn){$('ot').textContent=t;$('om').textContent=m;$('ob').textContent=b;$('obReplay').hidden=true;onOb=fn;$('ov').classList.add('on');over=true;}
 $('obReplay').onclick=()=>{ $('ov').classList.remove('on');init(); };
 async function runBonusTime(){if(bonusPlayed||moves<=0)return;bonusPlayed=true;const left=Math.max(0,moves);if(!left)return;const banner=$('bonusTimeBanner');banner.hidden=false;banner.textContent='ボーナスタイム';beep(880);await sleep(850);for(let i=0;i<left;i++)spawn(Math.random()<.55?'r':'b',1);const keys=grid.flat().map((t,i)=>t&&t.k==='g'&&t.sp?i:-1).filter(i=>i>=0);if(keys.length){banner.textContent='ボーナスタイム';await sleep(550);await clearCells(keys,{blast:true});await fall();await settle(null);}await sleep(650);banner.hidden=true;}
 async function finish(){
-  if(done()){await runBonusTime();beep(784);const cs=CS[cur],s=1+(moves>=cs.mv*.15)+(moves>=cs.mv*.3),eventStage=cur===110,nx=!eventStage&&cur+1<110,boss=!eventStage&&cur%10===9;const earnedExp=addPlayerExp(Math.floor(score/10)*(boosterRemaining('exp')>0?2:1));save(cur,s);recordStageClear(cur,s,score);recordMetaClear(s);if(newYearEventActive()){if(eventStage){if(!G.eventStageRewardClaimed){G.eventPoints=(G.eventPoints||0)+300;G.ticket1=(G.ticket1||0)+1;G.eventStageRewardClaimed=true;toast('🎍 限定ステージ初回クリア！300 ptと1連チケットを獲得！');}}else{G.eventPoints=(G.eventPoints||0)+20+s*10;G.eventMissions.clears=(G.eventMissions.clears||0)+1;G.eventMissions.stars=(G.eventMissions.stars||0)+s;const ms=[['clear3',G.eventMissions.clears,3,100],['clear10',G.eventMissions.clears,10,250],['stars30',G.eventMissions.stars,30,300]];ms.forEach(([id,v,t,reward])=>{if(v>=t&&!G.eventMissions.claimed[id]){G.eventMissions.claimed[id]=true;G.eventPoints+=reward;toast('🎍 イベントミッション達成！ '+reward+' pt獲得！');}});toast('🎍 イベントポイント '+(20+s*10)+' pt獲得！');}saveG();if(!$('gachaEventPage').hidden)renderNewYearEvent();}const newDlc=unlockDlcByProgress(),areaFinal=boss,nextArea=areaFinal&&cur<90,areaIndex=Math.floor(cur/10),areaClearText=areaFinal?(AREA_CLEAR_STORIES[areaIndex]||'新たな手掛かりを見つけた。冒険はまだ続いていく。'):'';const chapterEnd=areaFinal&&cur===99;overlay(nextArea?'エリアクリア！':chapterEnd?'第一章クリア！':'クリア！','★'.repeat(s)+'☆'.repeat(3-s)+'　スコア '+score+'（コイン +'+earn()+'・EXP +'+earnedExp+'）'+(nextArea?'　次のエリアが解放された！':chapterEnd?'　10のエリアを巡る冒険の第一歩を終えた！':newDlc?'　通常コース全制覇！激むずDLCが無料解放された！':'')+(areaClearText?'\n'+areaClearText:''),nextArea?'次のエリアへ':!areaFinal&&nx?'次のコースへ':'マップへ',()=>{if(nextArea){areaView=areaIndex+1;showMap();}else if(!areaFinal&&nx){pickCompanion(k=>{comp=k;go(cur+1);});}else showMap();});$('obReplay').hidden=false;busy=false;return;}
+  if(done()){await runBonusTime();beep(784);const cs=CS[cur],s=1+(moves>=cs.mv*.15)+(moves>=cs.mv*.3),eventStage=cur>=110&&cur<=117,nx=eventStage?cur<117:cur+1<110,boss=!eventStage&&cur%10===9;const earnedExp=addPlayerExp(Math.floor(score/10)*(boosterRemaining('exp')>0?2:1));save(cur,s);recordStageClear(cur,s,score);recordMetaClear(s);if(newYearEventActive()&&eventStage){const base=score<1200?5:score<2200?10:15,starBonus=s===3?5:s===2?3:0,reward=base+starBonus;G.eventPoints=(G.eventPoints||0)+reward;G.eventMissions.clears=(G.eventMissions.clears||0)+1;G.eventMissions.stars=(G.eventMissions.stars||0)+s;const ms=[['clear3',G.eventMissions.clears,3,100],['clear10',G.eventMissions.clears,10,250],['stars30',G.eventMissions.stars,30,300]];ms.forEach(([id,v,t,bonus])=>{if(v>=t&&!G.eventMissions.claimed[id]){G.eventMissions.claimed[id]=true;G.eventPoints+=bonus;toast('🌸 イベントミッション達成！ '+bonus+' 個獲得！');}});toast('🌸 イベントアイテム '+reward+' 個獲得！（スコア '+base+' 個＋星ボーナス '+starBonus+' 個）');saveG();if(!$('gachaEventPage').hidden)renderNewYearEvent();}const newDlc=unlockDlcByProgress(),areaFinal=boss,nextArea=areaFinal&&cur<90,areaIndex=Math.floor(cur/10),areaClearText=areaFinal?(AREA_CLEAR_STORIES[areaIndex]||'新たな手掛かりを見つけた。冒険はまだ続いていく。'):'';const chapterEnd=areaFinal&&cur===99;overlay(nextArea?'エリアクリア！':chapterEnd?'第一章クリア！':'クリア！','★'.repeat(s)+'☆'.repeat(3-s)+'　スコア '+score+'（コイン +'+earn()+'・EXP +'+earnedExp+'）'+(nextArea?'　次のエリアが解放された！':chapterEnd?'　10のエリアを巡る冒険の第一歩を終えた！':newDlc?'　通常コース全制覇！激むずDLCが無料解放された！':'')+(areaClearText?'\n'+areaClearText:''),nextArea?'次のエリアへ':!areaFinal&&nx?'次のコースへ':'マップへ',()=>{if(nextArea){areaView=areaIndex+1;showMap();}else if(!areaFinal&&nx){pickCompanion(k=>{comp=k;go(cur+1);});}else showMap();});$('obReplay').hidden=false;busy=false;return;}
   if(moves<=0){overlay('残念…','手数がなくなりました。（コイン +'+earn()+'）','もう一度あそぶ',init);busy=false;return;}
   if(!hasMove()){toast('手詰まりなので並べ替えます');reshuffle();}
   busy=false;}
@@ -1146,13 +1164,16 @@ function colorMenu(k){const to=CH[k].to,cs=[...new Set(grid.flat().filter(t=>t&&
   cs.forEach(c=>{const b=document.createElement('button');b.className='sw';b.innerHTML='<span class="ic"><span class="g c'+c+'"></span></span>'+CN[c];b.onclick=()=>{$('cs').hidden=true;useChar(k,c);};L.appendChild(b);});
   const bk=document.createElement('button');bk.textContent='閉じる';bk.onclick=()=>{$('cs').hidden=true;};L.appendChild(bk);$('cs').hidden=false;}
 function merge3(){const cs=[...new Set(grid.flat().filter(t=>t&&t.k=='g').map(t=>t.col))].sort(()=>Math.random()-.5).slice(0,3);grid.flat().forEach(t=>{if(t&&t.k=='g'&&!cs.includes(t.col)){t.col=cs[Math.random()*cs.length|0];paint(t);}});}
-const NEWYEAR_DEFAULT_START='2027-01-01',NEWYEAR_DEFAULT_END='2027-01-15';
+const NEWYEAR_DEFAULT_START='2027-01-01',NEWYEAR_DEFAULT_END='2027-01-14';
 function newYearDates(){const remote=window.CB_EVENT_CONFIG?.newYearEvent||{},v=remote.start?remote:(G.newYearEventDates||{}),valid=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x);return{start:valid(v.start)?v.start:NEWYEAR_DEFAULT_START,end:valid(v.end)?v.end:NEWYEAR_DEFAULT_END};}
+function newYearEventAvailable(){return !!(window.CB_EVENT_CONFIG?.newYearEvent||G.newYearEventEnabled);}
+function renderNewYearCourses(){const list=$('newYearCourseList');if(!list)return;list.replaceChildren();for(let j=0;j<8;j++){const id=110+j,stage=CS[id],open=j===0||!!prog[id-1],stars=Number(prog[id])||0;const button=document.createElement('button');button.type='button';button.className='newyear-course-card';button.disabled=!open;const no=document.createElement('span');no.className='course-no';no.textContent=String(j+1);const name=document.createElement('b');name.textContent=stage.n;const status=document.createElement('small');status.textContent=stars?'クリア '+('★'.repeat(stars)):(open?'挑戦可能':'🔒 前のコースをクリア');button.append(no,name,status);button.addEventListener('click',()=>{$('newYearCourseModal').hidden=true;info(id);});list.appendChild(button);}const total=Object.keys(prog).filter(k=>Number(k)>=110&&Number(k)<=117&&Number(prog[k])>0).length;$('newYearCourseProgress').textContent='全8コース・クリア '+total+'/8　｜　前のコースをクリアすると次が解放';}
+function openNewYearCourses(){renderNewYearCourses();$('newYearCourseModal').hidden=false;}
 function newYearEventActive(){const d=newYearDates(),today=localDateKey(),remote=window.CB_EVENT_CONFIG?.newYearEvent,enabled=typeof remote?.enabled==='boolean'?remote.enabled:!!G.newYearEventEnabled;return enabled&&d.start<=d.end&&today>=d.start&&today<=d.end;}
-function renderNewYearEvent(){const box=$('eventGachaSlot');if(!box)return;const d=newYearDates(),active=newYearEventActive();$('eventGachaPlaceholder').hidden=!!(window.CB_EVENT_CONFIG?.newYearEvent?.enabled ?? G.newYearEventEnabled);box.innerHTML='<b>🎍 正月限定イベント</b><div class="newyear-heroes"><div class="newyear-hero">'+art('nyh')+'<span>初春ハル</span><small>SSR 限定</small></div><div class="newyear-hero">'+art('nym')+'<span>もち福</span><small>SR 限定</small></div></div><span>'+(active?'開催中！ コースをクリアしてイベントポイントを集めよう。':'開催期間：'+d.start+' ～ '+d.end+'（現在は開催期間外）')+'<br>SSR当選時、50％で初春ハル！ SR枠ではもち福が50％の確率で登場。</span><div class="event-point-panel"><strong>🎍 所持イベントポイント：'+(G.eventPoints||0)+' pt</strong><small>開催中にコースをクリアすると 20 pt ＋ 星の数 × 10 pt を獲得</small><div class="event-missions"><b>📜 イベントミッション</b>'+[{id:'clear3',label:'コースを3回クリア',target:3,value:(G.eventMissions||{}).clears||0,reward:100},{id:'clear10',label:'コースを10回クリア',target:10,value:(G.eventMissions||{}).clears||0,reward:250},{id:'stars30',label:'合計30個の星を獲得',target:30,value:(G.eventMissions||{}).stars||0,reward:300}].map(m=>'<div class="event-mission-row"><span>'+m.label+'</span><strong>'+Math.min(m.target,m.value)+'/'+m.target+'</strong><small>'+(G.eventMissions&&G.eventMissions.claimed&&G.eventMissions.claimed[m.id]?'達成済み':'報酬 '+m.reward+' pt')+'</small></div>').join('')+'</div><div class="event-reward-row"><span>🏆 限定ステージ初回クリア</span><b>300 pt＋🎫 1連チケット</b><small>'+(G.eventStageRewardClaimed?'受取済み':'未受取・限定ステージをクリア')+'</small></div><div class="event-reward-row"><span>🪙 50コイン</span><b>100 pt</b><button id="eventBuyCoins" type="button" '+(!active||(G.eventPoints||0)<100?'disabled':'')+'>交換する</button></div><div class="event-reward-row"><span>🎫 1連ガチャチケット</span><b>250 pt</b><button id="eventBuyTicket" type="button" '+(!active||(G.eventPoints||0)<250?'disabled':'')+'>交換する</button></div></div><div class="newyear-gacha-actions"><button id="eventGacha1" type="button" class="primary" '+(!active?'disabled':'')+'>1回引く（10コイン）</button><button id="eventGacha10" type="button" '+(!active?'disabled':'')+'>10回引く（100コイン・SR以上1体確定）</button></div>';
+function renderNewYearEvent(){const box=$('eventGachaSlot');if(!box)return;const d=newYearDates(),active=newYearEventActive();$('eventGachaPlaceholder').hidden=!!(window.CB_EVENT_CONFIG?.newYearEvent?.enabled ?? G.newYearEventEnabled);box.innerHTML='<b>🎍 正月限定イベント</b><div class="newyear-heroes"><div class="newyear-hero">'+art('nyh')+'<span>初春ハル</span><small>SSR 限定</small></div><div class="newyear-hero">'+art('nym')+'<span>もち福</span><small>SR・交換所限定</small></div></div><span>'+(active?'開催中！ 春告げの神社をクリアしてイベントアイテムを集めよう。':'開催期間：'+d.start+' ～ '+d.end+'（現在は開催期間外）')+'<br>SSR当選時、50％で初春ハル！ もち福はイベントアイテム150個で期間限定ショップから交換。</span><div class="event-point-panel"><strong>🌸 所持イベントアイテム：'+(G.eventPoints||0)+' 個</strong><small>イベントコースのスコア評価で5・10・15個、星ボーナスで最大5個追加</small><div class="event-missions"><b>📜 イベントミッション</b>'+[{id:'clear3',label:'コースを3回クリア',target:3,value:(G.eventMissions||{}).clears||0,reward:100},{id:'clear10',label:'コースを10回クリア',target:10,value:(G.eventMissions||{}).clears||0,reward:250},{id:'stars30',label:'合計30個の星を獲得',target:30,value:(G.eventMissions||{}).stars||0,reward:300}].map(m=>'<div class="event-mission-row"><span>'+m.label+'</span><strong>'+Math.min(m.target,m.value)+'/'+m.target+'</strong><small>'+(G.eventMissions&&G.eventMissions.claimed&&G.eventMissions.claimed[m.id]?'達成済み':'報酬 '+m.reward+' pt')+'</small></div>').join('')+'</div><div class="event-reward-row"><span>🌸 春告げの神社</span><b>全8コース</b><small>コースをクリアするとスコアと星に応じてイベントアイテムを獲得</small></div><div class="event-reward-row"><span>🪙 50コイン</span><b>100 pt</b><button id="eventBuyCoins" type="button" '+(!active||(G.eventPoints||0)<100?'disabled':'')+'>交換する</button></div><div class="event-reward-row"><span>🎫 1連ガチャチケット</span><b>250 pt</b><button id="eventBuyTicket" type="button" '+(!active||(G.eventPoints||0)<250?'disabled':'')+'>交換する</button></div></div><div class="newyear-gacha-actions"><button id="eventGacha1" type="button" class="primary" '+(!active?'disabled':'')+'>1回引く（10コイン）</button><button id="eventGacha10" type="button" '+(!active?'disabled':'')+'>10回引く（100コイン・SR以上1体確定）</button></div>';
  const a=$('eventGacha1'),b=$('eventGacha10');if(a)a.onclick=()=>gacha('e1');if(b)b.onclick=()=>gacha('e10');const coins=$('eventBuyCoins'),ticket=$('eventBuyTicket');if(coins)coins.onclick=()=>{if(!newYearEventActive()||(G.eventPoints||0)<100)return;G.eventPoints-=100;G.coin+=50;saveG();renderNewYearEvent();gcDraw();toast('50コインと交換しました。');};if(ticket)ticket.onclick=()=>{if(!newYearEventActive()||(G.eventPoints||0)<250)return;G.eventPoints-=250;G.ticket1=(G.ticket1||0)+1;saveG();renderNewYearEvent();gcDraw();toast('1連ガチャチケットと交換しました。');};
 }
-function rollEvent(){const x=Math.random()*100,r=x<5?'SSR':x<15?'SR':'R';if(r==='SSR'){if(Math.random()<.5)return'nyh';const l=Object.keys(CH).filter(k=>CH[k].r==='SSR'&&!CH[k].eventLimited);return l[Math.random()*l.length|0];}if(r==='SR'){if(Math.random()<.5)return'nym';const l=Object.keys(CH).filter(k=>CH[k].r==='SR'&&!CH[k].eventLimited);return l[Math.random()*l.length|0];}const l=Object.keys(CH).filter(k=>CH[k].r==='R'&&!CH[k].eventLimited&&isCharacterAreaOpen(k));return l[Math.random()*l.length|0];}
+function rollEvent(){const x=Math.random()*100,r=x<5?'SSR':x<15?'SR':'R';if(r==='SSR'){if(Math.random()<.5)return'nyh';const l=Object.keys(CH).filter(k=>CH[k].r==='SSR'&&!CH[k].eventLimited);return l[Math.random()*l.length|0];}if(r==='SR'){const l=Object.keys(CH).filter(k=>CH[k].r==='SR'&&!CH[k].eventLimited);return l[Math.random()*l.length|0];}const l=Object.keys(CH).filter(k=>CH[k].r==='R'&&!CH[k].eventLimited&&isCharacterAreaOpen(k));return l[Math.random()*l.length|0];}
 function pickupKey(){
   const ids=Object.keys(CH).filter(k=>CH[k].r=='SSR'&&!CH[k].eventLimited),d=new Date(),stamp=d.getFullYear()*372+(d.getMonth()+1)*31+d.getDate();
   return ids[stamp%ids.length];
@@ -1307,9 +1328,10 @@ function init(){
   ks.slice(n,n+lk).forEach(k=>put(k,{k:'c',hp:1,lc:rnd()}));
   ks.slice(n+lk,n+lk+sd).forEach(k=>put(k,{k:'c',hp:2,spd:1}));
   ks.slice(n+lk+sd,n+lk+sd+(cs.ice||0)).forEach(k=>{const r=k/C|0,c=k%C,t=grid[r][c];if(t&&t.k==='g'){t.ice=1;paint(t);}});
+   ks.slice(n+lk+sd+(cs.ice||0),n+lk+sd+(cs.ice||0)+(cs.flower||0)).forEach(k=>put(k,{k:'f',hp:2}));
   const cc=[...Array(C).keys()].sort(()=>Math.random()-.5);for(let i=0;i<(cs.y||0);i++)put(K(i%2,cc[i]),{k:'y'});
   for(let i=0;i<(sd?cs.wb||0:0);i++)addWall('s');for(let i=0;i<(cs.wd||0);i++)addWall('w');
-  goal={y:cs.y||0,crate:n+(cs.lk||0)+(cs.sd||0),cols:{},ice:cs.ice||0,sc:cs.sc||0,rk:cs.rk||0,b:cs.b||0,m:cs.mb||0,ch:cs.ch||0,chOK:false};(cs.col||[]).forEach(([a,b])=>{goal.cols[a]=b;});moves=cs.mv;
+  goal={y:cs.y||0,crate:n+(cs.lk||0)+(cs.sd||0),cols:{},ice:cs.ice||0,flower:cs.flower||0,sc:cs.sc||0,rk:cs.rk||0,b:cs.b||0,m:cs.mb||0,ch:cs.ch||0,chOK:false};(cs.col||[]).forEach(([a,b])=>{goal.cols[a]=b;});moves=cs.mv;
   $('cname').textContent=(cur+1)+'. '+cs.n;
   $('cm').innerHTML=comp?art(comp):'';
   if(!hasMove())reshuffle();hud();}
@@ -1406,8 +1428,15 @@ for(let i=10;i<100;i++){
   if(i>=30&&(i%5===4||i%10===9))c.c+=1;
 }
 CS.slice(100).forEach((c,i)=>{c.mv=Math.max(24,c.mv-1);if(c.sc)c.sc=Math.round(c.sc*1.05);});
-// 正月イベント専用ステージ（通常コースの進行・解放条件から独立）
-CS[110]={n:'迎春！初日の出の祭壇',a:10,mv:25,c:9,nc:6,h2:2,ice:5,col:[[3,12]],sc:1800,rk:1,b:1};
+// 新春イベント「春告げの神社」全8コース（通常エリアの進行とは独立）
+CS[110]={n:'春待ちの参道',a:10,mv:25,c:4,nc:6,flower:2,ice:2,col:[[5,8]],sc:1000};
+CS[111]={n:'雪解けの小道',a:10,mv:24,c:5,nc:6,flower:2,ice:5,col:[[2,9]],sc:1200};
+CS[112]={n:'花びらの庭園',a:10,mv:24,c:5,nc:6,flower:4,col:[[5,12]],sc:1400};
+CS[113]={n:'梅香る石段',a:10,mv:23,c:7,nc:6,h2:2,flower:3,col:[[0,10]],rk:1,sc:1600};
+CS[114]={n:'春風の橋',a:10,mv:23,c:7,nc:6,flower:3,wd:2,wb:1,col:[[5,10]],b:1,sc:1800};
+CS[115]={n:'桃色の竹林',a:10,mv:22,c:8,nc:6,h2:2,flower:4,ice:2,lk:1,col:[[5,12]],sc:1950};
+CS[116]={n:'満開の大鳥居',a:10,mv:22,c:9,nc:6,h2:2,flower:5,ice:3,col:[[5,12],[2,8]],rk:1,b:1,sc:2200};
+CS[117]={n:'初日の出の祭壇',a:10,mv:23,c:10,nc:6,h2:3,h3:1,flower:6,ice:4,wd:2,wb:2,col:[[5,14],[1,9]],rk:1,b:1,mb:1,sc:2500};
 const CN=['赤','青','緑','黄','紫','ピンク','水色','橙'],AN=AR.map(x=>x[0]),LV=['入門','初級','初級','中級','中級','上級','上級','超上級','超上級','極'];
 let onOb=init,prog={},all=false,pick=0,areaView=0,stageStats={};
 try{prog=JSON.parse(localStorage.getItem('cb_prog')||'{}')||{};}catch(e){}
@@ -1424,6 +1453,7 @@ function goalsText(c){const t=['木箱を'+c.c+'個壊す'+((c.h2||c.h3)?'（'+(
   (c.col||[]).forEach(([a,n])=>t.push(CN[a]+'のブロックを'+n+'個集める'));
   if(c.y)t.push('ひよこ'+c.y+'羽を一番下まで運ぶ（下のブロックを消して落とす）');
   if(c.ice)t.push('凍結クリスタルを'+c.ice+'個溶かす（❄マーク付きのブロックをそろえるか、特殊ブロックで消す）');
+  if(c.flower)t.push('春待ちのつぼみを'+c.flower+'個開花させる（隣でブロックを消すか、特殊ブロックで攻撃）');
   if(c.lk)t.push('色つきの箱'+c.lk+'個（その色を隣で消すと壊れる。爆弾・ロケットでは壊せない）');
   if(c.sd)t.push('クモ'+c.sd+'匹を倒す（倒すとクモの巣がすべて消える）');
   if(c.wb)t.push('クモの巣：入れ替えを邪魔する。ロケットや爆弾では壊せない');
@@ -1437,6 +1467,7 @@ function goalCardsHTML(c){
  (c.col||[]).forEach(([a,n])=>add('<span class="g c'+a+'"></span>',n+'個',CN[a]+'ブロックを集める'));
  if(c.y)add('🐥',c.y+'羽','ひよこを下まで運ぶ');
  if(c.ice)add('❄️',c.ice+'個','凍結クリスタルを溶かす');
+ if(c.flower)add('🌸',c.flower+'個','春待ちのつぼみを開花','隣でブロックを消すと成長');
  if(c.lk)add('<span class="g crate lk" style="--c:#e66a83"></span>',c.lk+'個','色つきの箱を壊す');
  if(c.sd)add('🕷️',c.sd+'匹','クモを倒す');
  if(c.wb)add('🕸️',c.wb+'個','クモの巣を避ける','入れ替えができなくなる');
@@ -1448,7 +1479,7 @@ function goalCardsHTML(c){
  if(c.ch)add('🔗',c.ch+'連鎖','連鎖をつなげる','1手の中で達成');
  return items.join('');
 }
-function info(i,ig){pick=i;const c=CS[i],st=stageStats[i]||{},goalOnly=!!ig;$('info').classList.toggle('goal-only',goalOnly);$('go').hidden=goalOnly;$('in').textContent=goalOnly?'🎯 コース目標':(i+1)+'. '+c.n;$('ia').textContent=AN[c.a]+'・'+(LV[c.a]||'激むず')+'　手数 '+c.mv;$('stageStats').textContent='最高評価：'+('★'.repeat(Number(prog[i])||0)||'未クリア')+'　最高スコア：'+(st.bestScore||0)+'　クリア回数：'+(st.clears||0);$('ig').innerHTML=goalOnly?goalCardsHTML(c):goalsText(c).map(t=>'<li>'+t+'</li>').join('');$('bonusText').textContent='ロケットか爆弾を'+EV[0]+'個つくるたびに手数+'+EV[1]+'。';$('info').hidden=false;}
+function info(i,ig){pick=i;const c=CS[i],st=stageStats[i]||{},goalOnly=!!ig,eventCourse=i>=110&&i<=117;$('info').classList.toggle('goal-only',goalOnly);$('go').hidden=goalOnly;$('in').textContent=goalOnly?'🎯 コース目標':(eventCourse?'🌸 コース'+(i-109)+'：':'')+c.n;$('ia').textContent=(eventCourse?'春告げの神社':AN[c.a]+'・'+(LV[c.a]||'激むず'))+'　手数 '+c.mv;$('stageStats').textContent='最高評価：'+('★'.repeat(Number(prog[i])||0)||'未クリア')+'　最高スコア：'+(st.bestScore||0)+'　クリア回数：'+(st.clears||0);$('ig').innerHTML=goalOnly?goalCardsHTML(c):goalsText(c).map(t=>'<li>'+t+'</li>').join('');$('bonusText').textContent='ロケットか爆弾を'+EV[0]+'個つくるたびに手数+'+EV[1]+'。';$('info').hidden=false;}
 const INTRO_LINES={
  kus:'葉っぱの力で、みんなを元気にするよ！',koh:'きらりと光る道を見つけたよ！',owl:'森の道案内なら任せて！',kin:'ぼくのキノコパワーを見て！',
  lum:'小さな光でも、きっと役に立つよ。',bat:'星明かりの下で力を貸すよ！',san:'砂の力で、少しずつ進もう！',pyr:'古代の知恵を見せてあげる！',
@@ -1509,7 +1540,7 @@ $('playerLevelHud').onclick=showLevelRewards;$('menuClose').onclick=closeGameMen
 function showMap(){startMusic('map');ensureDailyMissions();updateDailyDot();unlockDlcByProgress();updateAnnouncementDot();$('worldAtlas').hidden=true;$('gc').hidden=true;$('gachaReveal').hidden=true;$('dx').hidden=true;$('shop').hidden=true;$('coin').textContent=devMode?'∞':G.coin;over=true;$('game').hidden=true;$('map').hidden=false;$('bottomNav').hidden=false;setNav('navMap');$('ov').classList.remove('on');
   const W=$('world'),nd=$('nodes'),a=Math.max(0,Math.min(areaView,G.dlc?10:latestArea())),base=a*10,mobile=window.matchMedia('(max-width:600px)').matches,SP=72,H=10*SP+160,Y=j=>H-80-j*SP;
   areaView=a;$('areaName').textContent=AR[a][0];$('areaState').textContent='エリア '+(a+1)+' / 10　｜　'+(prog[base+9]?'★ エリアクリア':'攻略中');$('areaStory').textContent=AREA_STORIES[a]||'さらなる冒険が待っている。';
-  const eventEntry=$('newYearStageEntry');if(eventEntry)eventEntry.hidden=!newYearEventActive();
+  const eventEntry=$('newYearStageEntry');if(eventEntry)eventEntry.hidden=!newYearEventAvailable();
   $('areaPrev').disabled=a===0;$('areaNext').disabled=a>=9||!areaOpen(a+1);
   $('areaNext').textContent='次のエリア';
   $('dlcOpen').disabled=!(G.dlc||all);$('dlcOpen').textContent=(G.dlc||all)?'🌌 激むずDLCへ':'🔒 激むずDLC（ショップで解放）';
@@ -1555,7 +1586,7 @@ function showMap(){startMusic('map');ensureDailyMissions();updateDailyDot();unlo
 $('ob').onclick=()=>onOb();$('ob2').onclick=()=>showMap();$('rs').onclick=()=>init();$('bk').onclick=()=>showMap();
 $('go').onclick=()=>{$('info').hidden=true;pickCompanion(k=>{comp=k;go(pick);});};$('icl').onclick=()=>{$('info').hidden=true;};
 
-$('newYearStageEntry').onclick=()=>info(110);
+$('newYearStageEntry').onclick=openNewYearCourses;$('newYearCourseClose').onclick=()=>$('newYearCourseModal').hidden=true;
 
 window.addEventListener('cb-announcements-updated',()=>{updateAnnouncementDot();if(!$('announcementModal').hidden)renderAnnouncements();});
 window.addEventListener('cb-event-config-updated',()=>{if(!$('map').hidden)showMap();if(!$('gachaEventPage').hidden){const enabled=window.CB_EVENT_CONFIG?.newYearEvent?.enabled??G.newYearEventEnabled;$('eventGachaPlaceholder').hidden=!!enabled;if(enabled)renderNewYearEvent();else $('eventGachaSlot').innerHTML='';}});
