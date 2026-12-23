@@ -330,7 +330,7 @@ async function saveEventConfig(changes) {
     const next = {...old,...changes,updatedAt:new Date().toISOString()};
     if (next.start > next.end) { showStatus("開催開始日と終了日を正しく入力してください。",true); return; }
     await setDoc(eventConfigRef,next,{merge:true});
-    window.CB_EVENT_CONFIG = {newYearEvent:next};
+    window.CB_EVENT_CONFIG = {newYearEvent:next,events:Array.isArray(next.events)?next.events:[]};
     renderEventAdmin(next);
     window.dispatchEvent(new Event("cb-event-config-updated"));
     showStatus("イベント設定を保存しました。");
@@ -408,7 +408,7 @@ function stopAdminFeed() {
   renderAdminList();
 }
 ensureAdminUI();
-onSnapshot(eventConfigRef,snapshot=>{if(snapshot.exists()){const data=snapshot.data();window.CB_EVENT_CONFIG={newYearEvent:data};renderEventAdmin(data);window.dispatchEvent(new Event("cb-event-config-updated"));}},error=>console.error("Crystal Blast event config listener:",error));
+onSnapshot(eventConfigRef,snapshot=>{if(snapshot.exists()){const data=snapshot.data();window.CB_EVENT_CONFIG={newYearEvent:data,events:Array.isArray(data.events)?data.events:[]};renderEventAdmin(data);window.dispatchEvent(new Event("cb-event-config-updated"));}},error=>console.error("Crystal Blast event config listener:",error));
 // 公開お知らせの取得は refreshPublicAnnouncements() で行う。
 // 未定義の startPublicFeed() を呼ぶと、ここで処理が停止して認証状態監視が登録されない。
 refreshPublicAnnouncements();
