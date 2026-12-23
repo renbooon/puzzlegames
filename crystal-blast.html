@@ -1531,6 +1531,7 @@ function renderAnnouncements(){ANNOUNCEMENTS=[...(window.CB_REMOTE_ANNOUNCEMENTS
 document.body.appendChild($('gameMenu'));
 document.body.appendChild($('bottomNav'));
 document.body.appendChild($('info'));
+document.body.appendChild($('dexDetail'));
 let menuCloseTimer=null;function positionGameMenu(){const menu=$('gameMenu'),anchor=$('navMenu').getBoundingClientRect(),w=Math.min(260,window.innerWidth-24),left=Math.max(12,Math.min(anchor.left,window.innerWidth-w-12)),bottom=Math.max(12,window.innerHeight-anchor.top+8);menu.style.left=left+'px';menu.style.right='auto';menu.style.top='auto';menu.style.bottom=bottom+'px';menu.style.transformOrigin='25% 100%';menu.style.maxHeight='calc(100dvh - 110px - env(safe-area-inset-bottom,0px))';}
 function closeGameMenu(){const menu=$('gameMenu');clearTimeout(menuCloseTimer);menu.classList.remove('is-open');$('navMenu').setAttribute('aria-expanded','false');menuCloseTimer=setTimeout(()=>{if(!menu.classList.contains('is-open'))menu.hidden=true;},240);}
 function openAnnouncements(){renderAnnouncements();const read=readAnnouncementIds();ANNOUNCEMENTS.forEach(n=>{if(!read.includes(n.id))read.push(n.id);});try{localStorage.setItem('cb_read_announcements',JSON.stringify(read));}catch(e){}updateAnnouncementDot();$('announcementModal').hidden=false;}
