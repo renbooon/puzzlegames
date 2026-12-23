@@ -196,7 +196,7 @@ function ensureAdminUI() {
   $("cbGiftReset").addEventListener("click",resetGiftForm);
   $("cbAdminEventEnable").addEventListener("click",()=>saveEventConfig({enabled:true}));
   $("cbAdminEventDisable").addEventListener("click",()=>saveEventConfig({enabled:false}));
-  $("cbAdminEventSave").addEventListener("click",()=>{ const start=$("cbAdminEventStart").value,end=$("cbAdminEventEnd").value; if(!start||!end||start>end){showStatus("開催日程を正しく入力してください。",true);return;} saveEventConfig({start,end}); });
+  $("cbAdminEventSave").addEventListener("click",()=>{ const start=$("cbAdminEventStart").value,end=$("cbAdminEventEnd").value; if(!start||!end||start>end){showStatus("開催日程を正しく入力してください。",true);return;} saveEventConfig({start,end,enabled:true}); });
   $("cbAnnouncementLogout").addEventListener("click", async () => { await signOut(auth); showStatus("ログアウトしました。"); });
   $("cbAnnouncementReset").addEventListener("click", resetForm);
   $("cbAnnouncementSave").addEventListener("click", async () => {
@@ -232,7 +232,8 @@ function renderEventAdmin(data) {
   $("cbAdminEventEnd").value = end;
   const today = new Date().toLocaleDateString("sv-SE");
   const active = enabled && start <= end && today >= start && today <= end;
-  $("cbAdminEventStatus").textContent = "正月限定イベント：" + (active ? "開催中" : enabled ? "有効（開催期間外）" : "未開催") + " ／ " + start + " ～ " + end;
+  const state = active ? "開催中（全プレイヤー参加可能）" : enabled && today < start ? "開催前（管理者のみ確認可能）" : enabled && today > end ? "開催終了" : "未開催（管理者のみ確認可能）";
+  $("cbAdminEventStatus").textContent = "正月限定イベント：" + state + " ／ " + start + " ～ " + end;
 }
 async function saveEventConfig(changes) {
   try {
