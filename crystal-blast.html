@@ -1594,7 +1594,7 @@ $('go').onclick=()=>{$('info').hidden=true;pickCompanion(k=>{comp=k;go(pick);});
 
 $('newYearStageEntry').onclick=openNewYearCourses;$('newYearCourseClose').onclick=()=>$('newYearCourseModal').hidden=true;
 
-window.addEventListener('cb-announcements-updated',()=>{updateAnnouncementDot();if(!$('announcementModal').hidden)renderAnnouncements();});
+window.addEventListener('cb-announcements-updated',()=>{updateAnnouncementDot();if(!$('announcementModal').hidden)renderAnnouncements();checkForNewAnnouncements();});
 window.addEventListener('cb-event-config-updated',()=>{if(!$('map').hidden)showMap();if(!$('gachaEventPage').hidden){const enabled=window.CB_EVENT_CONFIG?.newYearEvent?.enabled??G.newYearEventEnabled;$('eventGachaPlaceholder').hidden=!!enabled;if(enabled)renderNewYearEvent();else $('eventGachaSlot').innerHTML='';}});
 processLoginBonus();updateDevPanel();updateSoundButton();showMap();if(G.login.claimedDate!==localDateKey())setTimeout(()=>{if(!$('loginBonusModal').hidden)return;showLoginBonus();},350);
 })();
