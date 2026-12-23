@@ -1067,7 +1067,7 @@ function recordMetaClear(stars){
  ACHIEVEMENTS.forEach(a=>{if(G.achievement.totalClears>=a.target&&!unlocked[a.id]){unlocked[a.id]=true;G.coin+=a.reward;newTitles.push(a);}});
  const allDone=DAILY_MISSIONS.every(m=>(Number(d[m.key])||0)>=m.target);
  if(newTitles.length){toast('🏅 実績達成！「'+newTitles.map(a=>a.title).join('」「')+'」を獲得！');}
- saveG();if(!$('missionModal').hidden)renderMissions();if(!$('achievementModal').hidden)renderAchievements();
+ saveG();updateDailyDot();if(!$('missionModal').hidden)renderMissions();if(!$('achievementModal').hidden)renderAchievements();
 }
 $('missionClose').onclick=()=>$('missionModal').hidden=true;$('achievementClose').onclick=()=>$('achievementModal').hidden=true;
 function claimLoginBonus(){const today=localDateKey();if(G.login.claimedDate===today)return;const day=Math.max(1,Math.min(7,G.login.day||1));if(day===7)G.ticket10=(G.ticket10||0)+1;else G.coin+=LOGIN_REWARDS[day-1];G.login.claimedDate=today;saveG();$('coin').textContent=devMode?'∞':G.coin;gcDraw();updateLoginBonusButton();showLoginBonus();toast(day===7?'10連チケットを獲得！':LOGIN_REWARDS[day-1]+'コインを獲得！');}
