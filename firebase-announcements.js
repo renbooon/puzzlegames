@@ -268,20 +268,40 @@ async function initializeEventConfig() {
 }
 async function refreshPublicAnnouncements() {
   try {
-    const publicQuery = query(announcementsRef,where("published","==",true),where("publishAt","<=",Timestamp.now()));
-    const snapshot = await getDocs(publicQuery);
-    window.CB_REMOTE_ANNOUNCEMENTS = snapshot.docs.map(s => {
-      const n = {id:s.id,...s.data(),remote:true};
-      const publishDate = n.publishAt?.toDate ? n.publishAt.toDate() : new Date(n.publishAt);
-      return {...n,title:escapeHtml(n.title),date:formatDate(publishDate),body:`<span class="announcement-category">${escapeHtml(n.category || "お知らせ")}</span><p>${escapeHtml(n.body).split(String.fromCharCode(10)).join("<br>")}</p>`};
-    }).sort((a,b) => {
-      const da = a.publishAt?.toMillis ? a.publishAt.toMillis() : 0;
-      const db = b.publishAt?.toMillis ? b.publishAt.toMillis() : 0;
-      return db-da;
-    });
+    // 既存データには publishAt が Timestamp 以外（ISO文字列・未設定）のものも
+    // 含まれる可能性があるため、Firestore側で Timestamp 比較せず全件取得して判定する。
+    const snapshot = await getDocs(announcementsRef);
+    const now = Date.now();
+    const normalizeDate = value => {
+      if (!value) return null;
+      if (typeof value.toDate === "function") return value.toDate();
+      if (value instanceof Date) return value;
+      const parsed = new Date(value);
+      return Number.isNaN(parsed.getTime()) ? null : parsed;
+    };
+    window.CB_REMOTE_ANNOUNCEMENTS = snapshot.docs
+      .map(s => ({id:s.id,...s.data(),remote:true}))
+      .filter(n => n.published === true)
+      .map(n => {
+        const publishDate = normalizeDate(n.publishAt) || normalizeDate(n.createdAt);
+        // 公開日時が欠けた旧データも、公開設定済みなら一覧から失わない。
+        if (publishDate && publishDate.getTime() > now) return null;
+        const displayDate = publishDate ? formatDate(publishDate) : "";
+        return {
+          ...n,
+          title: escapeHtml(n.title),
+          date: displayDate,
+          body: `<span class="announcement-category">${escapeHtml(n.category || "お知らせ")}</span><p>${escapeHtml(n.body).split(String.fromCharCode(10)).join("<br>")}</p>`,
+          _sortTime: publishDate ? publishDate.getTime() : 0
+        };
+      })
+      .filter(Boolean)
+      .sort((a,b) => b._sortTime-a._sortTime)
+      .map(({_sortTime,...item}) => item);
     window.dispatchEvent(new Event("cb-announcements-updated"));
   } catch (error) {
     console.error("Firebase announcements feed:",error);
+    window.CB_ANNOUNCEMENTS_LOAD_ERROR = error?.code || error?.message || "unknown";
     window.CB_REMOTE_ANNOUNCEMENTS = window.CB_REMOTE_ANNOUNCEMENTS || [];
     window.dispatchEvent(new Event("cb-announcements-updated"));
   }
