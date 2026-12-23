@@ -729,6 +729,18 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 .newyear-course-card small{font-size:.68rem;color:#715d4d}
 .newyear-course-progress{margin:7px 0 0;color:var(--sub);font-size:.78rem}
 @media(max-width:420px){.newyear-course-list{grid-template-columns:1fr}.newyear-course-card{min-height:54px}}
+.newyear-help-modal{position:fixed;inset:0;z-index:140;display:grid;place-items:center;padding:12px;background:rgba(5,12,10,.86);backdrop-filter:blur(5px)}
+.newyear-help-modal[hidden]{display:none}
+.newyear-help-panel{width:min(100%,560px);max-height:88dvh;overflow:auto;padding:16px;border:2px solid #e8c56b;border-radius:16px;background:var(--panel);color:var(--ink);box-shadow:0 18px 48px #0009}
+.newyear-help-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.newyear-help-head h2{margin:0;font-family:'Shippori Mincho',serif;font-size:1.2rem}
+.newyear-help-section{padding:10px 0;border-top:1px solid var(--line)}
+.newyear-help-section h3{margin:0 0 4px;color:var(--ok);font-size:.95rem}
+.newyear-help-section p,.newyear-help-section ul{margin:3px 0;font-size:.84rem;line-height:1.65}
+.newyear-help-section ul{padding-left:1.25em}
+.newyear-help-open{margin:8px 0;padding:6px 12px;border-color:#d4ad50;background:#fff3d2;color:#5b411d;font-size:.8rem;font-weight:800}
+.newyear-help-close{display:block;width:100%;margin-top:10px}
+@media(max-width:420px){.newyear-help-panel{padding:13px}.newyear-help-section{padding:8px 0}}
 </style>
 </head>
 <body>
@@ -759,7 +771,8 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 <div id="worldAtlas" hidden><div class="atlas-panel"><div class="atlas-head"><h2>冒険者の世界地図</h2><button id="atlasClose" type="button">閉じる ✕</button></div><p style="margin:0 0 9px;color:#e2dfc9;font-size:.78rem">解放した地域を選ぶと、そのエリアのコースへ移動できる。</p><div class="atlas-map"><div class="atlas-continent one"></div><div class="atlas-continent two"></div><span class="atlas-mountain" style="left:28%;top:25%">▲ ▲ ▲ ▲</span><span class="atlas-mountain" style="right:10%;top:53%">▲ ▲ ▲</span><span class="atlas-sea-label" style="left:5%;bottom:8%">WESTERN SEA</span><span class="atlas-sea-label" style="right:4%;top:9%">MIST OCEAN</span><svg class="atlas-route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M18 15 Q42 8 53 22 T82 30 Q92 48 70 52 T50 70 Q25 84 18 90"/></svg><div id="atlasPins"></div></div><div class="atlas-legend"><span><i></i> 解放済み</span><span class="done"><i></i> クリア済み</span><span class="locked"><i></i> 未解放</span></div></div></div>
 <div id="world"><div id="mapScenery" aria-hidden="true"></div><svg id="tr" viewBox="0 0 100 880" preserveAspectRatio="none" aria-hidden="true"><polyline id="trail"/></svg><div id="nodes"></div></div>
 <button id="newYearStageEntry" class="event-stage-entry" type="button" hidden>🌸 新春イベント「春告げの神社」へ</button>
-<div id="newYearCourseModal" class="newyear-course-modal" hidden><div class="newyear-course-panel" role="dialog" aria-modal="true" aria-labelledby="newYearCourseTitle"><div class="newyear-course-head"><h2 id="newYearCourseTitle">🌸 春告げの神社</h2><button id="newYearCourseClose" type="button">閉じる ✕</button></div><p class="newyear-course-progress" id="newYearCourseProgress"></p><div class="newyear-course-list" id="newYearCourseList"></div></div></div>
+<div id="newYearCourseModal" class="newyear-course-modal" hidden><div class="newyear-course-panel" role="dialog" aria-modal="true" aria-labelledby="newYearCourseTitle"><div class="newyear-course-head"><h2 id="newYearCourseTitle">🌸 春告げの神社</h2><button id="newYearCourseClose" type="button">閉じる ✕</button></div><p class="newyear-course-progress" id="newYearCourseProgress"></p><button id="newYearHelpOpenCourse" class="newyear-help-open" type="button">📖 イベントの遊び方</button><div class="newyear-course-list" id="newYearCourseList"></div></div></div>
+<div id="newYearHelpModal" class="newyear-help-modal" hidden><div class="newyear-help-panel" role="dialog" aria-modal="true" aria-labelledby="newYearHelpTitle"><div class="newyear-help-head"><h2 id="newYearHelpTitle">🌸 春告げの神社・イベントガイド</h2><button id="newYearHelpCloseTop" type="button">閉じる ✕</button></div><div class="newyear-help-section"><h3>① 全8コースに挑戦</h3><p>コース1から順番に挑戦しよう。前のコースをクリアすると次のコースが解放されます。通常コースの進行状況とは別に記録されます。</p></div><div class="newyear-help-section"><h3>② イベントアイテムを集めよう</h3><p>イベントコースをクリアすると、スコアに応じて5・10・15個を獲得。さらに星の数に応じてボーナスが追加されるよ。</p><ul><li>★1：追加なし</li><li>★2：＋3個</li><li>★3：＋5個</li></ul></div><div class="newyear-help-section"><h3>③ 専用チケットを手に入れよう</h3><ul><li>イベントコースを初めてクリア：イベント1連チケット×1（各コース1回）</li><li>3回クリア：イベントアイテム100個＋イベント1連チケット×1</li><li>10回クリア：イベントアイテム250個＋イベント10連チケット×1</li><li>合計30個の星を獲得：イベントアイテム300個＋イベント1連チケット×2</li></ul><p>イベント専用チケットは通常ガチャのチケットとは別のアイテムです。</p></div><div class="newyear-help-section"><h3>④ 交換所を活用しよう</h3><ul><li>もち福（SR）：150個・1回限定</li><li>通常10連ガチャチケット：150個・1回限定</li><li>通常1連ガチャチケット：15個</li><li>コイン×500：10個</li><li>経験値ブースター／コインブースター：各35個</li></ul></div><div class="newyear-help-section"><h3>⑤ イベントガチャ</h3><p>イベント専用1連・10連チケットで引ける限定ガチャです。新春ハル（SSR）はイベントガチャ限定、もち福（SR）は交換所限定。イベント専用チケットが足りない場合、コインで代わりに引くことはできないよ。</p></div><button id="newYearHelpCloseBottom" class="primary newyear-help-close" type="button">閉じる</button></div></div>
 
 <div id="info" hidden><div><h2 id="in"></h2><p id="ia" class="lab"></p><p id="stageStats" class="lab"></p><ul id="ig"></ul><div id="bonusInfo" class="bonus-info"><b>✨ おまけ（全コース共通）</b><span id="bonusText"></span></div><button id="go" class="primary">出発！</button> <button id="icl">閉じる</button></div></div>
 </section>
@@ -768,7 +781,7 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 <div class="gacha-tabs" role="tablist" aria-label="ガチャの種類"><button id="gachaTabPermanent" class="gacha-tab active" type="button" role="tab" aria-selected="true">恒常ガチャ</button><button id="gachaTabEvent" class="gacha-tab" type="button" role="tab" aria-selected="false">イベントガチャ</button></div><div id="gachaPermanentPage" class="gacha-page"><div id="pickupBanner" class="pickup-banner"></div>
 <div class="hud gacha-actions"><button id="g1" type="button">1連（10コイン）</button><button id="g0" class="primary" type="button">1日1回無料10連</button><button id="gTen" type="button" hidden>10連（100コイン・SR以上1体確定）</button></div>
 <p class="sub">提供割合：R 85％・SR 10％・SSR 5％。ピックアップSSRは全体の2.5％（SSR当選時の50％）。コインはスコア50点で1コイン貯まります。</p>
-</div><div id="gachaEventPage" class="gacha-page" hidden><div id="eventGachaSlot"></div><div id="eventGachaPlaceholder" class="event-not-ready"><span class="event-coming-soon">COMING SOON</span><b>🎉 イベントガチャ</b><p>新しい限定キャラクターの登場を準備中です。開催までお待ちください。</p></div></div>
+</div><div id="gachaEventPage" class="gacha-page" hidden><button id="newYearHelpOpenGacha" class="newyear-help-open" type="button">📖 イベントの遊び方</button><div id="eventGachaSlot"></div><div id="eventGachaPlaceholder" class="event-not-ready"><span class="event-coming-soon">COMING SOON</span><b>🎉 イベントガチャ</b><p>新しい限定キャラクターの登場を準備中です。開催までお待ちください。</p></div></div>
 </section>
 <section id="gachaReveal" hidden><div class="top"><span>✨ 召喚演出</span><button id="gachaSkip" type="button" class="primary">演出をスキップ</button></div><div id="gstage"></div><div id="gres" class="cards"></div><button id="gachaBack" type="button" class="primary" hidden>ガチャ画面へ戻る</button></section>
 <section id="shop" hidden><div class="top"><span>ショップ</span><span class="coin-display">🪙 <b id="shopCoin">0</b><small>所持コイン</small></span></div><p class="sub">キャラクターや追加コンテンツを入手できます。</p><div id="dlcCard" class="dlc-card"></div><div id="shopGrid" class="shop-grid"></div><div id="shopConfirm" class="shop-confirm" hidden><div class="shop-confirm-panel" role="dialog" aria-modal="true" aria-labelledby="shopConfirmTitle"><h2 id="shopConfirmTitle">購入確認</h2><p id="shopConfirmText"></p><div class="shop-confirm-actions"><button id="shopConfirmCancel" type="button">キャンセル</button><button id="shopConfirmOk" type="button" class="primary">購入する</button></div></div></div></section>
@@ -1593,6 +1606,11 @@ $('ob').onclick=()=>onOb();$('ob2').onclick=()=>showMap();$('rs').onclick=()=>in
 $('go').onclick=()=>{$('info').hidden=true;pickCompanion(k=>{comp=k;go(pick);});};$('icl').onclick=()=>{$('info').hidden=true;};
 
 $('newYearStageEntry').onclick=openNewYearCourses;$('newYearCourseClose').onclick=()=>$('newYearCourseModal').hidden=true;
+function openNewYearHelp(){$('newYearHelpModal').hidden=false;}
+$('newYearHelpOpenCourse').onclick=openNewYearHelp;$('newYearHelpOpenGacha').onclick=openNewYearHelp;
+$('newYearHelpCloseTop').onclick=()=>$('newYearHelpModal').hidden=true;$('newYearHelpCloseBottom').onclick=()=>$('newYearHelpModal').hidden=true;
+$('newYearHelpModal').addEventListener('click',e=>{if(e.target.id==='newYearHelpModal')$('newYearHelpModal').hidden=true;});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('newYearHelpModal').hidden)$('newYearHelpModal').hidden=true;});
 
 window.addEventListener('cb-announcements-updated',()=>{updateAnnouncementDot();if(!$('announcementModal').hidden)renderAnnouncements();checkForNewAnnouncements();});
 window.addEventListener('cb-event-config-updated',()=>{if(!$('map').hidden)showMap();if(!$('gachaEventPage').hidden){const enabled=window.CB_EVENT_CONFIG?.newYearEvent?.enabled??G.newYearEventEnabled;$('eventGachaPlaceholder').hidden=!!enabled;if(enabled)renderNewYearEvent();else $('eventGachaSlot').innerHTML='';}});
