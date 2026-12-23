@@ -697,6 +697,10 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 #cbAnnouncementAdmin input,#cbAnnouncementAdmin select,#cbAnnouncementAdmin textarea{box-sizing:border-box;width:100%;min-width:0;min-height:38px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit;font-size:.85rem}
 #cbAnnouncementAdmin textarea{min-height:78px;max-height:140px;resize:vertical}
 #cbAnnouncementAdmin .cb-wide{grid-column:1/-1}
+#cbAnnouncementAdmin .cb-gift-group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.035)}
+#cbAnnouncementAdmin .cb-gift-group>strong{grid-column:1/-1;font-size:.84rem;color:var(--ok)}
+#cbAnnouncementAdmin .cb-gift-group label{min-width:0}
+@media(max-width:520px){#cbAnnouncementAdmin .cb-gift-group{grid-template-columns:1fr}#cbAnnouncementAdmin .cb-gift-group>strong{grid-column:1}}
 #cbAnnouncementAdmin .cb-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
 #cbAnnouncementAdmin .cb-actions button{flex:1 1 120px;min-width:0;min-height:38px;padding:6px 9px}
 #cbAnnouncementAdmin .cb-admin-list{display:grid;gap:6px;margin-top:10px;max-height:170px;overflow:auto;padding:2px 4px 2px 0}
@@ -995,6 +999,7 @@ const CHAR_BASE={
  cry:'<path d="M50 7L82 27L82 69L50 93L18 69L18 27Z" fill="#b7e8f2" stroke="#5c9eae" stroke-width="3"/><path d="M50 7V93M18 27L82 69M82 27L18 69" stroke="#fff" stroke-width="3"/>',
  sei:'<path d="M50 10Q76 15 82 42L72 75L50 92L28 75L18 42Q24 15 50 10Z" fill="#d7e9fa" stroke="#6484ac" stroke-width="3"/><path d="M50 7L58 22L50 32L42 22Z" fill="#6cbde9" stroke="#fff" stroke-width="2"/>'
 };
+window.CB_CHARACTER_OPTIONS=Object.entries(CH).map(([id,c])=>({id,name:c.n,rarity:c.r}));
 const gem=col=>'<polygon points="50,8 84,30 84,70 50,93 16,70 16,30" fill="'+col+'" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><polygon points="50,8 84,30 50,50 16,30" fill="rgba(255,255,255,.45)"/><polygon points="50,50 84,30 84,70 50,93" fill="rgba(0,0,0,.25)"/>';
 const SKIN={
  pom:'<path d="M22 44Q14 22 35 18L42 29M78 44Q86 22 65 18L58 29" fill="#f5c56b" stroke="#704b2c" stroke-width="4"/><path d="M29 78q21 10 42 0" stroke="#f5c56b" stroke-width="5" fill="none"/>',
