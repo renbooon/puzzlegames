@@ -347,7 +347,7 @@ async function initializeEventConfig() {
       snap = await getDoc(eventConfigRef);
     }
     const data = snap.data();
-    window.CB_EVENT_CONFIG = {newYearEvent:data};
+    window.CB_EVENT_CONFIG = {newYearEvent:data,events:Array.isArray(data.events)?data.events:[]};
     renderEventAdmin(data);
     window.dispatchEvent(new Event("cb-event-config-updated"));
   } catch (e) {
