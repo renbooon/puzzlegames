@@ -226,7 +226,7 @@ function startPublicGiftFeed(){onSnapshot(giftConfigRef,snapshot=>{const data=sn
 function renderEventAdmin(data) {
   const event = data || {};
   const start = event.start || "2027-01-01";
-  const end = event.end || "2027-01-15";
+  const end = event.end || "2027-01-14";
   const enabled = !!event.enabled;
   $("cbAdminEventStart").value = start;
   $("cbAdminEventEnd").value = end;
@@ -237,7 +237,7 @@ function renderEventAdmin(data) {
 async function saveEventConfig(changes) {
   try {
     const snap = await getDoc(eventConfigRef);
-    const old = snap.exists() ? snap.data() : {enabled:false,start:"2027-01-01",end:"2027-01-15"};
+    const old = snap.exists() ? snap.data() : {enabled:false,start:"2027-01-01",end:"2027-01-14"};
     const next = {...old,...changes,updatedAt:new Date().toISOString()};
     if (next.start > next.end) { showStatus("開催開始日と終了日を正しく入力してください。",true); return; }
     await setDoc(eventConfigRef,next,{merge:true});
@@ -254,7 +254,7 @@ async function initializeEventConfig() {
   try {
     let snap = await getDoc(eventConfigRef);
     if (!snap.exists()) {
-      await setDoc(eventConfigRef,{enabled:false,start:"2027-01-01",end:"2027-01-15",updatedAt:new Date().toISOString()});
+      await setDoc(eventConfigRef,{enabled:false,start:"2027-01-01",end:"2027-01-14",updatedAt:new Date().toISOString()});
       snap = await getDoc(eventConfigRef);
     }
     const data = snap.data();
