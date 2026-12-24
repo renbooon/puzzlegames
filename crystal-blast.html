@@ -1232,7 +1232,7 @@ async function gacha(kind){
  const res=Array.from({length:n},()=>isEvent?rollEvent():roll(pickup));
  if(isTen&&!res.some(k=>CH[k].r!=='R')){const pool=Object.keys(CH).filter(k=>CH[k].r==='SR'&&!CH[k].eventLimited);res[res.length-1]=pool[Math.random()*pool.length|0];}
  const nw=res.map(k=>!G.seen[k]);res.forEach(k=>{G.inv[k]=(G.inv[k]||0)+1;G.seen[k]=1;});saveG();
- gbusy=true;skip=false;$('gc').hidden=true;$('gachaReveal').hidden=false;$('bottomNav').hidden=true;startMusic('map');window.scrollTo(0,0);
+ gbusy=true;skip=false;if(isEvent){$('map').hidden=true;$('eventHubModal').hidden=true;}$('gc').hidden=true;$('gachaReveal').hidden=false;$('bottomNav').hidden=true;startMusic('map');window.scrollTo(0,0);
  const st=$('gstage'),best=res.some(k=>CH[k].r==='SSR')?'SSR':res.some(k=>CH[k].r==='SR')?'SR':'R',guaranteedSSR=best==='SSR'&&Math.random()<.38;
  $('gres').innerHTML='';$('gachaBack').hidden=true;gcDraw();st.className='on summon '+best+(guaranteedSSR?' light-gold':' light-blue');
  st.innerHTML='<div class="summon-rings"><i></i><i></i><i></i></div><div class="crystal-scene"><button id="crystalTap" class="crystal-tap" type="button" aria-label="タップして光を変化させ、召喚する"><span class="crystal-gem">💎</span></button><b class="crystal-hint" id="crystalHint">'+(guaranteedSSR?'SSR確定！':'タップして召喚')+'</b><div class="promotion-label" id="promotionLabel">'+(guaranteedSSR?'SSR確定演出':'')+'</div></div>';
