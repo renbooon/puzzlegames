@@ -1,4 +1,4 @@
-const V='puzzle-v12';
+const V='puzzle-v13';
 const FILES=['./','index.html','jigsaw.html','crystal-blast.html','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()));
@@ -11,6 +11,12 @@ self.addEventListener('activate',e=>{
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET')return;
   const url=new URL(e.request.url);
+
+  // 最新アプリバージョン確認はキャッシュせず、常にネットワークから取得する。
+  if(url.origin===self.location.origin && url.pathname.endsWith('/version.json')){
+    e.respondWith(fetch(e.request,{cache:'no-store'}));
+    return;
+  }
 
   // Firebase認証モジュールは古いキャッシュを使わず、常にネットワークから取得する。
   if(url.origin===self.location.origin && url.pathname.endsWith('/firebase-announcements.js')){
