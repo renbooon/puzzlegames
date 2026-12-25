@@ -782,7 +782,7 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 <div id="cs" hidden><div><h2 id="cst"></h2><p id="csa" class="lab"></p><div id="csl" class="cards dexg"></div><p style="margin:12px 0 0"><button id="csx">閉じる</button></p></div></div>
 <section id="gc" hidden><div class="top"><span>ガチャ</span><span class="coin-display">🪙 <b id="coin2">0</b><small>所持コイン</small></span></div>
 <div id="gachaPermanentPage" class="gacha-page"><div id="pickupBanner" class="pickup-banner"></div>
-<div class="hud gacha-actions"><button id="g1" type="button">1連（10コイン）</button><button id="g0" class="primary" type="button">1日1回無料10連</button><button id="gTen" type="button" hidden>10連（100コイン・SR以上1体確定）</button></div>
+<div class="hud gacha-actions"><button id="g1" type="button">1連（10コイン）</button><button id="g0" class="primary" type="button">1日1回無料10連</button><button id="gTen" type="button" hidden>10連（100コイン・SR以上1体確定）</button><button id="g20" type="button">20連（200コイン）</button><button id="g50" type="button">50連（500コイン）</button><button id="g100" type="button">100連（1,000コイン）</button></div>
 <p class="sub">提供割合：R 85％・SR 10％・SSR 5％。ピックアップSSRは全体の2.5％（SSR当選時の50％）。コインはスコア50点で1コイン貯まります。</p>
 </div>
 </section>
@@ -1232,9 +1232,9 @@ async function gacha(kind){
  if(gbusy)return;
  const today=new Date().toDateString(),isEvent=['e1','e10','eCoin1','eCoin10'].includes(kind),dailyAvailable=devMode||G.daily!==today;returnToEventHub=isEvent;
  if(isEvent&&!newYearGachaActive()){toast('イベントガチャの開催期間外です。');return;}
- const isTen=kind==='ten'||kind==='freeTen'||kind==='e10'||kind==='eCoin10',isFree=!isEvent&&kind==='freeTen'&&dailyAvailable;
+ const isTen=kind==='ten'||kind==='freeTen'||kind==='e10'||kind==='eCoin10',isFree=!isEvent&&kind==='freeTen'&&dailyAvailable,isBulk=['twenty','fifty','hundred'].includes(kind);
  const eventTicketAvailable=(kind==='e1'||kind==='e10')&&(isTen?(G.eventTicket10||0)>0:(G.eventTicket1||0)>0);const useTicket=isEvent?eventTicketAvailable:(isTen?(!isFree&&(G.ticket10||0)>0):(G.ticket1||0)>0);
- const n=isTen?10:1,cost=isTen?100:10,pickup=pickupKey();
+ const n=kind==='twenty'?20:kind==='fifty'?50:kind==='hundred'?100:isTen?10:1,cost=n*10,pickup=pickupKey();
  if(isFree){if(!devMode)G.daily=today;}
  else if(useTicket){if(isEvent){if(isTen)G.eventTicket10--;else G.eventTicket1--;}else{if(isTen)G.ticket10--;else G.ticket1--;}}
  else{if(!devMode&&G.coin<cost){toast('コインが不足しています（必要 '+cost+'）');return;}if(!devMode)G.coin-=cost;}
@@ -1255,12 +1255,12 @@ async function gacha(kind){
   const tap=$('crystalTap');tap.disabled=true;tap.classList.add('released');st.classList.add('charging');setTimeout(resolve,1050);
  };});
  crystalTapResolver=null;
- for(let i=0;i<res.length;i++){if(skip)break;const k=res[i],rar=CH[k].r;st.className='on '+rar;st.innerHTML='<div class="reveal-wrap"><div class="reveal-rarity">'+rar+(k===pickup?' ・ PICK UP':'')+'</div><div class="reveal-art">'+art(k)+'</div><div class="reveal-name">'+CH[k].n+(nw[i]?'　NEW':'')+'</div><div class="reveal-desc">'+CH[k].d+'</div><div class="reveal-progress"><i style="width:'+((i+1)/res.length*100)+'%"></i></div><div class="reveal-hint">'+(i+1)+' / '+res.length+'</div></div>';gachaSfx('reveal',rar);await waitReveal(rar==='SSR'?1850:rar==='SR'?1550:1250);}
- st.className='';st.innerHTML='';$('gres').innerHTML=res.map((k,i)=>card(k,null,nw[i],skip?0:i*.18)).join('');$('gachaBack').hidden=false;gbusy=false;
+ const revealIndices=isBulk?res.map((k,i)=>({k,i})).filter(({k,i})=>CH[k].r!=='R'||nw[i]).map(({i})=>i):res.map((k,i)=>i);for(let ri=0;ri<revealIndices.length;ri++){if(skip)break;const i=revealIndices[ri],k=res[i],rar=CH[k].r;st.className='on '+rar;st.innerHTML='<div class="reveal-wrap"><div class="reveal-rarity">'+rar+(k===pickup?' ・ PICK UP':'')+'</div><div class="reveal-art">'+art(k)+'</div><div class="reveal-name">'+CH[k].n+(nw[i]?'　NEW':'')+'</div><div class="reveal-desc">'+CH[k].d+'</div><div class="reveal-progress"><i style="width:'+((ri+1)/Math.max(1,revealIndices.length)*100)+'%"></i></div><div class="reveal-hint">'+(ri+1)+' / '+revealIndices.length+'　（'+(i+1)+'体目）</div></div>';gachaSfx('reveal',rar);await waitReveal(rar==='SSR'?1850:rar==='SR'?1550:1250);}
+ st.className='';st.innerHTML='';$('gres').innerHTML=res.map((k,i)=>card(k,null,nw[i],skip||isBulk?0:i*.18)).join('');$('gachaBack').hidden=false;gbusy=false;
 }
 function gcDraw(){
   $('coin').textContent=$('coin2').textContent=devMode?'∞':G.coin;
-  const used=!devMode&&G.daily===new Date().toDateString(),hasTen=(G.ticket10||0)>0,hasOne=(G.ticket1||0)>0;$('g0').hidden=used;$('gTen').hidden=!used;$('g0').textContent='🎁 10連（無料）';$('g0').onclick=()=>gacha('freeTen');$('gTen').textContent=hasTen?'🎟️ 10連チケット ×'+G.ticket10:'10連（100コイン・SR以上1体確定）';$('gTen').onclick=()=>gacha('ten');$('gTen').disabled=!hasTen&&!devMode&&G.coin<100;$('g1').textContent=hasOne?'🎫 1連チケット ×'+G.ticket1:'1連（10コイン）';$('g1').onclick=()=>gacha('one');$('g1').disabled=!hasOne&&!devMode&&G.coin<10;
+  const used=!devMode&&G.daily===new Date().toDateString(),hasTen=(G.ticket10||0)>0,hasOne=(G.ticket1||0)>0;$('g0').hidden=used;$('gTen').hidden=!used;$('g0').textContent='🎁 10連（無料）';$('g0').onclick=()=>gacha('freeTen');$('gTen').textContent=hasTen?'🎟️ 10連チケット ×'+G.ticket10:'10連（100コイン・SR以上1体確定）';$('gTen').onclick=()=>gacha('ten');$('gTen').disabled=!hasTen&&!devMode&&G.coin<100;$('g1').textContent=hasOne?'🎫 1連チケット ×'+G.ticket1:'1連（10コイン）';$('g1').onclick=()=>gacha('one');$('g1').disabled=!hasOne&&!devMode&&G.coin<10;[['g20','twenty',200],['g50','fifty',500],['g100','hundred',1000]].forEach(([id,kind,cost])=>{const button=$(id);if(button){button.textContent=kind==='twenty'?'20連（200コイン）':kind==='fifty'?'50連（500コイン）':'100連（1,000コイン）';button.disabled=!devMode&&G.coin<cost;button.onclick=()=>gacha(kind);}});
   const k=pickupKey(),b=$('pickupBanner');
   if(b)b.innerHTML='<div class="pickup-art">'+art(k)+'</div><div class="pickup-copy"><strong>★ DAILY PICK UP ★</strong><b>'+CH[k].n+' がピックアップ中！</b><small>SSR当選時、50％でこのキャラが登場<br>開催期間：本日限定（毎日更新）</small></div>';
 }
