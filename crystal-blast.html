@@ -1412,6 +1412,8 @@ const CS=Array.from({length:100},(_,i)=>{const a=i/10|0,j=i%10,d=i/99,boss=j==9;
     if(o.ch)o.ch=Math.min(o.ch,3);
     if(o.y)o.y=Math.min(o.y,2);
   }
+  // 目標色が盤面の生成色数を超えないようにする（後半コースの色数調整後に再確認）
+  if(o.col&&o.col.length)o.nc=Math.max(o.nc,...o.col.map(([color])=>color+1));
   return o;});
 // エリア1「はじまりの草原」：物語に合わせた固有ステージ名
 const AREA_STAGE_NAMES=[
