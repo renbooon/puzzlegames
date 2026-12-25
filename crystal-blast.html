@@ -1233,7 +1233,7 @@ async function gacha(kind){
  const today=new Date().toDateString(),isEvent=['e1','e10','eCoin1','eCoin10'].includes(kind),dailyAvailable=devMode||G.daily!==today;returnToEventHub=isEvent;
  if(isEvent&&!newYearGachaActive()){toast('イベントガチャの開催期間外です。');return;}
  const isTen=kind==='ten'||kind==='freeTen'||kind==='e10'||kind==='eCoin10',isFree=!isEvent&&kind==='freeTen'&&dailyAvailable,isBulk=['twenty','fifty','hundred'].includes(kind);
- const eventTicketAvailable=(kind==='e1'||kind==='e10')&&(isTen?(G.eventTicket10||0)>0:(G.eventTicket1||0)>0);const useTicket=isEvent?eventTicketAvailable:(isTen?(!isFree&&(G.ticket10||0)>0):(G.ticket1||0)>0);
+ const eventTicketAvailable=(kind==='e1'||kind==='e10')&&(isTen?(G.eventTicket10||0)>0:(G.eventTicket1||0)>0);const useTicket=isEvent?eventTicketAvailable:!isBulk&&(isTen?(!isFree&&(G.ticket10||0)>0):(G.ticket1||0)>0);
  const n=kind==='twenty'?20:kind==='fifty'?50:kind==='hundred'?100:isTen?10:1,cost=n*10,pickup=pickupKey();
  if(isFree){if(!devMode)G.daily=today;}
  else if(useTicket){if(isEvent){if(isTen)G.eventTicket10--;else G.eventTicket1--;}else{if(isTen)G.ticket10--;else G.ticket1--;}}
