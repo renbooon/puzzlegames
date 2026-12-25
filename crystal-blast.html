@@ -537,7 +537,7 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 
 /* メニュー・お知らせ */
 .sound-control{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.game-menu{position:fixed;z-index:3100;top:58px;right:max(12px,calc((100vw - 536px)/2));width:min(260px,calc(100vw - 24px));padding:12px;border:1px solid #9ab6a8;border-radius:14px;background:linear-gradient(145deg,#182b27,#263d37);box-shadow:0 14px 40px #0009;color:#f1fff7}
+.game-menu{position:fixed;z-index:10000;top:58px;right:max(12px,calc((100vw - 536px)/2));width:min(260px,calc(100vw - 24px));padding:12px;border:1px solid #9ab6a8;border-radius:14px;background:linear-gradient(145deg,#182b27,#263d37);box-shadow:0 14px 40px #0009;color:#f1fff7}
 .game-menu[hidden]{display:none}.game-menu-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.game-menu button{position:relative;width:100%;margin-top:6px;text-align:left;background:#304b42;color:#f1fff7;border-color:#58766a}.game-menu button.has-claim::after{content:'●';position:absolute;right:13px;top:50%;transform:translateY(-50%);color:#ff6262;font-size:.85rem;text-shadow:0 0 7px #ff6262}.game-menu-head button{width:auto;margin:0;text-align:center}
 .announcements{margin:8px 0;padding:10px 12px;border:1px solid #d5b35b;border-radius:11px;background:linear-gradient(115deg,#253d3a,#423b2b);color:#fff4d7}.announcements b{color:#ffe29b}.announcements p{margin:3px 0 0;font-size:.8rem;color:#eee6d5}
 .gacha-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.gacha-tab{min-height:42px;font-weight:800;border:1px solid #71877c;background:#20352e;color:#e6f3ec}.gacha-tab.active{background:linear-gradient(145deg,#f1d58b,#dcae48);border-color:#ffe4a0;color:#30240d}.gacha-page{min-height:0}.gacha-page[hidden]{display:none}.event-not-ready{padding:22px 14px;border:1px dashed #b99b62;border-radius:14px;background:#242c29;color:#f7e7c2;text-align:center}.event-not-ready b{display:block;font-size:1.1rem}.event-not-ready p{margin:8px 0 0;font-size:.85rem}.event-coming-soon{display:inline-block;margin-bottom:8px;padding:4px 10px;border:1px solid #d8bd82;border-radius:99px;color:#ffe6a8;font-size:.72rem;font-weight:900;letter-spacing:.16em}
@@ -1574,6 +1574,8 @@ document.body.appendChild($('gameMenu'));
 document.body.appendChild($('bottomNav'));
 document.body.appendChild($('info'));
 document.body.appendChild($('dexDetail'));
+// メニューを各画面のスタッキングコンテキストから分離し、常に最前面へ表示する。
+document.body.appendChild($('gameMenu'));
 let menuCloseTimer=null;function positionGameMenu(){const menu=$('gameMenu'),anchor=$('navMenu').getBoundingClientRect(),w=Math.min(260,window.innerWidth-24),left=Math.max(12,Math.min(anchor.left,window.innerWidth-w-12)),bottom=Math.max(12,window.innerHeight-anchor.top+8);menu.style.left=left+'px';menu.style.right='auto';menu.style.top='auto';menu.style.bottom=bottom+'px';menu.style.transformOrigin='25% 100%';menu.style.maxHeight='calc(100dvh - 110px - env(safe-area-inset-bottom,0px))';}
 function closeGameMenu(){const menu=$('gameMenu');clearTimeout(menuCloseTimer);menu.classList.remove('is-open');$('navMenu').setAttribute('aria-expanded','false');menuCloseTimer=setTimeout(()=>{if(!menu.classList.contains('is-open'))menu.hidden=true;},240);}
 const announcementPromptDismissedIds=new Set();
