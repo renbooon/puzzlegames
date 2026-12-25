@@ -91,6 +91,13 @@ html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-web
 .dlc-nav-button{display:inline-flex;width:auto;max-width:100%;align-self:flex-start;margin:4px 0 8px;padding:6px 10px;border:1px solid rgba(190,174,220,.45);border-radius:8px;background:rgba(35,30,48,.55);color:#e2d9ef;font-size:.76rem;font-weight:700;letter-spacing:0;box-shadow:none!important}
 #info{z-index:4200}
 #info>div{max-height:min(82dvh,680px);overflow:auto;padding:18px 20px}
+#info.event-course-info>div{display:flex;flex-direction:column;align-items:stretch}
+#info.event-course-info #in{order:0;display:block;margin:0 0 8px;padding:0 0 8px;border-bottom:2px solid #d8b35c;font-size:1.2rem;line-height:1.35;text-align:left}
+#info.event-course-info #ia{order:1;margin:0 0 6px}
+#info.event-course-info #stageStats{order:2;margin:0 0 8px}
+#info.event-course-info #ig{order:3;margin-top:4px}
+#info.event-course-info #bonusInfo{order:4}
+#info.event-course-info #go,#info.event-course-info #icl{order:5;align-self:flex-start}
 #ig{display:grid;grid-template-columns:1fr;gap:7px;padding:0;margin:12px 0 14px;list-style:none}
 #ig li{position:relative;padding:9px 11px 9px 34px;border:1px solid var(--line);border-radius:9px;background:rgba(0,0,0,.055);font-size:.88rem;line-height:1.5}
 #ig li::before{content:'✓';position:absolute;left:10px;top:8px;display:grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:.72rem;font-weight:900}
@@ -479,6 +486,14 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
   #gres .cd{width:clamp(56px,17vw,82px);padding:14px 3px 5px}
   #gres .cd b{font-size:.72rem}
   #gres .cd span,#gres .cd em{font-size:.58rem}
+  /* イベント10連は結果カードを5列×2段にして下段まで見切れにくくする */
+  #gachaReveal.event-ten-results{overflow-y:auto;overflow-x:hidden;padding-bottom:12px;box-sizing:border-box}
+  #gachaReveal.event-ten-results #gstage.on{height:clamp(145px,22dvh,190px);min-height:145px;flex:0 0 auto}
+  #gachaReveal.event-ten-results #gres{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch;justify-content:center;gap:6px;width:100%;box-sizing:border-box}
+  #gachaReveal.event-ten-results #gres .cd{box-sizing:border-box;width:100%;min-width:0;min-height:82px;padding:13px 2px 5px;overflow-wrap:anywhere}
+  #gachaReveal.event-ten-results #gres .cd b{font-size:clamp(.58rem,2.5vw,.72rem);line-height:1.2}
+  #gachaReveal.event-ten-results #gres .cd span,#gachaReveal.event-ten-results #gres .cd em{font-size:.56rem;line-height:1.2}
+
   #dx #dex{flex:1;min-height:0;overflow:hidden}
   .dexg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;align-content:start}
   .dexg .dw{min-width:0}
@@ -1243,7 +1258,7 @@ async function gacha(kind){
  const nw=res.map(k=>!G.seen[k]);res.forEach(k=>{G.inv[k]=(G.inv[k]||0)+1;G.seen[k]=1;});saveG();
  gbusy=true;skip=false;if(isEvent){$('map').hidden=true;$('eventHubModal').hidden=true;$('eventHubModal').dataset.returnTab='gacha';}$('gc').hidden=true;$('gachaReveal').hidden=false;$('bottomNav').hidden=true;startMusic('map');window.scrollTo(0,0);
  const st=$('gstage'),best=res.some(k=>CH[k].r==='SSR')?'SSR':res.some(k=>CH[k].r==='SR')?'SR':'R',guaranteedSSR=best==='SSR'&&Math.random()<.38;
- $('gres').innerHTML='';$('gachaBack').hidden=true;gcDraw();st.className='on summon '+best+(guaranteedSSR?' light-gold':' light-blue');
+ $('gres').innerHTML='';$('gachaBack').hidden=true;$('gachaReveal').classList.toggle('event-ten-results',isEvent&&isTen);gcDraw();st.className='on summon '+best+(guaranteedSSR?' light-gold':' light-blue');
  st.innerHTML='<div class="summon-rings"><i></i><i></i><i></i></div><div class="crystal-scene"><button id="crystalTap" class="crystal-tap" type="button" aria-label="タップして光を変化させ、召喚する"><span class="crystal-gem">💎</span></button><b class="crystal-hint" id="crystalHint">'+(guaranteedSSR?'SSR確定！':'タップして召喚')+'</b><div class="promotion-label" id="promotionLabel">'+(guaranteedSSR?'SSR確定演出':'')+'</div></div>';
  beep(best==='SSR'?660:best==='SR'?420:260);
  await new Promise(resolve=>{crystalTapResolver=resolve;$('crystalTap').onclick=()=>{
@@ -1523,7 +1538,7 @@ function goalCardsHTML(c){
  if(c.ch)add('🔗',c.ch+'連鎖','連鎖をつなげる','1手の中で達成');
  return items.join('');
 }
-function info(i,ig){const eventCourse=i>=110&&i<=117;if(eventCourse&&!canAccessNewYearEvent()){toast('イベント開催期間外です');return;}if(eventCourse){document.body.appendChild($('info'));$('newYearCourseModal').hidden=true;eventCourseInfoReturn=true;}pick=i;const c=CS[i],st=stageStats[i]||{},goalOnly=!!ig;$('info').classList.toggle('goal-only',goalOnly);$('go').hidden=goalOnly;$('in').textContent=goalOnly?'🎯 コース目標':(eventCourse?'🌸 コース'+(i-109)+'：':'')+c.n;$('ia').textContent=(eventCourse?'春告げの神社':AN[c.a]+'・'+(LV[c.a]||'激むず'))+'　手数 '+c.mv;$('stageStats').textContent='最高評価：'+('★'.repeat(Number(prog[i])||0)||'未クリア')+'　最高スコア：'+(st.bestScore||0)+'　クリア回数：'+(st.clears||0);$('ig').innerHTML=goalOnly?goalCardsHTML(c):goalsText(c).map(t=>'<li>'+t+'</li>').join('');$('bonusText').textContent='ロケットか爆弾を'+EV[0]+'個つくるたびに手数+'+EV[1]+'。';$('info').hidden=false;}
+function info(i,ig){const eventCourse=i>=110&&i<=117;$('info').classList.toggle('event-course-info',eventCourse);if(eventCourse&&!canAccessNewYearEvent()){toast('イベント開催期間外です');return;}if(eventCourse){document.body.appendChild($('info'));$('newYearCourseModal').hidden=true;eventCourseInfoReturn=true;}pick=i;const c=CS[i],st=stageStats[i]||{},goalOnly=!!ig;$('info').classList.toggle('goal-only',goalOnly);$('go').hidden=goalOnly;$('in').textContent=goalOnly?'🎯 コース目標':(eventCourse?'🌸 コース'+(i-109)+'：':'')+c.n;$('ia').textContent=(eventCourse?'春告げの神社':AN[c.a]+'・'+(LV[c.a]||'激むず'))+'　手数 '+c.mv;$('stageStats').textContent='最高評価：'+('★'.repeat(Number(prog[i])||0)||'未クリア')+'　最高スコア：'+(st.bestScore||0)+'　クリア回数：'+(st.clears||0);$('ig').innerHTML=goalOnly?goalCardsHTML(c):goalsText(c).map(t=>'<li>'+t+'</li>').join('');$('bonusText').textContent='ロケットか爆弾を'+EV[0]+'個つくるたびに手数+'+EV[1]+'。';$('info').hidden=false;}
 const INTRO_LINES={
  kus:'葉っぱの力で、みんなを元気にするよ！',koh:'きらりと光る道を見つけたよ！',owl:'森の道案内なら任せて！',kin:'ぼくのキノコパワーを見て！',
  lum:'小さな光でも、きっと役に立つよ。',bat:'星明かりの下で力を貸すよ！',san:'砂の力で、少しずつ進もう！',pyr:'古代の知恵を見せてあげる！',
