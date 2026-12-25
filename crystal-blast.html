@@ -1233,10 +1233,10 @@ async function gacha(kind){
  const today=new Date().toDateString(),isEvent=['e1','e10','eCoin1','eCoin10'].includes(kind),dailyAvailable=devMode||G.daily!==today;returnToEventHub=isEvent;
  if(isEvent&&!newYearGachaActive()){toast('イベントガチャの開催期間外です。');return;}
  const isTen=kind==='ten'||kind==='freeTen'||kind==='e10'||kind==='eCoin10',isFree=!isEvent&&kind==='freeTen'&&dailyAvailable,isBulk=['twenty','fifty','hundred'].includes(kind);
- const eventTicketAvailable=(kind==='e1'||kind==='e10')&&(isTen?(G.eventTicket10||0)>0:(G.eventTicket1||0)>0);const useTicket=isEvent?eventTicketAvailable:!isBulk&&(isTen?(!isFree&&(G.ticket10||0)>0):(G.ticket1||0)>0);
+ const eventTicketAvailable=(kind==='e1'||kind==='e10')&&(isTen?(G.eventTicket10||0)>0:(G.eventTicket1||0)>0),useSingleTicketTen=!isEvent&&!isBulk&&isTen&&!isFree&&(G.ticket10||0)<=0&&(G.ticket1||0)>=10;const useTicket=isEvent?eventTicketAvailable:!isBulk&&(isTen?(!isFree&&((G.ticket10||0)>0||useSingleTicketTen)):(G.ticket1||0)>0);
  const n=kind==='twenty'?20:kind==='fifty'?50:kind==='hundred'?100:isTen?10:1,cost=n*10,pickup=pickupKey();
  if(isFree){if(!devMode)G.daily=today;}
- else if(useTicket){if(isEvent){if(isTen)G.eventTicket10--;else G.eventTicket1--;}else{if(isTen)G.ticket10--;else G.ticket1--;}}
+ else if(useTicket){if(isEvent){if(isTen)G.eventTicket10--;else G.eventTicket1--;}else if(isTen){if((G.ticket10||0)>0)G.ticket10--;else if(useSingleTicketTen)G.ticket1-=10;}else G.ticket1--;}
  else{if(!devMode&&G.coin<cost){toast('コインが不足しています（必要 '+cost+'）');return;}if(!devMode)G.coin-=cost;}
  const res=Array.from({length:n},()=>isEvent?rollEvent():roll(pickup));
  if(isTen&&!res.some(k=>CH[k].r!=='R')){const pool=Object.keys(CH).filter(k=>CH[k].r==='SR'&&!CH[k].eventLimited);res[res.length-1]=pool[Math.random()*pool.length|0];}
@@ -1260,7 +1260,7 @@ async function gacha(kind){
 }
 function gcDraw(){
   $('coin').textContent=$('coin2').textContent=devMode?'∞':G.coin;
-  const used=!devMode&&G.daily===new Date().toDateString(),hasTen=(G.ticket10||0)>0,hasOne=(G.ticket1||0)>0;$('g0').hidden=used;$('gTen').hidden=!used;$('g0').textContent='🎁 10連（無料）';$('g0').onclick=()=>gacha('freeTen');$('gTen').textContent=hasTen?'🎟️ 10連チケット ×'+G.ticket10:'10連（100コイン・SR以上1体確定）';$('gTen').onclick=()=>gacha('ten');$('gTen').disabled=!hasTen&&!devMode&&G.coin<100;$('g1').textContent=hasOne?'🎫 1連チケット ×'+G.ticket1:'1連（10コイン）';$('g1').onclick=()=>gacha('one');$('g1').disabled=!hasOne&&!devMode&&G.coin<10;[['g20','twenty',200],['g50','fifty',500],['g100','hundred',1000]].forEach(([id,kind,cost])=>{const button=$(id);if(button){button.textContent=kind==='twenty'?'20連（200コイン）':kind==='fifty'?'50連（500コイン）':'100連（1,000コイン）';button.disabled=!devMode&&G.coin<cost;button.onclick=()=>gacha(kind);}});
+  const used=!devMode&&G.daily===new Date().toDateString(),hasTen=(G.ticket10||0)>0,hasTenSingles=(G.ticket1||0)>=10,hasOne=(G.ticket1||0)>0;$('g0').hidden=used;$('gTen').hidden=!used;$('g0').textContent='🎁 10連（無料）';$('g0').onclick=()=>gacha('freeTen');$('gTen').textContent=hasTen?'🎟️ 10連チケット ×'+G.ticket10:hasTenSingles?'🎫 1連チケット ×10で10連（所持 '+G.ticket1+'枚）':'10連（100コイン・SR以上1体確定）';$('gTen').onclick=()=>gacha('ten');$('gTen').disabled=!hasTen&&!hasTenSingles&&!devMode&&G.coin<100;$('g1').textContent=hasOne?'🎫 1連チケット ×'+G.ticket1:'1連（10コイン）';$('g1').onclick=()=>gacha('one');$('g1').disabled=!hasOne&&!devMode&&G.coin<10;[['g20','twenty',200],['g50','fifty',500],['g100','hundred',1000]].forEach(([id,kind,cost])=>{const button=$(id);if(button){button.textContent=kind==='twenty'?'20連（200コイン）':kind==='fifty'?'50連（500コイン）':'100連（1,000コイン）';button.disabled=!devMode&&G.coin<cost;button.onclick=()=>gacha(kind);}});
   const k=pickupKey(),b=$('pickupBanner');
   if(b)b.innerHTML='<div class="pickup-art">'+art(k)+'</div><div class="pickup-copy"><strong>★ DAILY PICK UP ★</strong><b>'+CH[k].n+' がピックアップ中！</b><small>SSR当選時、50％でこのキャラが登場<br>開催期間：本日限定（毎日更新）</small></div>';
 }
