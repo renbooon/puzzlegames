@@ -1526,7 +1526,7 @@ function recordStageClear(i,stars,points){const old=stageStats[i]||{};stageStats
 const areaCourseBase=a=>a===11?118:a*10;
 const courseNumber=i=>i>=118?i-7:i+1;
 const isOpen=i=>all||(i>=118?!!G.dlc&&(i===118||!!prog[i-1]):i>=100?!!G.dlc&&(i===100||!!prog[i-1]):i===0||!!prog[i-1]);
-const areaOpen=a=>a>=0&&a<AR.length&&(all||a===0||(a===10?!!G.dlc:a===11?!!G.dlc&&!!prog[109]:!!prog[a*10-1]));
+const areaOpen=a=>a>=0&&a<AR.length&&(all||a===0||(a===10?!!G.dlc:a===11?!!G.dlc&&!!prog[99]:!!prog[a*10-1]));
 const AREA_R_CHARACTERS={kus:1,koh:1,owl:2,kin:2,lum:3,bat:3,san:4,pyr:4,yuk:5,shi:5,siz:6,mar:6,hib:7,mag:7,fuw:8,sor:8,nai:9,oba:9,cry:10,sei:10};
 function isCharacterAreaOpen(k){const area=AREA_R_CHARACTERS[k];return !area||areaOpen(area-1)||!!G.seen[k]||Number(G.inv[k])>0;}
 function latestArea(){let a=0;for(let n=1;n<AR.length;n++){if(areaOpen(n))a=n;else break;}return a;}
