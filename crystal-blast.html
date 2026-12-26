@@ -1522,7 +1522,7 @@ const AREA_CLEAR_STORIES=[
 '天空の大図書館に残された記録が、星晶をめぐる古代の研究を明らかにした。',
 '王宮の記録保管庫で、古代文明が星晶の力を制御できなくなった経緯を知った。',
 '星晶の祭壇ですべての手掛かりがつながった。異変の謎はまだ続いている。',
-'深淵の試練の試練を越え、古代の浮遊装置が目覚めた。空に浮かぶ神殿への道が開かれた。',
+'深淵の試練を越え、古代の浮遊装置が目覚めた。空に浮かぶ神殿への道が開かれた。',
 '神殿の守護者との試練を越え、天空に眠る星晶の光が静かに輝き始めた。',
  "海底灯台が再び輝き、星晶の海に新たな航路が現れた。",
  "花時計が動き出し、止まっていた四季がゆっくりと巡り始めた。",
@@ -1544,7 +1544,7 @@ const AREA_STORIES=[
 '天空の古代装置を調査し、文明が星晶の力を利用していた証拠を見つける。',
 '王国の記録から、古代文明が星晶の力を制御できなくなった可能性が浮かぶ。',
 '各地の手掛かりが神殿でつながる。異変の背後に何者かがいることが示される。',
-'深淵の試練の試練を通じて、星晶の力を制御する最後の装置の存在が明らかになる。',
+'深淵の試練を通じて、星晶の力を制御する最後の装置の存在が明らかになる。',
 '雲の上に現れた神殿。各地の星晶をつなぐ古代装置の中心部がここにある。',
  "天空の神殿から放たれた光は、雲の下に広がる星晶の海へ届いた。海底には、まだ目覚めていない古代の灯台が眠っている。",
  "星海の灯台が照らした先には、季節が止まった不思議な庭園があった。花時計を動かす鍵は、散らばった四季の星晶にある。",
@@ -1612,10 +1612,10 @@ function recordStageClear(i,stars,points){const old=stageStats[i]||{};stageStats
 const areaCourseBase=a=>a>=11?118+(a-11)*10:a*10;
 const courseNumber=i=>i>=118?i-7:i+1;
 const isOpen=i=>all||(i>=118?!!G.dlc&&(i===118||!!prog[i-1]):i>=100?!!G.dlc&&(i===100||!!prog[i-1]):i===0||!!prog[i-1]);
-const areaOpen=a=>a>=0&&a<AR.length&&(all||a===0||(a===10?!!G.dlc:a===11?!!G.dlc&&!!prog[99]:a>=12?!!G.dlc&&!!prog[areaCourseBase(a)-1]:!!prog[a*10-1]));
+const areaOpen=a=>a>=0&&a<AR.length&&(all||a===0||(a===10?!!G.dlc:a===11?!!G.dlc&&!!prog[109]:a>=12?!!G.dlc&&!!prog[areaCourseBase(a)-1]:!!prog[a*10-1]));
 const AREA_R_CHARACTERS={kus:1,koh:1,owl:2,kin:2,lum:3,bat:3,san:4,pyr:4,yuk:5,shi:5,siz:6,mar:6,hib:7,mag:7,fuw:8,sor:8,nai:9,oba:9,cry:10,sei:10};
 function isCharacterAreaOpen(k){const area=AREA_R_CHARACTERS[k];return !area||areaOpen(area-1)||!!G.seen[k]||Number(G.inv[k])>0;}
-function latestArea(){let a=0;for(let n=1;n<AR.length;n++){if(areaOpen(n))a=n;else break;}return a;}
+function latestArea(){let a=0;for(let n=1;n<AR.length;n++){if(n===10)continue;if(areaOpen(n))a=n;else break;}return a;}
 areaView=latestArea();
 function goalsText(c){const t=['木箱を'+c.c+'個壊す'+((c.h2||c.h3)?'（'+(c.h2?'2回で壊れる箱'+c.h2+'個':'')+(c.h2&&c.h3?'・':'')+(c.h3?'鉄箱'+c.h3+'個（3回）':'')+'を含む）':'')];
   (c.col||[]).forEach(([a,n])=>t.push(CN[a]+'のブロックを'+n+'個集める'));
@@ -1691,28 +1691,28 @@ $('dlcPageClose').onclick=()=>{$('dlcPage').hidden=true;$('bottomNav').hidden=fa
 function showAtlas(){
  const pins=$('atlasPins'),icons=['🌾','🌲','💎','🏜️','🏔️','🌊','🌋','☁️','🏰','🌌','🌀','🏛️','🌊','🌸','🏜️','⚡','🌳','❄️','⚙️','🌠'];
  const routes=[[[14,76],[30,52],[53,34],[76,48],[88,22]],[[14,22],[32,43],[55,23],[76,48],[88,76]],[[14,76],[30,48],[52,64],[72,35],[88,20]],[[14,22],[32,48],[52,24],[72,52],[88,76]]];
- const pageCount=Math.ceil(AR.length/5);
+ const mapAreas=AR.map((_,i)=>i).filter(i=>i!==10),pageCount=Math.ceil(mapAreas.length/5);
  atlasPage=Math.max(0,Math.min(pageCount-1,Math.floor(areaView/5)));
  function drawPage(){
-  const map=$('worldAtlas').querySelector('.atlas-map'),points=routes[atlasPage]||routes[3],first=atlasPage*5,last=Math.min(AR.length,first+5);
+  const map=$('worldAtlas').querySelector('.atlas-map'),points=routes[atlasPage]||routes[3],first=atlasPage*5,last=Math.min(mapAreas.length,first+5),pageAreas=mapAreas.slice(first,last);
   map.dataset.page=String(atlasPage);pins.replaceChildren();
   const d='M0 50 L'+points.map(p=>p[0]+' '+p[1]).join(' L')+' L100 50';
   ['atlasRoadBase','atlasRoadGlow','atlasRoadCenter'].forEach(id=>$(id).setAttribute('d',d));
-  for(let a=first;a<last;a++){
-   const opened=areaOpen(a),cleared=!!prog[areaCourseBase(a)+9],b=document.createElement('button'),p=points[a-first];
+  pageAreas.forEach((a,slot)=>{
+   const opened=areaOpen(a),cleared=!!prog[areaCourseBase(a)+9],b=document.createElement('button'),p=points[slot];
    b.type='button';b.className='atlas-pin'+(cleared?' done':opened?'':' locked')+(areaView===a?' selected':'');b.disabled=!opened;
    b.style.left=p[0]+'%';b.style.top=p[1]+'%';
    b.innerHTML='<span class="atlas-icon">'+icons[a]+'</span><b>'+AN[a]+'</b><small>'+(cleared?'★ エリアクリア':opened?'解放済み':'🔒 未解放')+'</small>';
    b.setAttribute('aria-label',AN[a]+(opened?'へ移動':'未解放'));
    b.onclick=()=>{areaView=a;$('worldAtlas').hidden=true;showMap();};pins.appendChild(b);
-  }
+  });
   const dots=$('atlasPageDots');dots.replaceChildren();
   for(let p=0;p<pageCount;p++){
    const b=document.createElement('button');b.type='button';b.className='atlas-page-dot';b.textContent=''+(p+1);b.setAttribute('aria-label','地図 '+(p+1)+'ページ');if(p===atlasPage)b.setAttribute('aria-current','page');
    b.onclick=()=>{atlasPage=p;drawPage();};dots.appendChild(b);
   }
   $('atlasPagePrev').disabled=atlasPage===0;$('atlasPageNext').disabled=atlasPage===pageCount-1;
-  const pageNames=['中央大陸','古代と雷鳴の地方','自然と極光の地方','時空と星界の地方'];$('atlasPageCaption').textContent='地図 '+(atlasPage+1)+' / '+pageCount+'「'+(pageNames[atlasPage]||'未知の地方')+'」　｜　エリア '+(first+1)+'〜'+last+'　｜　'+(atlasPage>0?'前の地図から街道が続く':'冒険の始まり')+(atlasPage<pageCount-1?' ／ 次の地図へ街道が続く':' ／ 最果ての地');
+  const pageNames=['中央大陸','古代と雷鳴の地方','自然と極光の地方','時空と星界の地方'];$('atlasPageCaption').textContent='地図 '+(atlasPage+1)+' / '+pageCount+'「'+(pageNames[atlasPage]||'未知の地方')+'」　｜　エリア '+(pageAreas[0]+1)+'〜'+(pageAreas[pageAreas.length-1]+1)+'　｜　'+(atlasPage>0?'前の地図から街道が続く':'冒険の始まり')+(atlasPage<pageCount-1?' ／ 次の地図へ街道が続く':' ／ 最果ての地');
  }
  $('atlasPagePrev').onclick=()=>{if(atlasPage>0){atlasPage--;drawPage();}};
  $('atlasPageNext').onclick=()=>{if(atlasPage<pageCount-1){atlasPage++;drawPage();}};
@@ -1741,11 +1741,11 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkForNe
 $('navMenu').onclick=()=>{const menu=$('gameMenu');if(!menu.hidden){closeGameMenu();return;}clearTimeout(menuCloseTimer);positionGameMenu();menu.hidden=false;$('navMenu').setAttribute('aria-expanded','true');requestAnimationFrame(()=>menu.classList.add('is-open'));};
 window.addEventListener('resize',()=>{if(!$('gameMenu').hidden)positionGameMenu();},{passive:true});
 $('playerLevelHud').onclick=showLevelRewards;$('menuClose').onclick=closeGameMenu;$('menuItems').onclick=()=>{closeGameMenu();updateItemInventory();$('itemModal').hidden=false;};$('itemInventory').addEventListener('click',e=>{const b=e.target.closest('[data-activate-booster]');if(!b)return;const kind=b.dataset.activateBooster,id=kind==='coin'?'coin2x':'exp2x';if(!G.items[id]||boosterRemaining(kind)>0)return;G.items[id]--;G.boosters[kind+'Until']=Date.now()+30*60*1000;saveG();updateItemInventory();toast((kind==='coin'?'コイン':'経験値')+'2倍アイテムを使用した！30分間有効');});$('itemClose').onclick=()=>$('itemModal').hidden=true;$('announcementButton').onclick=openAnnouncements;$('announcementClose').onclick=()=>$('announcementModal').hidden=true;$('announcementPromptLater').onclick=()=>{ANNOUNCEMENTS.filter(n=>!readAnnouncementIds().includes(n.id)).forEach(n=>announcementPromptDismissedIds.add(n.id));$('announcementPromptModal').hidden=true;};$('announcementPromptOpen').onclick=openAnnouncements;$('menuDaily').onclick=()=>{closeGameMenu();showMissions();};$('menuLevel').onclick=()=>{closeGameMenu();showLevelRewards();};$('menuGifts').onclick=()=>{closeGameMenu();markGiftNotificationsSeen();renderGiftBox();$('giftModal').hidden=false;};$('giftClose').onclick=()=>$('giftModal').hidden=true;$('levelClose').onclick=()=>$('levelModal').hidden=true;$('menuTitles').onclick=()=>{closeGameMenu();showAchievements();};
-function showMap(){$('eventHubModal').hidden=true;startMusic('map');ensureDailyMissions();updateDailyDot();unlockDlcByProgress();updateAnnouncementDot();$('worldAtlas').hidden=true;$('gc').hidden=true;$('gachaReveal').hidden=true;$('dx').hidden=true;$('shop').hidden=true;$('coin').textContent=devMode?'∞':G.coin;over=true;$('game').hidden=true;$('map').hidden=false;$('bottomNav').hidden=false;setNav('navMap');$('ov').classList.remove('on');
+function showMap(){$('eventHubModal').hidden=true;$('dlcPage').hidden=true;startMusic('map');ensureDailyMissions();updateDailyDot();unlockDlcByProgress();updateAnnouncementDot();$('worldAtlas').hidden=true;$('gc').hidden=true;$('gachaReveal').hidden=true;$('dx').hidden=true;$('shop').hidden=true;$('coin').textContent=devMode?'∞':G.coin;over=true;$('game').hidden=true;$('map').hidden=false;$('bottomNav').hidden=false;setNav('navMap');$('ov').classList.remove('on');
   const W=$('world'),nd=$('nodes'),a=Math.max(0,Math.min(areaView,latestArea())),base=areaCourseBase(a),mobile=window.matchMedia('(max-width:600px)').matches,SP=72,H=10*SP+160,Y=j=>H-80-j*SP;
   areaView=a;$('areaName').textContent=AR[a][0];$('areaState').textContent='エリア '+(a+1)+' / '+AR.length+'　｜　'+(prog[base+9]?'★ エリアクリア':'攻略中');$('areaStory').textContent=AREA_STORIES[a]||'さらなる冒険が待っている。';
   updateNewYearAccessUI();
-  $('areaPrev').disabled=a===0;$('areaNext').disabled=a>=AR.length-1||!areaOpen(a+1);
+  const prevArea=a===11?9:a-1,nextArea=a===9?11:a+1;$('areaPrev').disabled=a===0;$('areaNext').disabled=nextArea>=AR.length||!areaOpen(nextArea);
   $('areaNext').textContent='次のエリア';
   $('dlcOpen').disabled=!(G.dlc||all);$('dlcOpen').textContent=(G.dlc||all)?'🌌 深淵の試練DLCへ':'🔒 深淵の試練DLC（ショップで解放）';
   const quickGrid=$('mobileCourseGrid');quickGrid.replaceChildren();
@@ -1758,8 +1758,8 @@ function showMap(){$('eventHubModal').hidden=true;startMusic('map');ensureDailyM
     b.setAttribute('aria-label','コース'+(i+1)+' '+c.n+(op?'':' 未解放'));
     b.onclick=()=>info(i);quickGrid.appendChild(b);
   }
-  $('areaPrev').onclick=()=>{if(areaView>0){areaView--;showMap();}};
-  $('areaNext').onclick=()=>{if(areaView<AR.length-1&&areaOpen(areaView+1)){areaView++;showMap();}};
+  $('areaPrev').onclick=()=>{if(prevArea>=0){areaView=prevArea;showMap();}};
+  $('areaNext').onclick=()=>{if(nextArea<AR.length&&areaOpen(nextArea)){areaView=nextArea;showMap();}};
   $('dlcOpen').onclick=()=>{if(G.dlc||all)openDlcPage();};
   W.style.aspectRatio='auto';W.style.height=H+'px';W.style.maxHeight='72vh';$('tr').setAttribute('viewBox','0 0 100 '+H);
   W.style.setProperty('--area-color',AR[a][1]);W.dataset.area=String(a);W.style.background='';
