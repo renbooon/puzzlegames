@@ -379,6 +379,31 @@ li .ic{vertical-align:middle;margin-right:3px}
 .atlas-pin.done{background:linear-gradient(145deg,#d9ffe3,#6fbd8d);border-color:#eaffef}
 .atlas-pin.locked{filter:grayscale(.8);opacity:.58;background:linear-gradient(145deg,#7d8985,#3e504a);color:#f1f2ec;border-color:#9aa8a0}
 .atlas-pin:disabled{cursor:not-allowed}
+
+/* 世界地図を複数ページに分け、ページをまたいで続く街道を描く */
+.atlas-map{min-height:540px;background-color:#25483f;transition:background .35s ease}
+.atlas-map[data-page="0"]{background-image:radial-gradient(ellipse at 20% 25%,rgba(115,176,125,.24),transparent 35%),linear-gradient(145deg,#214d43,#183d3e 58%,#244b4a)}
+.atlas-map[data-page="1"]{background-image:radial-gradient(ellipse at 78% 22%,rgba(202,157,91,.2),transparent 35%),linear-gradient(145deg,#514735,#354b3d 58%,#1d4140)}
+.atlas-map[data-page="2"]{background-image:radial-gradient(ellipse at 25% 75%,rgba(122,179,202,.22),transparent 36%),linear-gradient(145deg,#274b57,#24423f 58%,#1d3543)}
+.atlas-map[data-page="3"]{background-image:radial-gradient(ellipse at 70% 35%,rgba(162,139,204,.2),transparent 36%),linear-gradient(145deg,#343b5d,#253c4a 58%,#1d3343)}
+.atlas-map[data-page="1"] .atlas-continent.one{filter:hue-rotate(28deg) saturate(.88)}
+.atlas-map[data-page="2"] .atlas-continent.one{filter:hue-rotate(155deg) saturate(.82)}
+.atlas-map[data-page="3"] .atlas-continent.one{filter:hue-rotate(205deg) saturate(.9)}
+.atlas-route{z-index:2;overflow:visible}
+.atlas-route path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.atlas-route #atlasRoadBase{stroke:rgba(70,48,27,.78);stroke-width:5.2}
+.atlas-route #atlasRoadGlow{stroke:rgba(255,225,151,.66);stroke-width:3.2}
+.atlas-route #atlasRoadCenter{stroke:rgba(255,247,207,.86);stroke-width:.55;stroke-dasharray:1.2 2.1}
+.atlas-page-nav{display:flex;align-items:center;justify-content:center;gap:12px;padding:10px 0 2px}
+.atlas-page-nav>button{width:38px;height:34px;border:1px solid rgba(246,220,158,.55);border-radius:10px;background:linear-gradient(145deg,#596d57,#263f3b);color:#fff0bd;font-size:1.4rem;line-height:1}
+#atlasPageDots{display:flex;align-items:center;justify-content:center;gap:7px}
+.atlas-page-dot{min-width:34px;height:32px;padding:0 9px;border:1px solid rgba(246,220,158,.35);border-radius:9px;background:rgba(18,39,37,.72);color:#e8dfc7;font-size:.72rem;font-weight:800}
+.atlas-page-dot[aria-current="page"]{background:linear-gradient(145deg,#f7dfa0,#b88a49);color:#352714;border-color:#fff0bd;box-shadow:0 0 12px rgba(255,221,145,.28)}
+.atlas-page-nav button:disabled{opacity:.32;cursor:not-allowed}
+.atlas-page-caption{text-align:center;margin:3px 0 0;color:#f1dfb5;font-size:.72rem;letter-spacing:.05em}
+.atlas-pin{z-index:4}
+@media(max-width:600px){.atlas-map{min-height:490px}.atlas-pin{width:76px;min-height:72px}.atlas-page-nav{gap:8px}}
+
 .atlas-legend{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;padding:8px 0 2px;font-size:.72rem;color:#e8e1c9}
 .atlas-legend span{display:flex;align-items:center;gap:4px}
 .atlas-legend i{width:9px;height:9px;border-radius:50%;background:#d7b56d}.atlas-legend .done i{background:#77d69a}.atlas-legend .locked i{background:#84918b}
@@ -788,7 +813,7 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 <div id="itemModal" class="mission-modal" hidden><div class="mission-panel item-panel" role="dialog" aria-modal="true" aria-labelledby="itemTitle"><h2 id="itemTitle">🎒 アイテム</h2><p>所持コイン・ガチャチケット・購入したアイテムを確認できます。アイテムはここから使用できます。</p><div id="itemInventory" class="item-inventory-grid" aria-live="polite"></div><div class="mission-actions"><button id="itemClose" type="button">閉じる</button></div></div></div>
 <div id="giftModal" class="mission-modal" hidden><div class="mission-panel item-panel" role="dialog" aria-modal="true" aria-labelledby="giftTitle"><h2 id="giftTitle">🎁 プレゼントボックス</h2><p>管理者から届いたプレゼントを受け取れます。</p><div id="giftList" aria-live="polite"></div><div class="mission-actions"><button id="giftClose" type="button">閉じる</button></div></div></div><div id="levelModal" class="mission-modal" hidden><div class="mission-panel" role="dialog" aria-modal="true" aria-labelledby="levelTitle"><h2 id="levelTitle">⭐ プレイヤーレベル</h2><div id="levelSummary"></div><p id="levelPendingCount"></p><h3>レベルアップ報酬</h3><div id="levelRewardList"></div><div class="mission-actions"><button id="levelClose" type="button">閉じる</button></div></div></div><div id="missionModal" class="mission-modal" hidden><div class="mission-panel" role="dialog" aria-modal="true" aria-labelledby="missionTitle"><h2 id="missionTitle">📜 デイリーミッション</h2><p id="missionDailyStatus"></p><div class="mission-section"><h3>今日のミッション</h3><div id="dailyMissionList"></div><p id="dailyTicketStatus"></p></div><div class="mission-actions"><button id="missionClose" type="button">閉じる</button></div></div></div><div id="achievementModal" class="mission-modal" hidden><div class="mission-panel" role="dialog" aria-modal="true" aria-labelledby="achievementTitle"><h2 id="achievementTitle">🏅 実績・称号</h2><p>コースクリア数に応じて実績と称号を獲得できます。</p><p id="equippedTitleLine"></p><div id="achievementList"></div><div class="mission-actions"><button id="achievementClose" type="button">閉じる</button></div></div></div>
 <div id="loginBonusModal" class="login-bonus-modal" hidden><div class="login-bonus-panel" role="dialog" aria-modal="true" aria-labelledby="loginBonusTitle"><h2 id="loginBonusTitle">7日間ログインボーナス</h2><p id="loginBonusStatus"></p><div id="loginRewardGrid" class="login-reward-grid"></div><div class="login-bonus-actions"><button id="loginBonusClose" type="button">閉じる</button><button id="loginBonusClaim" type="button" class="primary">受け取る</button></div></div></div>
-<div id="worldAtlas" hidden><div class="atlas-panel"><div class="atlas-head"><h2>冒険者の世界地図</h2><button id="atlasClose" type="button">閉じる ✕</button></div><p style="margin:0 0 9px;color:#e2dfc9;font-size:.78rem">解放した地域を選ぶと、そのエリアのコースへ移動できる。</p><div class="atlas-map"><div class="atlas-continent one"></div><div class="atlas-continent two"></div><span class="atlas-mountain" style="left:28%;top:25%">▲ ▲ ▲ ▲</span><span class="atlas-mountain" style="right:10%;top:53%">▲ ▲ ▲</span><span class="atlas-sea-label" style="left:5%;bottom:8%">WESTERN SEA</span><span class="atlas-sea-label" style="right:4%;top:9%">MIST OCEAN</span><svg class="atlas-route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M18 15 Q42 8 53 22 T82 30 Q92 48 70 52 T50 70 Q25 84 18 90"/></svg><div id="atlasPins"></div></div><div class="atlas-legend"><span><i></i> 解放済み</span><span class="done"><i></i> クリア済み</span><span class="locked"><i></i> 未解放</span></div></div></div>
+<div id="worldAtlas" hidden><div class="atlas-panel"><div class="atlas-head"><h2>冒険者の世界地図</h2><button id="atlasClose" type="button">閉じる ✕</button></div><p style="margin:0 0 9px;color:#e2dfc9;font-size:.78rem">解放した地域を選ぶと、そのエリアのコースへ移動できる。</p><div class="atlas-map"><div class="atlas-continent one"></div><div class="atlas-continent two"></div><span class="atlas-mountain" style="left:28%;top:25%">▲ ▲ ▲ ▲</span><span class="atlas-mountain" style="right:10%;top:53%">▲ ▲ ▲</span><span class="atlas-sea-label" style="left:5%;bottom:8%">WESTERN SEA</span><span class="atlas-sea-label" style="right:4%;top:9%">MIST OCEAN</span><svg class="atlas-route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path id="atlasRoadBase" d=""/><path id="atlasRoadCenter" d=""/><path id="atlasRoadGlow" d=""/></svg><div id="atlasPins"></div></div><div class="atlas-page-nav" aria-label="世界地図ページ"><button id="atlasPagePrev" type="button" aria-label="前の地図">‹</button><div id="atlasPageDots"></div><button id="atlasPageNext" type="button" aria-label="次の地図">›</button></div><p id="atlasPageCaption" class="atlas-page-caption"></p><div class="atlas-legend"><span><i></i> 解放済み</span><span class="done"><i></i> クリア済み</span><span class="locked"><i></i> 未解放</span></div></div></div>
 <div id="world"><div id="mapScenery" aria-hidden="true"></div><svg id="tr" viewBox="0 0 100 880" preserveAspectRatio="none" aria-hidden="true"><polyline id="trail"/></svg><div id="nodes"></div></div>
 <div id="eventHubModal" class="event-hub-screen" hidden><div class="event-hub-screen-panel" role="dialog" aria-modal="true" aria-labelledby="eventHubTitle"><div class="newyear-help-head"><h2 id="eventHubTitle">🎉 イベント</h2><button id="eventHubClose" type="button">閉じる ✕</button></div><div id="eventHubContent" class="event-gacha-slot"></div></div><nav id="eventBottomNav" aria-label="イベントメニュー"><button id="eventNavMenu" class="nav-item" type="button"><span>📖</span><b>メニュー</b></button><button id="eventNavMissions" class="nav-item" type="button"><span>📜</span><b>ミッション</b></button><button id="eventNavMain" class="nav-item active" type="button" aria-current="page"><span>🎉</span><b>イベント</b></button><button id="eventNavShop" class="nav-item" type="button"><span>🛍️</span><b>交換所</b></button><button id="eventNavGacha" class="nav-item" type="button"><span>✨</span><b>ガチャ</b></button></nav></div>
 <div id="newYearCourseModal" class="newyear-course-modal" hidden><div class="newyear-course-panel" role="dialog" aria-modal="true" aria-labelledby="newYearCourseTitle"><div class="newyear-course-head"><h2 id="newYearCourseTitle">🌸 春告げの神社</h2><button id="newYearCourseClose" type="button">閉じる ✕</button></div><p class="newyear-course-progress" id="newYearCourseProgress"></p><button id="newYearHelpOpenCourse" class="newyear-help-open" type="button">📖 イベントの遊び方</button><div class="newyear-course-list" id="newYearCourseList"></div></div></div>
@@ -1607,19 +1632,36 @@ function showCharacterIntro(){
 }
 $('introClose').onclick=()=>{if(introTimer){clearTimeout(introTimer);introTimer=null;}$('characterIntro').hidden=true;};
 function go(i){if(i>=110&&i<=117&&!canAccessNewYearEvent()){toast('イベント開催期間外です');return;}startMusic('game');cur=i;$('map').hidden=true;$('gc').hidden=true;$('dx').hidden=true;$('shop').hidden=true;$('game').hidden=false;$('bottomNav').hidden=true;const game=$('game');game.classList.remove('area-enter');void game.offsetWidth;game.classList.add('area-enter');init();showCharacterIntro();window.scrollTo(0,0);}
+let atlasPage=0;
 function showAtlas(){
-  const pins=$('atlasPins'),icons=['🌾','🌲','💎','🏜️','🏔️','🌊','🌋','☁️','🏰','🌌','🌀','🏛️','🌊','🌸','🏜️','⚡','🌳','❄️','⚙️','🌠'],positions=[[18,15],[43,11],[70,18],[83,36],[64,49],[34,43],[17,61],[42,75],[72,82],[88,65],[52,52],[20,86],[8,35],[28,28],[50,25],[76,12],[91,48],[68,68],[42,91],[10,78]];
-  pins.innerHTML='';
-  for(let a=0;a<AR.length;a++){
-    const opened=areaOpen(a),cleared=!!prog[areaCourseBase(a)+9],b=document.createElement('button'),p=positions[a];
-    b.type='button';b.className='atlas-pin'+(cleared?' done':opened?'':' locked')+(areaView===a?' selected':'');b.disabled=!opened;
-    b.style.left=p[0]+'%';b.style.top=p[1]+'%';
-    b.innerHTML='<span class="atlas-icon">'+icons[a]+'</span><b>'+AN[a]+'</b><small>'+(cleared?'★ エリアクリア':opened?'解放済み':'🔒 未解放')+'</small>';
-    b.setAttribute('aria-label',AN[a]+(opened?'へ移動':'未解放'));
-    b.onclick=()=>{areaView=a;$('worldAtlas').hidden=true;showMap();};
-    pins.appendChild(b);
+ const pins=$('atlasPins'),icons=['🌾','🌲','💎','🏜️','🏔️','🌊','🌋','☁️','🏰','🌌','🌀','🏛️','🌊','🌸','🏜️','⚡','🌳','❄️','⚙️','🌠'];
+ const routes=[[[12,78],[30,52],[55,34],[77,48],[88,20]],[[12,20],[32,43],[55,23],[76,48],[88,78]],[[12,76],[30,48],[52,64],[72,35],[88,18]],[[12,22],[32,48],[52,24],[72,52],[88,78]]];
+ const pageCount=Math.ceil(AR.length/5);
+ atlasPage=Math.max(0,Math.min(pageCount-1,Math.floor(areaView/5)));
+ function drawPage(){
+  const map=$('worldAtlas').querySelector('.atlas-map'),points=routes[atlasPage]||routes[3],first=atlasPage*5,last=Math.min(AR.length,first+5);
+  map.dataset.page=String(atlasPage);pins.replaceChildren();
+  const d=points.map((p,i)=>(i?'L':'M')+p[0]+' '+p[1]).join(' ');
+  ['atlasRoadBase','atlasRoadGlow','atlasRoadCenter'].forEach(id=>$(id).setAttribute('d',d));
+  for(let a=first;a<last;a++){
+   const opened=areaOpen(a),cleared=!!prog[areaCourseBase(a)+9],b=document.createElement('button'),p=points[a-first];
+   b.type='button';b.className='atlas-pin'+(cleared?' done':opened?'':' locked')+(areaView===a?' selected':'');b.disabled=!opened;
+   b.style.left=p[0]+'%';b.style.top=p[1]+'%';
+   b.innerHTML='<span class="atlas-icon">'+icons[a]+'</span><b>'+AN[a]+'</b><small>'+(cleared?'★ エリアクリア':opened?'解放済み':'🔒 未解放')+'</small>';
+   b.setAttribute('aria-label',AN[a]+(opened?'へ移動':'未解放'));
+   b.onclick=()=>{areaView=a;$('worldAtlas').hidden=true;showMap();};pins.appendChild(b);
   }
-  $('worldAtlas').hidden=false;
+  const dots=$('atlasPageDots');dots.replaceChildren();
+  for(let p=0;p<pageCount;p++){
+   const b=document.createElement('button');b.type='button';b.className='atlas-page-dot';b.textContent=''+(p+1);b.setAttribute('aria-label','地図 '+(p+1)+'ページ');if(p===atlasPage)b.setAttribute('aria-current','page');
+   b.onclick=()=>{atlasPage=p;drawPage();};dots.appendChild(b);
+  }
+  $('atlasPagePrev').disabled=atlasPage===0;$('atlasPageNext').disabled=atlasPage===pageCount-1;
+  $('atlasPageCaption').textContent='地図 '+(atlasPage+1)+' / '+pageCount+'　｜　エリア '+(first+1)+'〜'+last+'　｜　道は次の地図へ続いている';
+ }
+ $('atlasPagePrev').onclick=()=>{if(atlasPage>0){atlasPage--;drawPage();}};
+ $('atlasPageNext').onclick=()=>{if(atlasPage<pageCount-1){atlasPage++;drawPage();}};
+ drawPage();$('worldAtlas').hidden=false;
 }
 $('atlasOpen').onclick=showAtlas;$('atlasClose').onclick=()=>$('worldAtlas').hidden=true;$('loginBonusClose').onclick=()=>$('loginBonusModal').hidden=true;$('loginBonusClaim').onclick=claimLoginBonus;
 function buildAnnouncements(){return [];}
