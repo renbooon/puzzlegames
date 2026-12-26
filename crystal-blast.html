@@ -1635,13 +1635,13 @@ function go(i){if(i>=110&&i<=117&&!canAccessNewYearEvent()){toast('イベント�
 let atlasPage=0;
 function showAtlas(){
  const pins=$('atlasPins'),icons=['🌾','🌲','💎','🏜️','🏔️','🌊','🌋','☁️','🏰','🌌','🌀','🏛️','🌊','🌸','🏜️','⚡','🌳','❄️','⚙️','🌠'];
- const routes=[[[12,78],[30,52],[55,34],[77,48],[88,20]],[[12,20],[32,43],[55,23],[76,48],[88,78]],[[12,76],[30,48],[52,64],[72,35],[88,18]],[[12,22],[32,48],[52,24],[72,52],[88,78]]];
+ const routes=[[[14,76],[30,52],[53,34],[76,48],[88,22]],[[14,22],[32,43],[55,23],[76,48],[88,76]],[[14,76],[30,48],[52,64],[72,35],[88,20]],[[14,22],[32,48],[52,24],[72,52],[88,76]]];
  const pageCount=Math.ceil(AR.length/5);
  atlasPage=Math.max(0,Math.min(pageCount-1,Math.floor(areaView/5)));
  function drawPage(){
   const map=$('worldAtlas').querySelector('.atlas-map'),points=routes[atlasPage]||routes[3],first=atlasPage*5,last=Math.min(AR.length,first+5);
   map.dataset.page=String(atlasPage);pins.replaceChildren();
-  const d=points.map((p,i)=>(i?'L':'M')+p[0]+' '+p[1]).join(' ');
+  const d='M0 50 L'+points.map(p=>p[0]+' '+p[1]).join(' L')+' L100 50';
   ['atlasRoadBase','atlasRoadGlow','atlasRoadCenter'].forEach(id=>$(id).setAttribute('d',d));
   for(let a=first;a<last;a++){
    const opened=areaOpen(a),cleared=!!prog[areaCourseBase(a)+9],b=document.createElement('button'),p=points[a-first];
@@ -1657,7 +1657,7 @@ function showAtlas(){
    b.onclick=()=>{atlasPage=p;drawPage();};dots.appendChild(b);
   }
   $('atlasPagePrev').disabled=atlasPage===0;$('atlasPageNext').disabled=atlasPage===pageCount-1;
-  $('atlasPageCaption').textContent='地図 '+(atlasPage+1)+' / '+pageCount+'　｜　エリア '+(first+1)+'〜'+last+'　｜　道は次の地図へ続いている';
+  const pageNames=['中央大陸','古代と雷鳴の地方','自然と極光の地方','時空と星界の地方'];$('atlasPageCaption').textContent='地図 '+(atlasPage+1)+' / '+pageCount+'「'+(pageNames[atlasPage]||'未知の地方')+'」　｜　エリア '+(first+1)+'〜'+last+'　｜　'+(atlasPage>0?'前の地図から街道が続く':'冒険の始まり')+(atlasPage<pageCount-1?' ／ 次の地図へ街道が続く':' ／ 最果ての地');
  }
  $('atlasPagePrev').onclick=()=>{if(atlasPage>0){atlasPage--;drawPage();}};
  $('atlasPageNext').onclick=()=>{if(atlasPage<pageCount-1){atlasPage++;drawPage();}};
