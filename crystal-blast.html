@@ -953,7 +953,7 @@ function overlay(t,m,b,fn){$('ot').textContent=t;$('om').textContent=m;$('ob').t
 $('obReplay').onclick=()=>{ $('ov').classList.remove('on');init(); };
 async function runBonusTime(){if(bonusPlayed||moves<=0)return;bonusPlayed=true;const left=Math.max(0,moves);if(!left)return;const banner=$('bonusTimeBanner');banner.hidden=false;banner.textContent='ボーナスタイム';beep(880);await sleep(850);for(let i=0;i<left;i++)spawn(Math.random()<.55?'r':'b',1);const keys=grid.flat().map((t,i)=>t&&t.k==='g'&&t.sp?i:-1).filter(i=>i>=0);if(keys.length){banner.textContent='ボーナスタイム';await sleep(550);await clearCells(keys,{blast:true});await fall();await settle(null);}await sleep(650);banner.hidden=true;}
 async function finish(){
-  if(done()){await runBonusTime();beep(784);const cs=CS[cur],s=1+(moves>=cs.mv*.15)+(moves>=cs.mv*.3),eventStage=cur>=110&&cur<=117,nx=eventStage?cur<117:cur<110?cur+1<110:cur>=118&&cur<127,boss=!eventStage&&(cur%10===9||cur===127);const earnedExp=addPlayerExp(Math.floor(score/10)*(boosterRemaining('exp')>0?2:1)),firstEventClear=eventStage&&!G.eventStageTicketClaimed[cur];save(cur,s);recordStageClear(cur,s,score);recordMetaClear(s);if(newYearEventActive()&&eventStage){const base=score<1200?5:score<2200?10:15,starBonus=s===3?5:s===2?3:0,reward=base+starBonus;G.eventPoints=(G.eventPoints||0)+reward;if(firstEventClear){G.eventStageTicketClaimed[cur]=true;G.eventTicket1=(G.eventTicket1||0)+1;toast('🌸 初回クリア報酬：イベント1連チケット ×1');}if(newYearMissionsActive()){G.eventMissions.clears=(G.eventMissions.clears||0)+1;G.eventMissions.stars=(G.eventMissions.stars||0)+s;const ms=[['clear1',G.eventMissions.clears,1,50,0,0],['clear2',G.eventMissions.clears,2,80,0,0],['clear3',G.eventMissions.clears,3,100,1,0],['clear5',G.eventMissions.clears,5,150,0,0],['clear8',G.eventMissions.clears,8,250,0,1],['clear10',G.eventMissions.clears,10,300,0,1],['stars3',G.eventMissions.stars,3,50,0,0],['stars6',G.eventMissions.stars,6,80,0,0],['stars10',G.eventMissions.stars,10,120,0,0],['stars15',G.eventMissions.stars,15,180,1,0],['stars20',G.eventMissions.stars,20,250,1,0],['stars30',G.eventMissions.stars,24,300,2,0]];ms.forEach(([id,v,t,bonus,ticket1,ticket10])=>{if(v>=t&&!G.eventMissions.claimed[id]){G.eventMissions.claimed[id]=true;G.eventPoints+=bonus;G.eventTicket1=(G.eventTicket1||0)+ticket1;G.eventTicket10=(G.eventTicket10||0)+ticket10;toast('🌸 イベントミッション達成！ 🎍 '+bonus+(ticket1?'・イベント1連チケット ×'+ticket1:'')+(ticket10?'・イベント10連チケット ×'+ticket10:''));}});}toast('🌸 🎍 '+reward+' 獲得！（スコア '+base+' 個＋星ボーナス '+starBonus+' 個）');saveG();}const newDlc=unlockDlcByProgress(),areaFinal=boss,nextArea=areaFinal&&(cur<90||cur===109),areaIndex=cur>=118?11:Math.floor(cur/10),areaClearText=areaFinal?(AREA_CLEAR_STORIES[areaIndex]||'新たな手掛かりを見つけた。冒険はまだ続いていく。'):'';const chapterEnd=areaFinal&&cur===99,newAreaEnd=areaFinal&&cur===127;overlay(nextArea?'エリアクリア！':chapterEnd?'第一章クリア！':newAreaEnd?'最終エリアクリア！':'クリア！','★'.repeat(s)+'☆'.repeat(3-s)+'　スコア '+score+'（コイン +'+earn()+'・EXP +'+earnedExp+'）'+(nextArea?'　次のエリアが解放された！':chapterEnd?'　10のエリアを巡る冒険の第一歩を終えた！':newAreaEnd?'　天空の神殿を守る試練を乗り越えた！':newDlc?'　通常コース全制覇！激むずDLCが無料解放された！':'')+(areaClearText?'\n'+areaClearText:''),nextArea?'次のエリアへ':!areaFinal&&nx?'次のコースへ':'マップへ',()=>{if(nextArea){areaView=areaIndex+1;showMap();}else if(!areaFinal&&nx){pickCompanion(k=>{comp=k;go(cur+1);});}else showMap();});$('obReplay').hidden=false;busy=false;return;}
+  if(done()){await runBonusTime();beep(784);const cs=CS[cur],s=1+(moves>=cs.mv*.15)+(moves>=cs.mv*.3),eventStage=cur>=110&&cur<=117,nx=eventStage?cur<117:cur<110?cur+1<110:cur>=118&&(cur-118)%10!==9,boss=!eventStage&&(cur<110?cur%10===9:cur>=118&&(cur-118)%10===9);const earnedExp=addPlayerExp(Math.floor(score/10)*(boosterRemaining('exp')>0?2:1)),firstEventClear=eventStage&&!G.eventStageTicketClaimed[cur];save(cur,s);recordStageClear(cur,s,score);recordMetaClear(s);if(newYearEventActive()&&eventStage){const base=score<1200?5:score<2200?10:15,starBonus=s===3?5:s===2?3:0,reward=base+starBonus;G.eventPoints=(G.eventPoints||0)+reward;if(firstEventClear){G.eventStageTicketClaimed[cur]=true;G.eventTicket1=(G.eventTicket1||0)+1;toast('🌸 初回クリア報酬：イベント1連チケット ×1');}if(newYearMissionsActive()){G.eventMissions.clears=(G.eventMissions.clears||0)+1;G.eventMissions.stars=(G.eventMissions.stars||0)+s;const ms=[['clear1',G.eventMissions.clears,1,50,0,0],['clear2',G.eventMissions.clears,2,80,0,0],['clear3',G.eventMissions.clears,3,100,1,0],['clear5',G.eventMissions.clears,5,150,0,0],['clear8',G.eventMissions.clears,8,250,0,1],['clear10',G.eventMissions.clears,10,300,0,1],['stars3',G.eventMissions.stars,3,50,0,0],['stars6',G.eventMissions.stars,6,80,0,0],['stars10',G.eventMissions.stars,10,120,0,0],['stars15',G.eventMissions.stars,15,180,1,0],['stars20',G.eventMissions.stars,20,250,1,0],['stars30',G.eventMissions.stars,24,300,2,0]];ms.forEach(([id,v,t,bonus,ticket1,ticket10])=>{if(v>=t&&!G.eventMissions.claimed[id]){G.eventMissions.claimed[id]=true;G.eventPoints+=bonus;G.eventTicket1=(G.eventTicket1||0)+ticket1;G.eventTicket10=(G.eventTicket10||0)+ticket10;toast('🌸 イベントミッション達成！ 🎍 '+bonus+(ticket1?'・イベント1連チケット ×'+ticket1:'')+(ticket10?'・イベント10連チケット ×'+ticket10:''));}});}toast('🌸 🎍 '+reward+' 獲得！（スコア '+base+' 個＋星ボーナス '+starBonus+' 個）');saveG();}const newDlc=unlockDlcByProgress(),areaFinal=boss,nextArea=areaFinal&&(cur<90||cur===109||(cur>=127&&cur<207&&(cur-118)%10===9)),areaIndex=cur>=118?11+Math.floor((cur-118)/10):Math.floor(cur/10),areaClearText=areaFinal?(AREA_CLEAR_STORIES[areaIndex]||'新たな手掛かりを見つけた。冒険はまだ続いていく。'):'';const chapterEnd=areaFinal&&cur===99,newAreaEnd=areaFinal&&cur===207;overlay(nextArea?'エリアクリア！':chapterEnd?'第一章クリア！':newAreaEnd?'最終エリアクリア！':'クリア！','★'.repeat(s)+'☆'.repeat(3-s)+'　スコア '+score+'（コイン +'+earn()+'・EXP +'+earnedExp+'）'+(nextArea?'　次のエリアが解放された！':chapterEnd?'　10のエリアを巡る冒険の第一歩を終えた！':newAreaEnd?'　星界の果てまで続く冒険を見届けた！':newDlc?'　通常コース全制覇！激むずDLCが無料解放された！':'')+(areaClearText?'\n'+areaClearText:''),nextArea?'次のエリアへ':!areaFinal&&nx?'次のコースへ':'マップへ',()=>{if(nextArea){areaView=areaIndex+1;showMap();}else if(!areaFinal&&nx){pickCompanion(k=>{comp=k;go(cur+1);});}else showMap();});$('obReplay').hidden=false;busy=false;return;}
   if(moves<=0){const earned=earn();overlay('あと少し…','手数がなくなりました。コイン +'+earned+' を獲得！\n100コインを使うと、3手追加して続けられます。','🪙 100コインで3手追加',()=>{if(!devMode&&G.coin<100){toast('コインが足りません（必要 100）');return;}if(!devMode)G.coin-=100;saveG();$('coin').textContent=devMode?'∞':G.coin;moves+=3;hud();$('ov').classList.remove('on');over=false;busy=false;toast('🪙 3手追加！');});$('obReplay').hidden=false;$('obReplay').textContent='最初からやり直す';busy=false;return;}
   if(!hasMove()){toast('手詰まりなので並べ替えます');reshuffle();}
   busy=false;}
@@ -1457,7 +1457,15 @@ const AREA_CLEAR_STORIES=[
 '王宮の記録保管庫で、古代文明が星晶の力を制御できなくなった経緯を知った。',
 '星晶の祭壇ですべての手掛かりがつながった。異変の謎はまだ続いている。',
 '激むずの試練を越え、古代の浮遊装置が目覚めた。空に浮かぶ神殿への道が開かれた。',
-'神殿の守護者との試練を越え、天空に眠る星晶の光が静かに輝き始めた。'
+'神殿の守護者との試練を越え、天空に眠る星晶の光が静かに輝き始めた。',
+ "海底灯台が再び輝き、星晶の海に新たな航路が現れた。",
+ "花時計が動き出し、止まっていた四季がゆっくりと巡り始めた。",
+ "王都の地下水路が開通し、古代の交易路が再び光を取り戻した。",
+ "雷晶の塔が静まり、空を走っていた稲妻は穏やかな光へと変わった。",
+ "大樹の心に光が戻り、精霊郷に新しい命が芽吹いた。",
+ "氷晶宮の封印が解け、夜空に七色の極光が広がった。",
+ "巨大時計塔が再起動し、閉ざされていた時の記録庫への道が開いた。",
+ "星界の裂け目は閉じ、散らばっていた星の道筋がひとつにつながった。"
 ];
 const AREA_STORIES=[
 '不思議な光を放つ星晶を発見。光は森の奥へと続いている。',
@@ -1471,7 +1479,15 @@ const AREA_STORIES=[
 '王国の記録から、古代文明が星晶の力を制御できなくなった可能性が浮かぶ。',
 '各地の手掛かりが神殿でつながる。異変の背後に何者かがいることが示される。',
 '激むずの試練を通じて、星晶の力を制御する最後の装置の存在が明らかになる。',
-'雲の上に現れた神殿。各地の星晶をつなぐ古代装置の中心部がここにある。'
+'雲の上に現れた神殿。各地の星晶をつなぐ古代装置の中心部がここにある。',
+ "天空の神殿から放たれた光は、雲の下に広がる星晶の海へ届いた。海底には、まだ目覚めていない古代の灯台が眠っている。",
+ "星海の灯台が照らした先には、季節が止まった不思議な庭園があった。花時計を動かす鍵は、散らばった四季の星晶にある。",
+ "花時計が示した時刻は、砂漠の奥に沈む古代王都を指していた。王都の地下には、星晶を運んだ巨大な交易路が残されている。",
+ "古代王都の記録には、空を走る雷の道が記されていた。天穹に浮かぶ塔を結び、暴走した雷晶の力を鎮めよう。",
+ "雷晶の力が落ち着くと、遠い森から精霊たちの歌が聞こえてきた。森の奥で弱まりつつある大樹の心を取り戻す。",
+ "世界樹の光は北の空へ伸び、極光に包まれた氷の宮殿を照らした。凍りついた星晶の記憶を解き放つため、氷晶宮へ進もう。",
+ "氷晶宮の奥で見つかった古い地図は、時を刻む歯車都市へと続いていた。止まった時計塔を動かし、失われた時間の記録を探そう。",
+ "時の記録庫には、星晶が世界の境界をつないでいた記録が残っていた。星々の間に開いた裂け目を閉じるため、星界へ向かう。"
 ];
 AR.push(['激むず','#251c3d']);
 AR.push(['天空のクリスタル神殿','#b8a7e8']);
@@ -1517,16 +1533,20 @@ CS.push(
 );
 const SKY_TEMPLE_STAGE_NAMES=['雲上の参道','浮遊庭園','風渡る結晶橋','光の反射回廊','天空図書庫','星見の観測塔','封印の間','クリスタル庭園','神殿中枢','神殿の守護者'];
 SKY_TEMPLE_STAGE_NAMES.forEach((name,j)=>{CS[118+j].n=name;});
-const CN=['赤','青','緑','黄','紫','ピンク','水色','橙'],AN=AR.map(x=>x[0]),LV=['入門','初級','初級','中級','中級','上級','上級','超上級','超上級','極','深淵級','神殿級'];
+const EXTRA_WORLD_AREAS=[["星降る水晶海","#55a9c8","🌊","天空の神殿から放たれた光は、雲の下に広がる星晶の海へ届いた。海底には、まだ目覚めていない古代の灯台が眠っている。","海底灯台が再び輝き、星晶の海に新たな航路が現れた。",["潮騒の浜辺","瑠璃の浅瀬","真珠の洞窟","沈没船の回廊","珊瑚の迷路","月明かりの海底","深海の水晶柱","泡沫の神殿","海底灯台への道","星海の灯台"],[["🐚","潮騒の浜辺"],["🐠","瑠璃の浅瀬"],["🪸","珊瑚の森"],["⚓","沈没船"],["🫧","泡の洞窟"],["🐋","深海の谷"],["💎","星海の灯台"]]],["夢幻の花時計","#df91b5","🌸","星海の灯台が照らした先には、季節が止まった不思議な庭園があった。花時計を動かす鍵は、散らばった四季の星晶にある。","花時計が動き出し、止まっていた四季がゆっくりと巡り始めた。",["朝露の花道","春風の花壇","藤色の回廊","ひまわりの広場","紅葉の小径","白雪の温室","四季の噴水","幻影の花時計","時告げの庭","永遠の花時計"],[["🌷","朝露の花道"],["🌺","春風の花壇"],["🪻","藤色の回廊"],["🌻","ひまわりの広場"],["🍁","紅葉の小径"],["❄️","白雪の温室"],["🕰️","永遠の花時計"]]],["砂塵の古代王都","#c89a58","🏜️","花時計が示した時刻は、砂漠の奥に沈む古代王都を指していた。王都の地下には、星晶を運んだ巨大な交易路が残されている。","王都の地下水路が開通し、古代の交易路が再び光を取り戻した。",["砂塵の門","崩れた市場","王家の水路","砂時計の広場","埋もれた神殿","黄金の回廊","王の墓所","古代の採掘場","王都中枢への道","砂漠の星晶王座"],[["🏜️","砂塵の門"],["🏺","崩れた市場"],["💧","王家の水路"],["⌛","砂時計の広場"],["🗿","埋もれた神殿"],["🦂","古代の採掘場"],["👑","星晶王座"]]],["雷鳴の天穹","#827bd1","⚡","古代王都の記録には、空を走る雷の道が記されていた。天穹に浮かぶ塔を結び、暴走した雷晶の力を鎮めよう。","雷晶の塔が静まり、空を走っていた稲妻は穏やかな光へと変わった。",["雷雲の入口","稲妻の吊り橋","轟きの高台","風雷の回廊","浮遊塔の外壁","雷晶の庭","嵐の観測所","天穹の大階段","雷鳴の中枢","天空雷晶塔"],[["⛈️","雷雲の入口"],["⚡","稲妻の吊り橋"],["🌪️","轟きの高台"],["🏯","浮遊塔"],["🔭","嵐の観測所"],["🌩️","雷晶の庭"],["💠","天空雷晶塔"]]],["深緑の精霊郷","#5caa79","🌳","雷晶の力が落ち着くと、遠い森から精霊たちの歌が聞こえてきた。森の奥で弱まりつつある大樹の心を取り戻す。","大樹の心に光が戻り、精霊郷に新しい命が芽吹いた。",["木漏れ日の入口","苔むす石段","精霊の小川","古木の根道","緑風の吊り橋","花咲く泉","大樹の空洞","精霊の集会所","大樹の心臓部","世界樹の祭壇"],[["🌳","木漏れ日の入口"],["🍃","苔むす石段"],["🦌","精霊の小川"],["🌿","古木の根道"],["🦋","花咲く泉"],["🍀","精霊の集会所"],["🌲","世界樹"]]],["極光の氷晶宮","#73b9d0","❄️","世界樹の光は北の空へ伸び、極光に包まれた氷の宮殿を照らした。凍りついた星晶の記憶を解き放つため、氷晶宮へ進もう。","氷晶宮の封印が解け、夜空に七色の極光が広がった。",["氷原の入口","白銀の回廊","氷柱の庭","凍てつく水路","極光の橋","雪結晶の広間","氷晶の図書庫","白夜の展望台","女王の氷門","極光の大宮殿"],[["❄️","氷原の入口"],["🧊","白銀の回廊"],["🌨️","氷柱の庭"],["🌉","極光の橋"],["📖","氷晶の図書庫"],["🌌","白夜の展望台"],["👑","極光の大宮殿"]]],["時の歯車都市","#b58b61","⚙️","氷晶宮の奥で見つかった古い地図は、時を刻む歯車都市へと続いていた。止まった時計塔を動かし、失われた時間の記録を探そう。","巨大時計塔が再起動し、閉ざされていた時の記録庫への道が開いた。",["歯車都市の門","時計職人の通り","歯車水路","振り子の広場","蒸気の工房","時刻塔の外周","逆回転の回廊","時の記録庫","大時計の歯車","永劫の時計塔"],[["⚙️","歯車都市の門"],["🕰️","時計職人の通り"],["🔩","歯車水路"],["🔔","振り子の広場"],["🏭","蒸気の工房"],["⏳","逆回転の回廊"],["🗝️","永劫の時計塔"]]],["星界の境界線","#596cae","🌠","時の記録庫には、星晶が世界の境界をつないでいた記録が残っていた。星々の間に開いた裂け目を閉じるため、星界へ向かう。","星界の裂け目は閉じ、散らばっていた星の道筋がひとつにつながった。",["星渡りの入口","流星の小道","月影の浮島","星屑の回廊","銀河の水路","惑星の庭園","彗星の観測台","星界の門","境界の試練場","星界の中枢"],[["🌠","星渡りの入口"],["☄️","流星の小道"],["🌙","月影の浮島"],["✨","星屑の回廊"],["🪐","惑星の庭園"],["🔭","彗星の観測台"],["🌌","星界の中枢"]]]];
+EXTRA_WORLD_AREAS.forEach((area,k)=>{const areaIndex=12+k;AR.push([area[0],area[1]]);area[5].forEach((name,j)=>{const t=k*10+j,color=(k*2+j)%8,color2=(color+3)%8;const p=[
+{ice:3+Math.floor(k/3),col:[[color,10+Math.floor(t/30)]],rk:1},{h2:2,lk:1,col:[[color2,10+Math.floor(t/35)]],b:1},{y:1,wd:1,col:[[color,11+Math.floor(t/35)]]},{sd:1,wb:2,mb:1},{ice:4+Math.floor(k/4),h3:1,col:[[color2,11+Math.floor(t/30)]]},{lk:2,wd:1,col:[[color,12+Math.floor(t/30)]],rk:1},{y:2,sd:1,ice:2+Math.floor(k/4)},{wb:2,wd:2,h2:2,col:[[color2,12+Math.floor(t/30)]],b:1},{ice:5+Math.floor(k/3),lk:2,col:[[color,13+Math.floor(t/25)],[color2,8+Math.floor(t/40)]],mb:1},{sd:2,wb:2,wd:2,y:1,ice:5+Math.floor(k/3),h3:2,col:[[color,14+Math.floor(t/25)],[color2,9+Math.floor(t/35)]],rk:2,b:1,mb:1,ch:3}
+][j];CS.push({n:name,a:areaIndex,mv:Math.max(19,24-Math.floor(t/22)),c:12+Math.min(4,Math.floor(t/20)),nc:6+Math.min(2,Math.floor(t/30)),sc:2200+t*24,...p});});});
+const CN=['赤','青','緑','黄','紫','ピンク','水色','橙'],AN=AR.map(x=>x[0]),LV=['入門','初級','初級','中級','中級','上級','上級','超上級','超上級','極','深淵級','神殿級','星海級','幻夢級','古代級','雷天級','精霊級','極光級','時空級','星界級'];
 let onOb=init,prog={},all=false,pick=0,areaView=0,stageStats={};
 try{prog=JSON.parse(localStorage.getItem('cb_prog')||'{}')||{};}catch(e){}
 try{stageStats=JSON.parse(localStorage.getItem('cb_stage_stats')||'{}')||{};}catch(e){}
 function save(i,s){prog[i]=Math.max(prog[i]||0,s);try{localStorage.setItem('cb_prog',JSON.stringify(prog));}catch(e){}}
 function recordStageClear(i,stars,points){const old=stageStats[i]||{};stageStats[i]={bestScore:Math.max(Number(old.bestScore)||0,points),clears:(Number(old.clears)||0)+1,bestStars:Math.max(Number(old.bestStars)||0,stars)};try{localStorage.setItem('cb_stage_stats',JSON.stringify(stageStats));}catch(e){}}
-const areaCourseBase=a=>a===11?118:a*10;
+const areaCourseBase=a=>a>=11?118+(a-11)*10:a*10;
 const courseNumber=i=>i>=118?i-7:i+1;
 const isOpen=i=>all||(i>=118?!!G.dlc&&(i===118||!!prog[i-1]):i>=100?!!G.dlc&&(i===100||!!prog[i-1]):i===0||!!prog[i-1]);
-const areaOpen=a=>a>=0&&a<AR.length&&(all||a===0||(a===10?!!G.dlc:a===11?!!G.dlc&&!!prog[99]:!!prog[a*10-1]));
+const areaOpen=a=>a>=0&&a<AR.length&&(all||a===0||(a===10?!!G.dlc:a===11?!!G.dlc&&!!prog[99]:a>=12?!!G.dlc&&!!prog[areaCourseBase(a)-1]:!!prog[a*10-1]));
 const AREA_R_CHARACTERS={kus:1,koh:1,owl:2,kin:2,lum:3,bat:3,san:4,pyr:4,yuk:5,shi:5,siz:6,mar:6,hib:7,mag:7,fuw:8,sor:8,nai:9,oba:9,cry:10,sei:10};
 function isCharacterAreaOpen(k){const area=AREA_R_CHARACTERS[k];return !area||areaOpen(area-1)||!!G.seen[k]||Number(G.inv[k])>0;}
 function latestArea(){let a=0;for(let n=1;n<AR.length;n++){if(areaOpen(n))a=n;else break;}return a;}
@@ -1588,7 +1608,7 @@ function showCharacterIntro(){
 $('introClose').onclick=()=>{if(introTimer){clearTimeout(introTimer);introTimer=null;}$('characterIntro').hidden=true;};
 function go(i){if(i>=110&&i<=117&&!canAccessNewYearEvent()){toast('イベント開催期間外です');return;}startMusic('game');cur=i;$('map').hidden=true;$('gc').hidden=true;$('dx').hidden=true;$('shop').hidden=true;$('game').hidden=false;$('bottomNav').hidden=true;const game=$('game');game.classList.remove('area-enter');void game.offsetWidth;game.classList.add('area-enter');init();showCharacterIntro();window.scrollTo(0,0);}
 function showAtlas(){
-  const pins=$('atlasPins'),icons=['🌾','🌲','💎','🏜️','🏔️','🌊','🌋','☁️','🏰','🌌','🌀','🏛️'],positions=[[18,15],[43,11],[70,18],[83,36],[64,49],[34,43],[17,61],[42,75],[72,82],[88,65],[52,52],[20,86]];
+  const pins=$('atlasPins'),icons=['🌾','🌲','💎','🏜️','🏔️','🌊','🌋','☁️','🏰','🌌','🌀','🏛️','🌊','🌸','🏜️','⚡','🌳','❄️','⚙️','🌠'],positions=[[18,15],[43,11],[70,18],[83,36],[64,49],[34,43],[17,61],[42,75],[72,82],[88,65],[52,52],[20,86],[8,35],[28,28],[50,25],[76,12],[91,48],[68,68],[42,91],[10,78]];
   pins.innerHTML='';
   for(let a=0;a<AR.length;a++){
     const opened=areaOpen(a),cleared=!!prog[areaCourseBase(a)+9],b=document.createElement('button'),p=positions[a];
@@ -1662,6 +1682,16 @@ function showMap(){$('eventHubModal').hidden=true;startMusic('map');ensureDailyM
     [['💜','深淵の入口'],['🔮','結晶の裂け目'],['🕳️','深い迷宮'],['🪄','古代の魔法'],['💜','紫晶の回廊'],['✨','光の道'],['🌌','深淵の奥']],
     [['☁️','雲上の参道'],['🌿','浮遊庭園'],['🌉','結晶橋'],['🔆','光の回廊'],['📚','天空図書庫'],['🔭','星見の観測塔'],['💎','神殿中枢']]
   ];
+  scenerySets.push(
+    [["🐚","潮騒の浜辺"],["🐠","瑠璃の浅瀬"],["🪸","珊瑚の森"],["⚓","沈没船"],["🫧","泡の洞窟"],["🐋","深海の谷"],["💎","星海の灯台"]],
+    [["🌷","朝露の花道"],["🌺","春風の花壇"],["🪻","藤色の回廊"],["🌻","ひまわりの広場"],["🍁","紅葉の小径"],["❄️","白雪の温室"],["🕰️","永遠の花時計"]],
+    [["🏜️","砂塵の門"],["🏺","崩れた市場"],["💧","王家の水路"],["⌛","砂時計の広場"],["🗿","埋もれた神殿"],["🦂","古代の採掘場"],["👑","星晶王座"]],
+    [["⛈️","雷雲の入口"],["⚡","稲妻の吊り橋"],["🌪️","轟きの高台"],["🏯","浮遊塔"],["🔭","嵐の観測所"],["🌩️","雷晶の庭"],["💠","天空雷晶塔"]],
+    [["🌳","木漏れ日の入口"],["🍃","苔むす石段"],["🦌","精霊の小川"],["🌿","古木の根道"],["🦋","花咲く泉"],["🍀","精霊の集会所"],["🌲","世界樹"]],
+    [["❄️","氷原の入口"],["🧊","白銀の回廊"],["🌨️","氷柱の庭"],["🌉","極光の橋"],["📖","氷晶の図書庫"],["🌌","白夜の展望台"],["👑","極光の大宮殿"]],
+    [["⚙️","歯車都市の門"],["🕰️","時計職人の通り"],["🔩","歯車水路"],["🔔","振り子の広場"],["🏭","蒸気の工房"],["⏳","逆回転の回廊"],["🗝️","永劫の時計塔"]],
+    [["🌠","星渡りの入口"],["☄️","流星の小道"],["🌙","月影の浮島"],["✨","星屑の回廊"],["🪐","惑星の庭園"],["🔭","彗星の観測台"],["🌌","星界の中枢"]]
+  );
   const scenery=(scenerySets[a]||scenerySets[10]),mapY=[7,20,33,46,59,72,85];
   $('mapScenery').innerHTML=scenery.map((item,n)=>'<span class="map-landmark" style="left:'+(n%2?84:16)+'%;top:'+mapY[n]+'%"><i>'+item[0]+'</i><b>'+item[1]+'</b></span>').join('');nd.innerHTML='';let nowEl=null;
   for(let j=0;j<10;j++){const i=base+j,c=CS[i],op=isOpen(i),bs=j===9,b=document.createElement('button');
