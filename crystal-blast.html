@@ -1517,7 +1517,7 @@ CS.push(
 );
 const SKY_TEMPLE_STAGE_NAMES=['雲上の参道','浮遊庭園','風渡る結晶橋','光の反射回廊','天空図書庫','星見の観測塔','封印の間','クリスタル庭園','神殿中枢','神殿の守護者'];
 SKY_TEMPLE_STAGE_NAMES.forEach((name,j)=>{CS[118+j].n=name;});
-const CN=['赤','青','緑','黄','紫','ピンク','水色','橙'],AN=AR.map(x=>x[0]),LV=['入門','初級','初級','中級','中級','上級','上級','超上級','超上級','極'];
+const CN=['赤','青','緑','黄','紫','ピンク','水色','橙'],AN=AR.map(x=>x[0]),LV=['入門','初級','初級','中級','中級','上級','上級','超上級','超上級','極','深淵級','神殿級'];
 let onOb=init,prog={},all=false,pick=0,areaView=0,stageStats={};
 try{prog=JSON.parse(localStorage.getItem('cb_prog')||'{}')||{};}catch(e){}
 try{stageStats=JSON.parse(localStorage.getItem('cb_stage_stats')||'{}')||{};}catch(e){}
