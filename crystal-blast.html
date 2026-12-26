@@ -1185,10 +1185,10 @@ function spawn(sp,n){const candidates=grid.flat().filter(t=>t&&t.k=='g'&&!t.sp);
 async function damageAllCrates(){const targets=grid.flat().map((t,i)=>t&&t.k==='c'&&t.lc===undefined?i:-1).filter(i=>i>=0);if(!targets.length){toast('追加ダメージを与えられる木箱がない！');return;}await clearCells(targets);await fall();toast('木箱に追加ダメージ！');}
 function recolor(){const cs=[...new Set(grid.flat().filter(t=>t&&t.k=='g').map(t=>t.col))],a=cs[Math.random()*cs.length|0];let b;do{b=rnd();}while(b==a);grid.flat().forEach(t=>{if(t&&t.k=='g'&&t.col==a){t.col=b;paint(t);}});}
 async function useChar(k,arg){if(busy||over||comp!==k)return;busy=true;const need=NEED[CH[k].r];skillSpentScore+=need;if(CH[k].once)onceUsed=true;await CH[k].f(arg);hud();await sleep(350);await settle(null);await finish();}
-function pickCompanion(cb){const ids=Object.keys(CH).filter(k=>G.inv[k]>0),L=$('csl');
+function pickCompanion(cb){const ids=Object.keys(CH).filter(k=>G.inv[k]>0||(CH[k].eventLimited&&G.seen[k])),L=$('csl');
   $('cst').textContent='連れていくキャラを選ぶ';$('csa').textContent='1コースにつき1人選べます。ゲージが満タンになるたびにスキルを使用できます（手数追加スキルのみ1回）';L.className='cards dexg';
   L.innerHTML=ids.length?'':'<p class="lab">持っているキャラがいません。マップの「ガチャ」で入手できます。</p>';
-  ids.forEach(k=>{const w=document.createElement('button');w.className='cwrap';w.innerHTML=card(k,G.inv[k])+'<span class="lab">スキル：スコア'+NEED[CH[k].r]+'点</span>';w.onclick=()=>{if((G.inv[k]||0)<=0){toast('このキャラクターは使用できません。');return;}G.inv[k]--;saveG();$('cs').hidden=true;cb(k);};L.appendChild(w);});
+  ids.forEach(k=>{const w=document.createElement('button');w.className='cwrap';w.innerHTML=card(k,CH[k].eventLimited?'∞':G.inv[k])+'<span class="lab">スキル：スコア'+NEED[CH[k].r]+'点</span>';w.onclick=()=>{if(CH[k].eventLimited?!G.seen[k]:(G.inv[k]||0)<=0){toast('このキャラクターは使用できません。');return;}if(!CH[k].eventLimited){G.inv[k]--;saveG();}$('cs').hidden=true;cb(k);};L.appendChild(w);});
   const nb=document.createElement('button');nb.textContent='連れて行かない';nb.style.cssText='margin-top:8px;flex-basis:100%;max-width:200px';nb.onclick=()=>{$('cs').hidden=true;cb(null);};L.appendChild(nb);
   $('cs').hidden=false;}
 function skillReady(){if(!comp)return false;const c=CH[comp],need=NEED[c.r];return !(c.once&&onceUsed)&&score-skillSpentScore>=need;}
