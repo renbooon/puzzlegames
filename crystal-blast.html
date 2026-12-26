@@ -835,7 +835,7 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 </main>
 <script>
 (()=>{
-const APP_VERSION='1.8';
+const APP_VERSION='1.9';
 const $=id=>document.getElementById(id),R=8,C=8,NC=5,bd=$('bd');
 async function checkAppVersion(){const badge=$('appVersionBadge');if(!badge)return;badge.textContent='確認中…';badge.dataset.state='checking';try{const response=await fetch('./version.json?check='+Date.now(),{cache:'no-store'});if(!response.ok)throw new Error('version check failed');const latest=await response.json();if(!latest.version)throw new Error('version missing');if(latest.version===APP_VERSION){badge.textContent='✓ 最新版 '+APP_VERSION;badge.dataset.state='latest';}else{badge.textContent='⬆ 更新あり '+latest.version;badge.dataset.state='outdated';badge.title='現在 '+APP_VERSION+' ／ 最新 '+latest.version+'。ページを再読み込みしてください。';}}catch(error){badge.textContent='？確認できません';badge.dataset.state='error';badge.title='通信できる状態で再読み込みすると、最新バージョンを確認できます。';}}
 checkAppVersion();window.addEventListener('online',checkAppVersion);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkAppVersion();});
