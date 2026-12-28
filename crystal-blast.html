@@ -1187,6 +1187,8 @@ function claimLevelReward(level){const r=G.playerLevel.rewards.find(x=>x.level==
 function renderLevelRewards(){const p=G.playerLevel,next=levelNeed(p.level),pending=p.rewards.filter(r=>!r.claimed);updatePlayerLevelHud();$('levelSummary').innerHTML='<b>Lv. '+p.level+'</b><span>次のレベルまで '+(p.level>=999?'MAX':p.exp+' / '+next+' EXP')+'</span><div class="level-progress"><i style="width:'+(p.level>=999?100:Math.min(100,p.exp/next*100))+'%"></i></div>';$('levelRewardList').innerHTML=p.rewards.slice().reverse().map(r=>'<div class="mission-row '+(r.claimed?'done':'')+'"><div><b>Lv. '+r.level+' 到達報酬</b><small>20コイン'+(r.level%5===0?'・1連チケット':'')+(r.level%10===0?'・10連チケット':'')+'</small></div>'+(r.claimed?'<strong>受取済み</strong>':'<button type="button" data-level-claim="'+r.level+'">受け取る</button>')+'</div>').join('')||'<p>レベルアップ報酬はまだありません。</p>';$('levelPendingCount').textContent=pending.length?'未受取 '+pending.length+'件':'未受取報酬なし';$('levelRewardList').querySelectorAll('[data-level-claim]').forEach(b=>b.onclick=()=>claimLevelReward(Number(b.dataset.levelClaim)));}
 function showLevelRewards(){renderLevelRewards();$('levelModal').hidden=false;}
 const ACHIEVEMENTS=[{id:'first',name:'はじめの一歩',desc:'コースを1回クリア',target:1,reward:50,title:'新米冒険者'},{id:'ten',name:'冒険の常連',desc:'コースを10回クリア',target:10,reward:100,title:'エリア探索者'},{id:'thirty',name:'クリスタルハンター',desc:'コースを30回クリア',target:30,reward:250,title:'クリスタルハンター'},{id:'hundred',name:'深淵の覇者',desc:'コースを100回クリア',target:100,reward:500,title:'深淵の覇者'}];
+const ALL_THREE_STAR_IDS=[...Array.from({length:110},(_,i)=>i),...Array.from({length:90},(_,i)=>i+118)];
+function allThreeStarProgress(){return ALL_THREE_STAR_IDS.filter(i=>(Number(prog[i])||0)>=3).length;}
 function ensureDailyMissions(){const today=localDateKey();if(G.dailyMissions.date!==today){G.dailyMissions={date:today,clears:0,stars:0,claimed:{},ticketClaimed:false};saveG();}G.dailyMissions.claimed=Object.assign({},G.dailyMissions.claimed||{});}
 function renderMissions(){
  ensureDailyMissions();const d=G.dailyMissions;
@@ -1198,6 +1200,8 @@ function renderAchievements(){
  const unlocked=G.achievement.unlocked||{};
  $('equippedTitleLine').innerHTML='装備中の称号：<span class="title-chip">'+(G.equippedTitle||'称号なし')+'</span>';
  $('achievementList').innerHTML=ACHIEVEMENTS.map(a=>{const got=!!unlocked[a.id];return '<div class="mission-row '+(got?'done':'')+'"><div><b>'+(got?'🏅 ':'🔒 ')+a.name+'</b><small>'+a.desc+' ／ 報酬 '+a.reward+'コイン・称号「'+a.title+'」</small></div>'+(got?'<button type="button" data-title="'+a.title+'">'+(G.equippedTitle===a.title?'装備中':'この称号を装備')+'</button>':'<strong>'+Math.min(a.target,Number(G.achievement.totalClears)||0)+'/'+a.target+'</strong>')+'</div>';}).join('');
+ const allStarGot=!!unlocked.all_three_star,allStarCount=allThreeStarProgress(),allStarTitle='🌟 完全制覇の星導者';
+ $('achievementList').innerHTML+='<div class="mission-row '+(allStarGot?'done':'')+'"><div><b>'+(allStarGot?'🏅 ':'🔒 ')+'完全制覇</b><small>通常エリア1〜20とDLC「深淵の試練」の全210コースで星3を獲得 ／ 称号「'+allStarTitle+'」</small></div>'+(allStarGot?'<button type="button" data-title="'+allStarTitle+'">'+(G.equippedTitle===allStarTitle?'装備中':'この称号を装備')+'</button>':'<strong>'+allStarCount+'/'+ALL_THREE_STAR_IDS.length+'</strong>')+'</div>';
  $('achievementList').querySelectorAll('[data-title]').forEach(b=>b.onclick=()=>{G.equippedTitle=b.dataset.title;saveG();renderAchievements();});
 }
 function showAchievements(){renderAchievements();$('achievementModal').hidden=false;}
@@ -1208,6 +1212,7 @@ function recordMetaClear(stars){
  G.achievement.totalClears=(Number(G.achievement.totalClears)||0)+1;
  const unlocked=G.achievement.unlocked;let newTitles=[];
  ACHIEVEMENTS.forEach(a=>{if(G.achievement.totalClears>=a.target&&!unlocked[a.id]){unlocked[a.id]=true;G.coin+=a.reward;newTitles.push(a);}});
+ if(allThreeStarProgress()>=ALL_THREE_STAR_IDS.length&&!unlocked.all_three_star){const a={id:'all_three_star',title:'🌟 完全制覇の星導者'};unlocked[a.id]=true;newTitles.push(a);}
  const allDone=DAILY_MISSIONS.every(m=>(Number(d[m.key])||0)>=m.target);
  if(newTitles.length){toast('🏅 実績達成！「'+newTitles.map(a=>a.title).join('」「')+'」を獲得！');}
  saveG();updateDailyDot();if(!$('missionModal').hidden)renderMissions();if(!$('achievementModal').hidden)renderAchievements();
