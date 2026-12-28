@@ -370,6 +370,10 @@ li .ic{vertical-align:middle;margin-right:3px}
 .atlas-pin.locked{position:absolute;filter:grayscale(.8);opacity:.58}
 .atlas-pin.locked::before{content:"";position:absolute;inset:-17px;border-radius:50%;background:radial-gradient(circle,rgba(213,226,220,.28),rgba(205,219,215,.08) 52%,transparent 72%);z-index:-1;animation:atlasMist 4s ease-in-out infinite alternate}
 @keyframes atlasMist{to{transform:scale(1.25);opacity:.55}}
+.atlas-pin.unlocking{animation:areaUnlockBurst 1.35s cubic-bezier(.2,.8,.2,1) both;z-index:8}
+.atlas-pin.unlocking .atlas-icon{animation:areaUnlockIcon .9s ease-out both}
+@keyframes areaUnlockBurst{0%{transform:translate(-50%,-50%) scale(.72);filter:brightness(.65);box-shadow:0 0 0 0 rgba(255,230,130,0)}45%{transform:translate(-50%,-50%) scale(1.28);filter:brightness(1.8);box-shadow:0 0 0 22px rgba(255,226,130,.32),0 0 48px 18px rgba(255,226,130,.8)}100%{transform:translate(-50%,-50%) scale(1);filter:brightness(1);box-shadow:0 0 0 5px rgba(255,230,145,.3),0 0 28px #ffe18a}}
+@keyframes areaUnlockIcon{0%{transform:rotate(-18deg) scale(.6)}55%{transform:rotate(12deg) scale(1.35)}100%{transform:rotate(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.atlas-pin,.atlas-pin.locked::before{animation:none;transition:none}}
 
 .atlas-route{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -1620,8 +1624,10 @@ function recordStageClear(i,stars,points){const old=stageStats[i]||{};stageStats
 const areaCourseBase=a=>a>=11?118+(a-11)*10:a*10;
 const courseNumber=i=>i>=118?i-7:i+1;
 const isOpen=i=>all||(i>=118?!!G.dlc&&(i===118||!!prog[i-1]):i>=100?!!G.dlc&&(i===100||!!prog[i-1]):i===0||!!prog[i-1]);
-const areaStarTotal=a=>{let total=0;for(let i=a*10;i<a*10+10;i++)total+=Number(prog[i])||0;return total;};
-const areaOpen=a=>a>=0&&a<AR.length&&(all||a===0||(a<10?areaStarTotal(a-1)>=20:(a===10?!!G.dlc:a===11?!!G.dlc&&!!prog[109]:!!G.dlc&&!!prog[areaCourseBase(a)-1])));
+const areaStarTotal=a=>{const base=areaCourseBase(a);let total=0;for(let i=base;i<base+10;i++)total+=Number(prog[i])||0;return total;};
+const previousNormalArea=a=>a===11?9:a-1;
+const areaUnlockStars=a=>a===0?0:areaStarTotal(previousNormalArea(a));
+const areaOpen=a=>a>=0&&a<AR.length&&(all||a===0||(a===10?!!G.dlc:(a>=1&&a<10?areaStarTotal(a-1)>=20:a>=11&&areaUnlockStars(a)>=20)));
 const AREA_R_CHARACTERS={kus:1,koh:1,owl:2,kin:2,lum:3,bat:3,san:4,pyr:4,yuk:5,shi:5,siz:6,mar:6,hib:7,mag:7,fuw:8,sor:8,nai:9,oba:9,cry:10,sei:10};
 function isCharacterAreaOpen(k){const area=AREA_R_CHARACTERS[k];return !area||areaOpen(area-1)||!!G.seen[k]||Number(G.inv[k])>0;}
 function latestArea(){let a=0;for(let n=1;n<AR.length;n++){if(n===10)continue;if(areaOpen(n))a=n;else break;}return a;}
@@ -1708,12 +1714,12 @@ function showAtlas(){
   const d='M0 50 L'+points.map(p=>p[0]+' '+p[1]).join(' L')+' L100 50';
   ['atlasRoadBase','atlasRoadGlow','atlasRoadCenter'].forEach(id=>$(id).setAttribute('d',d));
   pageAreas.forEach((a,slot)=>{
-   const opened=areaOpen(a),cleared=!!prog[areaCourseBase(a)+9],b=document.createElement('button'),p=points[slot];
-   b.type='button';b.className='atlas-pin'+(cleared?' done':opened?'':' locked')+(areaView===a?' selected':'');b.disabled=!opened;
+   const opened=areaOpen(a),cleared=!!prog[areaCourseBase(a)+9],b=document.createElement('button'),p=points[slot],starCount=a===0||a===10?0:areaUnlockStars(a),needsStars=a!==0&&a!==10,unlockKey='cb_area_unlock_seen_'+a,justUnlocked=opened&&needsStars&&!localStorage.getItem(unlockKey);
+   b.type='button';b.className='atlas-pin'+(cleared?' done':opened?'':' locked')+(justUnlocked?' unlocking':'')+(areaView===a?' selected':'');b.disabled=!opened;
    b.style.left=p[0]+'%';b.style.top=p[1]+'%';
-   b.innerHTML='<span class="atlas-icon">'+icons[a]+'</span><b>'+AN[a]+'</b><small>'+(cleared?'★ エリアクリア':opened?'解放済み':'🔒 未解放')+'</small>';
+   b.innerHTML='<span class="atlas-icon">'+icons[a]+'</span><b>'+AN[a]+'</b><small>'+(cleared?'★ エリアクリア':opened?'🔓 解放済み':needsStars?'🔒 '+starCount+' / 20 ★':'🔒 未解放')+'</small>';
    b.setAttribute('aria-label',AN[a]+(opened?'へ移動':'未解放'));
-   b.onclick=()=>{areaView=a;$('worldAtlas').hidden=true;showMap();};pins.appendChild(b);
+   b.onclick=()=>{areaView=a;$('worldAtlas').hidden=true;showMap();};pins.appendChild(b);if(justUnlocked){setTimeout(()=>b.classList.remove('unlocking'),1500);try{localStorage.setItem(unlockKey,'1');}catch(e){}}
   });
   const dots=$('atlasPageDots');dots.replaceChildren();
   for(let p=0;p<pageCount;p++){
@@ -1752,7 +1758,7 @@ window.addEventListener('resize',()=>{if(!$('gameMenu').hidden)positionGameMenu(
 $('playerLevelHud').onclick=showLevelRewards;$('menuClose').onclick=closeGameMenu;$('menuItems').onclick=()=>{closeGameMenu();updateItemInventory();$('itemModal').hidden=false;};$('itemInventory').addEventListener('click',e=>{const b=e.target.closest('[data-activate-booster]');if(!b)return;const kind=b.dataset.activateBooster,id=kind==='coin'?'coin2x':'exp2x';if(!G.items[id]||boosterRemaining(kind)>0)return;G.items[id]--;G.boosters[kind+'Until']=Date.now()+30*60*1000;saveG();updateItemInventory();toast((kind==='coin'?'コイン':'経験値')+'2倍アイテムを使用した！30分間有効');});$('itemClose').onclick=()=>$('itemModal').hidden=true;$('announcementButton').onclick=openAnnouncements;$('announcementClose').onclick=()=>$('announcementModal').hidden=true;$('announcementPromptLater').onclick=()=>{ANNOUNCEMENTS.filter(n=>!readAnnouncementIds().includes(n.id)).forEach(n=>announcementPromptDismissedIds.add(n.id));$('announcementPromptModal').hidden=true;};$('announcementPromptOpen').onclick=openAnnouncements;$('menuDaily').onclick=()=>{closeGameMenu();showMissions();};$('menuLevel').onclick=()=>{closeGameMenu();showLevelRewards();};$('menuGifts').onclick=()=>{closeGameMenu();markGiftNotificationsSeen();renderGiftBox();$('giftModal').hidden=false;};$('giftClose').onclick=()=>$('giftModal').hidden=true;$('levelClose').onclick=()=>$('levelModal').hidden=true;$('menuTitles').onclick=()=>{closeGameMenu();showAchievements();};
 function showMap(){$('eventHubModal').hidden=true;$('dlcPage').hidden=true;startMusic('map');ensureDailyMissions();updateDailyDot();unlockDlcByProgress();updateAnnouncementDot();$('worldAtlas').hidden=true;$('gc').hidden=true;$('gachaReveal').hidden=true;$('dx').hidden=true;$('shop').hidden=true;$('coin').textContent=devMode?'∞':G.coin;over=true;$('game').hidden=true;$('map').hidden=false;$('bottomNav').hidden=false;setNav('navMap');$('ov').classList.remove('on');
   const W=$('world'),nd=$('nodes'),mobile=window.matchMedia('(max-width:600px)').matches,SP=72,H=10*SP+160,Y=j=>H-80-j*SP;let a=Math.max(0,Math.min(areaView,latestArea()));if(a===10)a=areaOpen(11)?11:9;areaView=a;const base=areaCourseBase(a);
-  areaView=a;$('areaName').textContent=AR[a][0];$('areaState').textContent='エリア '+(a>=11?a:a+1)+' / '+(AR.length-1)+'　｜　'+(prog[base+9]?'★ エリアクリア':'攻略中');$('areaStory').textContent=AREA_STORIES[a]||'さらなる冒険が待っている。';
+  areaView=a;$('areaName').textContent=AR[a][0];$('areaState').textContent='エリア '+(a>=11?a:a+1)+' / '+(AR.length-1)+'　｜　'+(prog[base+9]?'★ エリアクリア':'攻略中')+(a!==0&&a!==10?'　｜　次エリア解放 '+areaStarTotal(a)+' / 20 ★':'');$('areaStory').textContent=AREA_STORIES[a]||'さらなる冒険が待っている。';
   updateNewYearAccessUI();
   const prevArea=a===11?9:a-1,nextArea=a===9?11:a+1;$('areaPrev').disabled=a===0;$('areaNext').disabled=nextArea>=AR.length||!areaOpen(nextArea);
   $('areaNext').textContent='次のエリア';
