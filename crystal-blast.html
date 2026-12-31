@@ -834,7 +834,7 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 .newyear-help-close{display:block;width:100%;margin-top:10px}
 @media(max-width:420px){.newyear-help-panel{padding:13px}.newyear-help-section{padding:8px 0}}
 /* イベント画面を残したまま、選択したコース詳細を最前面に表示 */
-#info.event-course-info{z-index:5000!important}#cs{z-index:5001!important}
+#info.event-course-info,#info.dlc-course-info{z-index:5000!important}#info.dlc-course-info>div{border-color:#a78ad8;box-shadow:0 18px 50px rgba(15,8,30,.55)}#cs{z-index:5001!important}
 </style>
 </head>
 <body>
@@ -1676,7 +1676,7 @@ function goalCardsHTML(c){
  if(c.ch)add('🔗',c.ch+'連鎖','連鎖をつなげる','1手の中で達成');
  return items.join('');
 }
-function info(i,ig){const eventCourse=i>=110&&i<=117;$('info').classList.toggle('event-course-info',eventCourse);if(eventCourse&&!canAccessNewYearEvent()){toast('イベント開催期間外です');return;}if(eventCourse){document.body.appendChild($('info'));}pick=i;const c=CS[i],st=stageStats[i]||{},goalOnly=!!ig;$('info').classList.toggle('goal-only',goalOnly);$('go').hidden=goalOnly;$('in').textContent=goalOnly?'🎯 コース目標':(eventCourse?'🌸 コース'+(i-109)+'：':'')+c.n;$('ia').textContent=(eventCourse?'春告げの神社':AN[c.a]+'・'+(LV[c.a]||'深淵の試練'))+'　手数 '+c.mv;$('stageStats').textContent='最高評価：'+('★'.repeat(Number(prog[i])||0)||'未クリア')+'　最高スコア：'+(st.bestScore||0)+'　クリア回数：'+(st.clears||0);$('ig').innerHTML=goalOnly?goalCardsHTML(c):goalsText(c).map(t=>'<li>'+t+'</li>').join('');$('bonusText').textContent='ロケットか爆弾を'+EV[0]+'個つくるたびに手数+'+EV[1]+'。';$('info').hidden=false;}
+function info(i,ig){const eventCourse=i>=110&&i<=117,dlcCourse=i>=100&&i<=109;$('info').classList.toggle('event-course-info',eventCourse);$('info').classList.toggle('dlc-course-info',dlcCourse);if(eventCourse&&!canAccessNewYearEvent()){toast('イベント開催期間外です');return;}if(eventCourse||dlcCourse){document.body.appendChild($('info'));}pick=i;const c=CS[i],st=stageStats[i]||{},goalOnly=!!ig;$('info').classList.toggle('goal-only',goalOnly);$('go').hidden=goalOnly;$('in').textContent=goalOnly?'🎯 コース目標':(eventCourse?'🌸 コース'+(i-109)+'：':'')+c.n;$('ia').textContent=(eventCourse?'春告げの神社':AN[c.a]+'・'+(LV[c.a]||'深淵の試練'))+'　手数 '+c.mv;$('stageStats').textContent='最高評価：'+('★'.repeat(Number(prog[i])||0)||'未クリア')+'　最高スコア：'+(st.bestScore||0)+'　クリア回数：'+(st.clears||0);$('ig').innerHTML=goalOnly?goalCardsHTML(c):goalsText(c).map(t=>'<li>'+t+'</li>').join('');$('bonusText').textContent='ロケットか爆弾を'+EV[0]+'個つくるたびに手数+'+EV[1]+'。';$('info').hidden=false;}
 const INTRO_LINES={
  kus:'葉っぱの力で、みんなを元気にするよ！',koh:'きらりと光る道を見つけたよ！',owl:'森の道案内なら任せて！',kin:'ぼくのキノコパワーを見て！',
  lum:'小さな光でも、きっと役に立つよ。',bat:'星明かりの下で力を貸すよ！',san:'砂の力で、少しずつ進もう！',pyr:'古代の知恵を見せてあげる！',
